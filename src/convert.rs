@@ -242,6 +242,7 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
     }
     let mut i = range.start;
     let mut loose_hyphen = false;
+    let mut unmatched_letter = false;
     let (mut japanese, mut tech, mut unknown, mut odd_case) = (false, false, false, false);
     while i < range.end {
         let (next, edge) = path[i];
@@ -264,12 +265,18 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
             Edge::Raw | Edge::Prefix => {
                 let trailing = !commit && next == keys.len();
                 unknown |= !trailing;
+                // A consonant that neither starts a syllable nor belongs to
+                // any term often comes from the *middle* of an identifier.
+                // E.g. the "cli" in objectstorageclient is not a new AWS
+                // product. Keep unfinished input at the caret live.
+                unmatched_letter |= !trailing && part.bytes().any(|c| c.is_ascii_alphabetic());
                 odd_case |= part.bytes().any(|c| c.is_ascii_uppercase());
             }
         }
         i = next;
     }
-    if (tech && loose_hyphen)
+    if unmatched_letter
+        || (tech && loose_hyphen)
         || odd_case
         || word
             .bytes()

@@ -6,19 +6,26 @@
 
 同梱の [76語](../reference/terms.json) と [AWS の追加語](../data/aws.json) のうち AWS 関連の61表示には、[個別の確認先と長い名称](../data/aws-sources.tsv) を付けています。例えば [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) と長い名称 Amazon Simple Storage Service を保持し、`s3:GetObject` や `s3://demo/path` は原文のままにします。追加のカタカナ読みは [readings.tsv](../data/readings.tsv) にあります。
 
-[cloud.tsv](../data/cloud.tsv) には次の217表記を追加しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
+[cloud.tsv](../data/cloud.tsv) には次の261表記を追加しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
 
 | 出典 ID | 表記数 | 主な確認先 | 入力例 |
 |---|---:|---|---|
-| aws | 55 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) | `sagemakerai` → Amazon SageMaker AI |
-| google | 58 | [Google Cloud 製品](https://cloud.google.com/products)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
-| oci | 43 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
-| azure | 61 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
+| aws | 74 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) | `sagemakerai` → Amazon SageMaker AI |
+| google | 68 | [Google Cloud 製品](https://cloud.google.com/products)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
+| oci | 51 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
+| azure | 68 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
 
 - 追加したクラウド・規格の全表記に読みを付けています。`ajyu-rumashinra-ningu` は Azure Machine Learning、`o-shi-aifairusutore-ji` は OCI File Storage です。
 - `ECS`、`EKS`、`ECR` は初期仕様どおり、それぞれに対応する Amazon 表記へ展開します。大文字の `GKE`、`AKS`、`OKE` などはそのままにして正式名を候補に残します。短い略称には誤打での置換を適用しません。
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
 - [改称・関連表記](../data/renames.tsv) は入力した旧名を残し、別の表記も候補に加えます。対応は [Amazon WorkSpaces Applications](https://aws.amazon.com/workspaces/applications/)、[AWS Quick Sight](https://aws.amazon.com/quick/quicksight/)、[AWS Quick の変更履歴](https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html)、[Google の名称変更](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en)、[Cloud Run functions](https://cloud.google.com/functions/docs/concepts/version-comparison)、[Oracle Autonomous AI Database](https://www.oracle.com/autonomous-database/)、[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/new-name) を参照しています。機能・世代・契約が同じという判断は行いません。
+
+### 事業者名と関連表記の例
+
+- AWS の `bedrockagentcore` は [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/)、`ssmparameterstore` は [AWS Systems Manager Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html) です。[Amazon FSx のファイルシステム](https://aws.amazon.com/fsx/)、[Amazon WorkSpaces](https://aws.amazon.com/workspaces/desktop-as-a-service/faqs/)、[コスト関連の名称](https://aws.amazon.com/aws-cost-management/aws-cost-explorer/) も収録しました。`Amazon Connect` は保持し、[Amazon Connect Customer](https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html) も提示します。英語の `connect` は展開しません。
+- Google Cloud の `cloudrun` は [Cloud Run](https://cloud.google.com/run) です。`googlecloudrun` では入力した事業者名を含めて Google Cloud Run と表示し、Cloud Run も選べます。Cloud Spanner、Cloud Bigtable に対しても [製品一覧](https://cloud.google.com/products) にある Spanner、Bigtable を候補に加えます。
+- `objectstorage` の第1候補は Object Storage で、OCI Object Storage は次の候補です。OCI を指定した `ocidatacatalog` や `ociloganalytics` は [OCI Data Catalog](https://www.oracle.com/big-data/data-catalog/) や [OCI Log Analytics](https://www.oracle.com/manageability/logging-analytics/) に展開します。
+- Azure の周辺用語では [Microsoft Entra](https://learn.microsoft.com/en-us/entra/fundamentals/whatis) と Microsoft Entra ID、[Microsoft Entra Domain Services](https://learn.microsoft.com/en-us/entra/identity/domain-services/overview) を分けています。`azurevpngateway` は [Azure VPN Gateway](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways) です。
 
 ## 情報工学
 
@@ -40,7 +47,7 @@
 
 ## 国際規格・通信規約・文字コード
 
-[standards.tsv](../data/standards.tsv) は情報工学で参照する規格・仕様・プロトコル・文書番号・慣用表記の244件を扱います。各仕様の原文、法令の全文、国際条約の解釈や適合性の判定は扱いません。RFC には旧文書や標準以外の文書も含まれます。[RFC Editor の索引](https://www.rfc-editor.org/rfc-index/) で個別の状態を確認できます。
+[standards.tsv](../data/standards.tsv) は情報工学で参照する規格・仕様・プロトコル・文書番号・関連指針・慣用表記の260件を扱います。各仕様の原文、法令の全文、国際条約の解釈や適合性の判定は扱いません。RFC には旧文書や標準以外の文書も含まれます。[RFC Editor の索引](https://www.rfc-editor.org/rfc-index/) で個別の状態を確認できます。
 
 | 出典 ID | 確認先と対象例 |
 |---|---|
@@ -50,8 +57,9 @@
 | unicode、iana、jis | [Unicode](https://www.unicode.org/reports/)、[IANA 文字集合](https://www.iana.org/assignments/character-sets/)、[JIS 検索](https://www.jisc.go.jp/app/jis/general/GnrJISSearch.html) |
 | w3c、whatwg、ecma | [W3C](https://www.w3.org/TR/)、[WCAG 2.2](https://www.w3.org/TR/WCAG22/)、[WHATWG](https://spec.whatwg.org/)、[ECMA-262](https://ecma-international.org/publications-and-standards/standards/ecma-262/) |
 | oasis、oidf、openapi | [OASIS](https://www.oasis-open.org/standards/)、[OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)、[OpenAPI Specification](https://spec.openapis.org/oas/) |
+| nist、pci | [NIST CSF](https://www.nist.gov/cyberframework)、[NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)、[FIPS 180-4 の表記](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)、[PCI DSS v4.0.1](https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1) など。米国の指針や業界規格も関連語として扱います |
 
-`iso27001` → ISO/IEC 27001、`iso27001:2013` → ISO/IEC 27001:2013、`rfc9110woyomu` → RFC 9110を読む、`ieee80211ax` → IEEE 802.11ax。`aiesuo-aii-shi-27001wotsukau` で「ISO/IEC 27001を使う」、`a-ruefushi-9110woyomu` で「RFC 9110を読む」にも変換できます。未登録の `iso27001:2099`、`rfc999999`、ファイルパス `HTTP/3/test` は保持します。
+`iso27001` → ISO/IEC 27001、`iso27001:2013` → ISO/IEC 27001:2013、`rfc9110woyomu` → RFC 9110を読む、`ieee80211ax` → IEEE 802.11ax。`aiesuo-aii-shi-27001wotsukau` で「ISO/IEC 27001を使う」、`a-ruefushi-9110woyomu` で「RFC 9110を読む」にも変換できます。`iso 27002:2022` は [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html)、`sha256` は SHA-256 です。未登録の `iso27001:2099`、`rfc999999`、ファイルパス `HTTP/3/test` は保持します。
 
 ## 一般語
 

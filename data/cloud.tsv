@@ -1,4 +1,4 @@
-# 2026-12-29.2 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
+# 2026-12-30.1 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
 # 完全な表示名と空白を詰めた英字は自動登録。公式表示と略称、旧表記を混同しない。
 aws	Amazon Web Services	あまぞんうぇぶさーびす
 aws	Amazon SageMaker	sagemaker|せーじめーかー|せいじめーかー
@@ -51,6 +51,25 @@ aws	Network Load Balancer	nlb|えぬえるびー
 aws	Gateway Load Balancer	gwlb|げーとうぇいろーどばらんさー
 aws	AWS STS	sts|えすてぃーえす
 aws	AWS Security Token Service	せきゅりてぃとーくんさーびす
+aws	Amazon Bedrock AgentCore	bedrockagentcore|bedrock agentcore|agentcore|べっどろっくえーじぇんとこあ|えーじぇんとこあ
+aws	Amazon Bedrock Knowledge Bases	bedrockknowledgebases|bedrock knowledge bases|べっどろっくなれっじべーす
+aws	Amazon Bedrock Agents	bedrockagents|bedrock agents|べっどろっくえーじぇんつ
+aws	Amazon Bedrock Guardrails	bedrockguardrails|bedrock guardrails|べっどろっくがーどれーる
+aws	AWS Compute Optimizer	computeoptimizer|compute optimizer|こんぴゅーとおぷてぃまいざー
+aws	AWS Cost Explorer	costexplorer|cost explorer|こすとえくすぷろーらー
+aws	AWS Budgets	えーだぶりゅーえすばじぇっと|ばじぇっつ
+aws	AWS Cost Anomaly Detection	costanomalydetection|cost anomaly detection|こすとあのまりーでぃてくしょん
+aws	AWS Systems Manager Parameter Store	parameterstore|parameter store|ssmparameterstore|ssm parameter store|ぱらめーたすとあ|ぱらめーたーすとあ
+aws	Amazon Connect	あまぞんこねくと
+aws	Amazon Connect Customer	connectcustomer|あまぞんこねくとかすたまー
+aws	Amazon WorkSpaces	workspaces|わーくすぺーしず|わーくすぺーす
+aws	Amazon WorkSpaces Personal	workspacespersonal|わーくすぺーしずぱーそなる
+aws	Amazon WorkSpaces Pools	workspacespools|わーくすぺーしずぷーる
+aws	Amazon FSx	fsx|えふえすえっくす
+aws	Amazon FSx for Windows File Server	fsxforwindowsfileserver|fsxwindows|えふえすえっくすふぉーうぃんどうずふぁいるさーばー
+aws	Amazon FSx for NetApp ONTAP	fsxfornetappontap|fsxontap|えふえすえっくすふぉーねっとあっぷおんたっぷ
+aws	Amazon FSx for Lustre	fsxforlustre|fsxlustre|えふえすえっくすふぉーらすたー
+aws	Amazon FSx for OpenZFS	fsxforopenzfs|fsxopenzfs|えふえすえっくすふぉーおーぷんぜっとえふえす
 google	Google Cloud	ぐーぐるくらうど|じーしーぴー
 google	Google Cloud Platform	ぐーぐるくらうどぷらっとふぉーむ
 google	Google Cloud CLI	gcloudcli|ぐーぐるくらうどしーえるあい
@@ -106,6 +125,16 @@ google	Gemini Enterprise Agent Platform	じぇみにえんたーぷらいずえ�
 google	Gemini API	じぇみにえーぴーあい
 google	Gemini	じぇみに
 google	Cloud TPU	くらうどてぃーぴーゆー
+google	Google Cloud Run	ぐーぐるくらうどらん
+google	Google Cloud SQL	ぐーぐるくらうどえすきゅーえる|ぐーぐるくらうどしーくえる
+google	Cloud Spanner	くらうどすぱなー
+google	Cloud Bigtable	くらうどびっぐてーぶる
+google	Cloud Router	くらうどるーたー
+google	Cloud VPN	くらうどぶいぴーえぬ
+google	Cloud Workstations	くらうどわーくすてーしょん
+google	Cloud Data Fusion	くらうどでーたふゅーじょん
+google	Cloud Service Mesh	くらうどさーびすめっしゅ
+google	Cloud Profiler	くらうどぷろふぁいらー
 oci	OCI	おーしーあい
 oci	Oracle Cloud	おらくるくらうど
 oci	Oracle Cloud Infrastructure	おらくるくらうどいんふらすとらくちゃ
@@ -148,6 +177,14 @@ oci	Oracle Database	おらくるでーたべーす
 oci	Oracle Exadata Database Service	exadatadatabaseservice|おらくるえくさでーたでーたべーすさーびす
 oci	HeatWave MySQL	ひーとうぇーぶまいえすきゅーえる
 oci	OCID	おーしーあいでぃー
+oci	Object Storage	おぶじぇくとすとれーじ
+oci	OCI GoldenGate	ocigg|ociごーるでんげーと|おーしーあいごーるでんげーと
+oci	OCI Network Firewall	ociねっとわーくふぁいあうぉーる|おーしーあいねっとわーくふぁいあうぉーる
+oci	OCI Web Application Firewall	ociwaf|ociわふ|おーしーあいわふ
+oci	OCI Certificates	ociさーてぃふぃけーつ|おーしーあいさーてぃふぃけーつ
+oci	OCI Vulnerability Scanning Service	ocivss|ociぜいじゃくせいすきゃんさーびす|おーしーあいぜいじゃくせいすきゃんさーびす
+oci	OCI Data Catalog	ociでーたかたろぐ|おーしーあいでーたかたろぐ
+oci	OCI Log Analytics	ociろぐあなりてぃくす|おーしーあいろぐあなりてぃくす
 azure	Azure	あじゅーる|あずーる
 azure	Microsoft Azure	まいくろそふとあじゅーる
 azure	Azure CLI	あじゅーるしーえるあい|azureしーえるあい
@@ -206,6 +243,13 @@ azure	Azure OpenAI Service	あじゅーるおーぷんえーあいさーびす|a
 azure	Azure AI Search	あじゅーるえーあいさーち|azureえーあいさーち
 azure	Azure Machine Learning	azureml|あじゅーるましんらーにんぐ|azureましんらーにんぐ
 azure	Microsoft Foundry	まいくろそふとふぁうんどりー
+azure	Microsoft Entra	まいくろそふとえんとら
+azure	Microsoft Entra External ID	entraexternalid|えんとらえくすたーなるあいでぃー
+azure	Microsoft Entra Domain Services	entradomainservices|えんとらどめいんさーびす
+azure	Azure Virtual Desktop	azurevd|あじゅーるばーちゃるですくとっぷ|azureばーちゃるですくとっぷ
+azure	Azure VPN Gateway	あじゅーるぶいぴーえぬげーとうぇい|azureぶいぴーえぬげーとうぇい
+azure	Azure Service Fabric	あじゅーるさーびすふぁぶりっく|azureさーびすふぁぶりっく
+azure	Azure Data Explorer	あじゅーるでーたえくすぷろーらー|azureでーたえくすぷろーらー
 # 旧表記の明示入力も保持する。候補の関係は data/renames.tsv で管理する。
 aws	Amazon WorkSpaces Applications	workspacesapplications|あまぞんわーくすぺーしずあぷりけーしょんず
 aws	AWS Quick	えーだぶりゅーえすくいっく

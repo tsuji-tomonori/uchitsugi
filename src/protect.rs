@@ -9,6 +9,8 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
         r"^ *(?:[$>] +)?(?:(?:import|export|def|class|const|var|let|fn|return|function|from) +",
         r"|(?:git|npm|pnpm|yarn|cargo|kubectl|docker|curl|cd|ssh|sudo|pip|brew|terraform|ls|cat|pwd|cp|mv|echo|rg|grep|make) +",
         r"|(?:gcloud|gsutil|az|bq|oci-cli|kubectx|azcopy|helm|pulumi|tofu|ansible|packer) +",
+        r"|(?:systemctl|journalctl|dotnet|pip3|mvn|cmake|gradle|openssl|shasum|sha(?:224|256|384|512)sum) +",
+        r"|(?:powershell|pwsh) +(?:-|[a-z]+-)|go +(?:build|env|fmt|get|install|list|mod|run|test|tool|vet|version)(?: |$)",
         r"|oci +(?:--|(?:os|iam|ce|bv|compute|network|db|fn|session|artifacts) +[a-z0-9-]+ +(?:--|list|get|put|create|delete|update|start|stop|launch|describe|upload|download|generate|invoke))",
         r"|aws +(?:--|configure(?: |$)|help(?: |$)|logs +tail(?: |$))",
         r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke)(?: |$)",
@@ -43,6 +45,17 @@ static ENGLISH: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     include_str!("../data/english.txt")
         .split_whitespace()
         .collect()
+});
+
+// "sha" is also しゃ. Avoid translating part of an unlisted document
+// number or inferring a newer edition from a known shorter identifier.
+static REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"^(?:iso(?:[ /]?iec(?:[ /]?ieee)?)?|iec|ieee|jis[ -]?[xq]|rfc|",
+        r"sha|fips|nist[ -]?(?:csf|sp)|pci[ -]?dss[ -]?v?)[ -]?",
+        r"[0-9]+(?:[.:-][0-9]+)*(?:[a-z]{1,3})?$",
+    ))
+    .unwrap()
 });
 
 pub(crate) fn english_word(word: &str) -> bool {
@@ -296,7 +309,7 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
     });
     // "Docker Compose" is a product label in prose. A command with
     // arguments still remains opaque, as do all keys in a shell context.
-    if !explicit_name && (CODE.is_match(lower) || english(lower)) {
+    if !explicit_name && (CODE.is_match(lower) || REFERENCE.is_match(lower) || english(lower)) {
         return vec![Span {
             range: 0..lower.len(),
             display: None,
@@ -313,6 +326,7 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
 pub(crate) fn warm_up() {
     LazyLock::force(&VERSION);
     LazyLock::force(&CODE);
+    LazyLock::force(&REFERENCE);
     LazyLock::force(&ENGLISH);
     LazyLock::force(&LITERAL);
 }

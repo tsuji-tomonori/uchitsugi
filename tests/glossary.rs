@@ -86,6 +86,21 @@ fn identifiers_and_case_sensitive_terms_keep_their_spelling() {
 #[test]
 fn cloud_spellings_acronyms_and_typographical_errors() {
     for (input, expected) in [
+        ("bedrockagentcorewotsukau", "Amazon Bedrock AgentCoreを使う"),
+        ("agentcore", "Amazon Bedrock AgentCore"),
+        ("costexplorer", "AWS Cost Explorer"),
+        ("ssmparameterstore", "AWS Systems Manager Parameter Store"),
+        ("fsxontap", "Amazon FSx for NetApp ONTAP"),
+        ("googlecloudrun", "Google Cloud Run"),
+        ("googlecloudsql", "Google Cloud SQL"),
+        ("cloudbigtable", "Cloud Bigtable"),
+        ("cloudspanner", "Cloud Spanner"),
+        ("ocidatacatalog", "OCI Data Catalog"),
+        ("ociwaf", "OCI Web Application Firewall"),
+        ("objectstorage", "Object Storage"),
+        ("microsoftentra", "Microsoft Entra"),
+        ("microsoftentraidnoninnshou", "Microsoft Entra IDの認証"),
+        ("azurevpnGateway", "Azure VPN Gateway"),
         ("gcpdebigquerywotsukau.", "Google CloudでBigQueryを使う。"),
         (
             "cloudrunkaracloudsqlnisetsuzokusuru.",
@@ -126,6 +141,11 @@ fn cloud_spellings_acronyms_and_typographical_errors() {
 #[test]
 fn precise_short_forms_and_former_names_remain_selectable() {
     for (input, choice) in [
+        ("Amazon Connect", "Amazon Connect Customer"),
+        ("AWS Bedrock AgentCore", "Amazon Bedrock AgentCore"),
+        ("Cloud Bigtable", "Bigtable"),
+        ("Cloud Spanner", "Spanner"),
+        ("Object Storage", "OCI Object Storage"),
         ("AKS", "Azure Kubernetes Service"),
         ("GKE", "Google Kubernetes Engine"),
         ("OKE", "OCI Kubernetes Engine"),
@@ -189,6 +209,13 @@ fn standards_identifiers_have_explicit_editions_and_literal_boundaries() {
         ("iso27001", "ISO/IEC 27001"),
         ("isoiec27001:2022", "ISO/IEC 27001:2022"),
         ("iso27001:2013", "ISO/IEC 27001:2013"),
+        ("iso 27002:2022", "ISO/IEC 27002:2022"),
+        ("nistcsf", "NIST CSF"),
+        ("nistcsf20", "NIST CSF 2.0"),
+        ("nist80053r5", "NIST SP 800-53 Rev. 5"),
+        ("pcidss401", "PCI DSS v4.0.1"),
+        ("sha256wotsukau", "SHA-256を使う"),
+        ("sha 512", "SHA-512"),
         ("iso8601nokeishiki", "ISO 8601の形式"),
         ("ieee80211ax", "IEEE 802.11ax"),
         ("ieee754", "IEEE 754"),
@@ -208,6 +235,12 @@ fn standards_identifiers_have_explicit_editions_and_literal_boundaries() {
     }
     for input in [
         "rfc999999",
+        "rfc 999999",
+        "nist sp 800-999",
+        "sha999",
+        "sha-999",
+        "iso/iec 27002:2099",
+        "pcidss4.0.9",
         "RFC 9110",
         "ISO 8601-1:2019",
         "ISO/IEC 27001:2013",
@@ -223,6 +256,38 @@ fn standards_identifiers_have_explicit_editions_and_literal_boundaries() {
         "lambda:InvokeFunction",
         "2026-12-29T17:45:00+09:00",
         "urn:ietf:rfc:9110",
+    ] {
+        assert_eq!(convert(input), input, "{input}");
+    }
+}
+
+#[test]
+fn unknown_identifiers_and_command_arguments_are_not_partial_product_matches() {
+    for input in [
+        "awsunknown",
+        "azurestorageaccount",
+        "gcpresource",
+        "ociobjectstorageclient",
+        "lambdafunction",
+        "objectstorageclient",
+        "terraformapply",
+        "uint64",
+        "test123",
+        "rfc9111test",
+        "SHA256SUMS",
+        "sha256:abc123",
+        "sha256sum -c checksums.txt",
+        "dotnet build",
+        "dotnet test",
+        "go run main.go",
+        "systemctl restart nginx",
+        "openssl dgst -sha256 data",
+        "PowerShell Get-ChildItem",
+        "aws bedrock-agent list-agents",
+        "oci os object list --bucket-name demo",
+        "az webapp list",
+        "gcloud run services list",
+        "connect",
     ] {
         assert_eq!(convert(input), input, "{input}");
     }
