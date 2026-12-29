@@ -58,12 +58,35 @@ static int Probe(bool removed) {
     CHECK(sink->OnKeyDown(nullptr, 'A', 0, &eaten));
     if (eaten) return 3;
     CHECK(service->Deactivate());
-    CHECK(service->Activate(manager.Get(), id));
+    ComPtr<ITfSource> events;
+    ComPtr<ITfKeystrokeMgr> shortcuts;
+    ComPtr<ITfThreadMgrEventSink> observer;
+    CHECK(manager.As(&events));
+    CHECK(manager.As(&shortcuts));
+    CHECK(service.As(&observer));
+    DWORD cookie = TF_INVALID_COOKIE;
+    CHECK(events->AdviseSink(IID_ITfThreadMgrEventSink, observer.Get(), &cookie));
+    CHECK(events->UnadviseSink(cookie));
+    std::printf("app=%lu tip=%lu\n", application, id);
+    // Ask TSF to activate the installed TIP for this process only. A headless
+    // Server runner can have no Japanese layout in its list of user languages.
+    HRESULT active = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kJapanese,
+        kService, kProfile, nullptr, TF_IPPMF_FORPROCESS | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+    CLSID foreground{};
+    HRESULT status = shortcuts->GetForeground(&foreground);
+    std::printf("ActivateProfile 0x%08lx, GetForeground 0x%08lx, TIP %08lx\n",
+        active, status, foreground.Data1);
+    bool selected = status == S_OK && foreground == kService;
+    if (!selected) {
+        CHECK(shortcuts->AdviseKeyEventSink(id, sink.Get(), TRUE));
+        CHECK(shortcuts->UnadviseKeyEventSink(id));
+        CHECK(service->Activate(manager.Get(), id));
+    }
     CHECK(sink->OnTestKeyDown(nullptr, 'A', 0, &eaten));
     if (eaten) return 4;
     CHECK(sink->OnKeyUp(nullptr, 'A', 0, &eaten));
     if (eaten) return 5;
-    CHECK(service->Deactivate());
+    if (!selected) CHECK(service->Deactivate());
     CHECK(manager->Deactivate());
     BYTE keys[256]{};
     if (Translate(VK_RETURN, 0, keys, false) || Translate(VK_RETURN, 0, keys, true) != UCHI_ENTER ||

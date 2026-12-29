@@ -40,8 +40,8 @@ ime() {
 }
 ime -arch arm64 -arch x86_64 -o "$app/Contents/MacOS/Uchitsugi"
 compile -arch arm64 -arch x86_64 native/macos/Setup.m -o "$setup/Contents/MacOS/Setup"
-xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Uchitsugi"
-xcrun lipo -verify_arch arm64 x86_64 "$setup/Contents/MacOS/Setup"
+xcrun lipo "$app/Contents/MacOS/Uchitsugi" -verify_arch arm64 x86_64
+xcrun lipo "$setup/Contents/MacOS/Setup" -verify_arch arm64 x86_64
 for binary in "$out/uchitsugi" "$app" "$setup"; do
     codesign --force --sign - "$binary"
     codesign --verify --strict --deep "$binary"
