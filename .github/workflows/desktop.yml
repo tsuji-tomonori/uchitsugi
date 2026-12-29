@@ -2,7 +2,7 @@ name: Desktop
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
+    paths-ignore: ['docs/**', '**/*.md', '.github/workflows/dictionaries.yml']
   workflow_dispatch:
 permissions:
   contents: read

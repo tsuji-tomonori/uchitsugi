@@ -1,0 +1,58 @@
+name: Dictionary sources
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/dictionaries.yml
+      - data/cs-doc.tsv
+      - data/mozc/**
+      - examples/mozc_probe.rs
+      - tools/check_cs_doc.py
+      - tools/mozc_lexicon.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: tsuji-tomonori/cs-doc
+          ref: 29ef1cb879fbea69dbc4bf06d0e786517d7b708a
+          path: target/upstream/cs-doc
+          sparse-checkout: chapters
+          persist-credentials: false
+      - run: python3 tools/check_cs_doc.py target/upstream/cs-doc
+  mozc:
+    # A separate build environment. No upstream executable goes into a package.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      ANDROID_NDK_HOME: ''
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: cargo fetch --locked
+      - run: cargo build --offline --locked --example mozc_probe
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: google/mozc
+          ref: 83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb
+          path: target/upstream/mozc
+          persist-credentials: false
+      - run: python3 tools/mozc_lexicon.py target/upstream/mozc
+      - name: Prepare build packages for Mozc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libibus-1.0-dev qt6-base-dev
+      - name: Build the upstream converter with its OSS data
+        working-directory: target/upstream/mozc/src
+        run: bazelisk build --config release_build --jobs=4 //converter:converter_main
+      - name: Check a synthetic reading through converter_main
+        run: timeout 30s target/debug/examples/mozc_probe "$PWD/target/upstream/mozc/src/bazel-bin/converter/converter_main"
