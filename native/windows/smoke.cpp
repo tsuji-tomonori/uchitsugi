@@ -1,5 +1,6 @@
 // Exercise the installed class and a real thread manager in a disposable user.
 #include "keyboard.hpp"
+#include "fixture.hpp"
 #include <cstdio>
 #define CHECK(x) do { const HRESULT h = (x); if (h != S_OK) { \
     std::fprintf(stderr, "%s = 0x%08lx\n", #x, h); return 1; } } while(false)
@@ -76,24 +77,34 @@ static int Probe(bool removed) {
     HRESULT status = shortcuts->GetForeground(&foreground);
     std::printf("ActivateProfile 0x%08lx, GetForeground 0x%08lx, TIP %08lx\n",
         active, status, foreground.Data1);
-    bool selected = status == S_OK && foreground == kService;
-    if (!selected) {
-        CHECK(shortcuts->AdviseKeyEventSink(id, sink.Get(), TRUE));
-        CHECK(shortcuts->UnadviseKeyEventSink(id));
-        CHECK(service->Activate(manager.Get(), id));
+    if (status == S_OK && foreground == kService) {
+        std::puts("TSF selected the installed Japanese profile");
+    } else {
+        if (SUCCEEDED(active)) return 9;
+        std::puts("::warning::No active Japanese desktop profile on this host. Win+Space selection not verified.");
     }
-    CHECK(sink->OnTestKeyDown(nullptr, 'A', 0, &eaten));
+
+    // Always exercise the same deterministic callback contract, including
+    // the case in which TSF denies a foreground sink for a different client.
+    auto test = Microsoft::WRL::Make<TestManager>(events.Get(), id);
+    if (!test) return 10;
+    if (SUCCEEDED(service->Activate(test.Get(), application)) ||
+        test->keyboard || test->cookie != TF_INVALID_COOKIE) return 11;
+    CHECK(service->Activate(test.Get(), id));
+    if (test->keyboard.Get() != sink.Get() || test->cookie == TF_INVALID_COOKIE) return 12;
+    CHECK(test->keyboard->OnTestKeyDown(nullptr, 'A', 0, &eaten));
     if (eaten) return 4;
-    CHECK(sink->OnKeyUp(nullptr, 'A', 0, &eaten));
+    CHECK(test->keyboard->OnKeyUp(nullptr, 'A', 0, &eaten));
     if (eaten) return 5;
-    if (!selected) CHECK(service->Deactivate());
+    CHECK(service->Deactivate());
+    if (test->keyboard || test->cookie != TF_INVALID_COOKIE) return 13;
     CHECK(manager->Deactivate());
     BYTE keys[256]{};
     if (Translate(VK_RETURN, 0, keys, false) || Translate(VK_RETURN, 0, keys, true) != UCHI_ENTER ||
         Translate(VK_F10, 0, keys, true) != UCHI_RAW) return 6;
     keys[VK_CONTROL] = 0x80;
     if (Translate('V', 0, keys, true)) return 7;
-    std::puts("COM profile, TSF lifecycle, keyboard and shortcut checks passed");
+    std::puts("COM profile, TSF subscriptions with test dispatcher and shortcut checks passed");
     return 0;
 }
 int main(int argc, char **) {
