@@ -1,0 +1,245 @@
+# 2026-12-29.1. 出典ID	規格番号・表記	明示的な別名・読み（|区切り）。数字・版を推測しない。
+iso	ISO	あいえすおー
+iso	IEC	あいいーしー
+iso	ISO/IEC	isoiec
+iso	ISO/IEC/IEEE	isoiecieee
+iso	ISO 639	iso-639
+iso	ISO 639-1	iso6391
+iso	ISO 3166	iso-3166
+iso	ISO 3166-1	iso31661
+iso	ISO 4217	iso-4217
+iso	ISO 8601	iso-8601
+iso	ISO 8601-1	-
+iso	ISO 8601-2	-
+iso	ISO 9000	iso-9000
+iso	ISO 9001	iso-9001
+iso	ISO 9001:2015	-
+iso	ISO 14001	iso-14001
+iso	ISO 15924	-
+iso	ISO 22301	-
+iso	ISO 31000	-
+iso	ISO 32000-2	-
+iso	ISO/IEC 646	isoiec646
+iso	ISO/IEC 7498-1	isoiec7498-1|iso7498-1
+iso	ISO/IEC 8859-1	isoiec8859-1|iso8859-1
+iso	ISO/IEC 9075	isoiec9075|iso9075
+iso	ISO/IEC 9899	isoiec9899|iso9899
+iso	ISO/IEC 10646	isoiec10646|iso10646
+iso	ISO/IEC 14882	isoiec14882|iso14882
+iso	ISO/IEC 15408	isoiec15408|iso15408
+iso	ISO/IEC 20000-1	isoiec20000-1|iso20000-1
+iso	ISO/IEC 25010	isoiec25010|iso25010
+iso	ISO/IEC 27000	isoiec27000|iso27000
+iso	ISO/IEC 27001	isoiec27001|iso27001|iso-27001|iso 27001
+iso	ISO/IEC 27001:2013	isoiec27001:2013|iso27001:2013
+iso	ISO/IEC 27001:2022	isoiec27001:2022|iso27001:2022
+iso	ISO/IEC 27002	isoiec27002|iso27002
+iso	ISO/IEC 27005	isoiec27005|iso27005
+iso	ISO/IEC 27017	isoiec27017|iso27017
+iso	ISO/IEC 27018	isoiec27018|iso27018
+iso	ISO/IEC 27701	isoiec27701|iso27701
+iso	ISO/IEC 42001	isoiec42001|iso42001
+iso	ISO/IEC 42001:2023	isoiec42001:2023|iso42001:2023
+iso	ISO/IEC/IEEE 12207	isoiecieee12207|iso12207
+iso	ISO/IEC/IEEE 15288	isoiecieee15288|iso15288
+iso	ISO/IEC/IEEE 29119	isoiecieee29119|iso29119
+iso	IEC 61508	-
+iso	IEC 62443	-
+ieee	IEEE	あいとりぷるいー
+ieee	IEEE 754	ieee-754
+ieee	IEEE 754-2019	-
+ieee	IEEE 802.1Q	ieee8021q
+ieee	IEEE 802.1X	ieee8021x
+ieee	IEEE 802.3	ieee8023
+ieee	IEEE 802.11	ieee80211
+ieee	IEEE 802.11ax	ieee80211ax
+ieee	IEEE 802.11be	ieee80211be
+ieee	IEEE 1003.1	-
+ieee	POSIX	ぽじっくす
+jis	JIS	じす
+jis	JIS X 0201	jis0201
+jis	JIS X 0208	jis0208
+jis	JIS X 0213	jis0213
+jis	JIS Q 27001	jis27001
+unicode	Unicode	-
+unicode	UTF-8	utf8
+unicode	UTF-16	utf16
+unicode	UTF-16BE	utf16be
+unicode	UTF-16LE	utf16le
+unicode	UTF-32	utf32
+unicode	UTF-32BE	utf32be
+unicode	UTF-32LE	utf32le
+unicode	NFC	-
+unicode	NFD	-
+unicode	NFKC	-
+unicode	NFKD	-
+unicode	BOM	-
+unicode	UAX #15	uax15
+unicode	UAX #29	uax29
+iana	Shift_JIS	shiftjis|shift-jis|sjis|しふとじす
+iana	EUC-JP	eucjp
+iana	ISO-2022-JP	iso2022jp
+iana	US-ASCII	-
+iana	IANA	-
+iana	ICANN	-
+ietf	IETF	あいいーてぃーえふ
+ietf	RFC	あーるえふしー
+ietf	BCP 47	-
+ietf	TCP/IP	tcpip|てぃーしーぴーあいぴー
+ietf	IPv4	-
+ietf	IPv6	-
+ietf	HTTP/1.0	http10|http1.0
+ietf	HTTP/1.1	http11|http1.1
+ietf	HTTP/2	http2
+ietf	HTTP/3	http3
+ietf	TLS 1.2	tls12
+ietf	TLS 1.3	tls13
+ietf	QUIC	-
+ietf	HTTP/3 over QUIC	http3overquic
+ietf	DNSSEC	-
+ietf	DNS over HTTPS	doh
+ietf	DNS over TLS	-
+ietf	SMTP	-
+ietf	IMAP	-
+ietf	POP3	-
+ietf	FTP	-
+ietf	ICMP	-
+ietf	ICMPv6	-
+ietf	DHCP	-
+ietf	SNMP	-
+ietf	NTP	-
+ietf	OSPF	-
+ietf	SIP	-
+ietf	UUID	ゆーゆーあいでぃー
+ietf	UUIDv4	-
+ietf	UUIDv7	-
+ietf	MIME	-
+ietf	Base64	-
+ietf	JSON Pointer	-
+ietf	JSON Patch	-
+ietf	JSON Web Token	-
+ietf	JSON Web Signature	-
+ietf	JSON Web Key	-
+ietf	JWS	-
+ietf	JWK	-
+ietf	JWKS	-
+ietf	HSTS	-
+w3c	W3C	だぶりゅーすりーしー
+w3c	WCAG	-
+w3c	WCAG 2.0	wcag20
+w3c	WCAG 2.1	wcag21
+w3c	WCAG 2.2	wcag22
+w3c	WAI-ARIA	waiaria
+w3c	WebAuthn	-
+w3c	WebRTC	-
+w3c	SVG	-
+w3c	RDF	-
+w3c	SPARQL	-
+w3c	XML Schema	-
+w3c	JSON-LD	jsonld
+w3c	Content Security Policy	csp
+whatwg	WHATWG	-
+whatwg	HTML Living Standard	-
+whatwg	CORS	-
+ecma	ECMAScript	えくますくりぷと
+ecma	ECMA-262	ecma262
+ecma	ECMA-402	ecma402
+oasis	SAML 2.0	saml2|saml20
+oasis	SAML	さむる
+oasis	MQTT	-
+oasis	AMQP	-
+oidf	OpenID Connect 1.0	oidc1.0
+openapi	OpenAPI Specification	-
+openapi	OpenAPI 3.0	-
+openapi	OpenAPI 3.1	-
+openapi	OpenAPI 3.2	-
+itu	ITU-T	itut
+itu	X.509	x509
+itu	ASN.1	asn1
+itu	H.264	h264
+itu	H.265	h265
+ietf	RFC 20	rfc-20
+ietf	RFC 768	rfc-768
+ietf	RFC 791	rfc-791
+ietf	RFC 792	rfc-792
+ietf	RFC 793	rfc-793
+ietf	RFC 821	rfc-821
+ietf	RFC 822	rfc-822
+ietf	RFC 826	rfc-826
+ietf	RFC 959	rfc-959
+ietf	RFC 1034	rfc-1034
+ietf	RFC 1035	rfc-1035
+ietf	RFC 1122	rfc-1122
+ietf	RFC 1918	rfc-1918
+ietf	RFC 2045	rfc-2045
+ietf	RFC 2068	rfc-2068
+ietf	RFC 2119	rfc-2119
+ietf	RFC 2131	rfc-2131
+ietf	RFC 2328	rfc-2328
+ietf	RFC 2460	rfc-2460
+ietf	RFC 2616	rfc-2616
+ietf	RFC 2821	rfc-2821
+ietf	RFC 2822	rfc-2822
+ietf	RFC 3174	rfc-3174
+ietf	RFC 3339	rfc-3339
+ietf	RFC 3492	rfc-3492
+ietf	RFC 3629	rfc-3629
+ietf	RFC 3986	rfc-3986
+ietf	RFC 4122	rfc-4122
+ietf	RFC 4180	rfc-4180
+ietf	RFC 4234	rfc-4234
+ietf	RFC 4271	rfc-4271
+ietf	RFC 4648	rfc-4648
+ietf	RFC 5234	rfc-5234
+ietf	RFC 5280	rfc-5280
+ietf	RFC 5321	rfc-5321
+ietf	RFC 5322	rfc-5322
+ietf	RFC 5424	rfc-5424
+ietf	RFC 5646	rfc-5646
+ietf	RFC 5789	rfc-5789
+ietf	RFC 5952	rfc-5952
+ietf	RFC 6265	rfc-6265
+ietf	RFC 6455	rfc-6455
+ietf	RFC 6585	rfc-6585
+ietf	RFC 6749	rfc-6749
+ietf	RFC 6750	rfc-6750
+ietf	RFC 6901	rfc-6901
+ietf	RFC 6902	rfc-6902
+ietf	RFC 7159	rfc-7159
+ietf	RFC 7230	rfc-7230
+ietf	RFC 7231	rfc-7231
+ietf	RFC 7232	rfc-7232
+ietf	RFC 7233	rfc-7233
+ietf	RFC 7234	rfc-7234
+ietf	RFC 7235	rfc-7235
+ietf	RFC 7515	rfc-7515
+ietf	RFC 7516	rfc-7516
+ietf	RFC 7517	rfc-7517
+ietf	RFC 7518	rfc-7518
+ietf	RFC 7519	rfc-7519
+ietf	RFC 7540	rfc-7540
+ietf	RFC 7636	rfc-7636
+ietf	RFC 7807	rfc-7807
+ietf	RFC 8174	rfc-8174
+ietf	RFC 8200	rfc-8200
+ietf	RFC 8259	rfc-8259
+ietf	RFC 8288	rfc-8288
+ietf	RFC 8446	rfc-8446
+ietf	RFC 8484	rfc-8484
+ietf	RFC 8725	rfc-8725
+ietf	RFC 8785	rfc-8785
+ietf	RFC 8949	rfc-8949
+ietf	RFC 9000	rfc-9000
+ietf	RFC 9001	rfc-9001
+ietf	RFC 9002	rfc-9002
+ietf	RFC 9110	rfc-9110
+ietf	RFC 9111	rfc-9111
+ietf	RFC 9112	rfc-9112
+ietf	RFC 9113	rfc-9113
+ietf	RFC 9114	rfc-9114
+ietf	RFC 9204	rfc-9204
+ietf	RFC 9293	rfc-9293
+ietf	RFC 9457	rfc-9457
+ietf	RFC 9460	rfc-9460
+ietf	RFC 9562	rfc-9562
+ietf	RFC 9700	rfc-9700

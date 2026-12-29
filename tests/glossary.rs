@@ -172,3 +172,48 @@ fn precise_short_forms_and_former_names_remain_selectable() {
         assert_eq!(convert(name), name, "{name}");
     }
 }
+
+#[test]
+fn standards_identifiers_have_explicit_editions_and_literal_boundaries() {
+    for (input, expected) in [
+        ("iso27001", "ISO/IEC 27001"),
+        ("isoiec27001:2022", "ISO/IEC 27001:2022"),
+        ("iso27001:2013", "ISO/IEC 27001:2013"),
+        ("iso8601nokeishiki", "ISO 8601の形式"),
+        ("ieee80211ax", "IEEE 802.11ax"),
+        ("ieee754", "IEEE 754"),
+        ("rfc9110woyomu", "RFC 9110を読む"),
+        ("rfc8259", "RFC 8259"),
+        ("rfc-3339", "RFC 3339"),
+        ("jisx0208", "JIS X 0208"),
+        ("utf8tosjis", "UTF-8とShift_JIS"),
+        ("wcag22", "WCAG 2.2"),
+        ("tls13", "TLS 1.3"),
+        ("tcpip", "TCP/IP"),
+        ("http3", "HTTP/3"),
+        ("openidconnect1.0", "OpenID Connect 1.0"),
+        ("ecma262", "ECMA-262"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+    for input in [
+        "rfc999999",
+        "RFC 9110",
+        "ISO 8601-1:2019",
+        "ISO/IEC 27001:2013",
+        "ISO/IEC 27001:2099",
+        "iso27001:2099",
+        "ISO_8601",
+        "RFC_9110_TEST",
+        "HTTP/3/test",
+        "https://example.org/ISO/IEC/27001",
+        "ISO-8859-1.txt",
+        "src/shift_jis.rs",
+        "http://example.com:8080",
+        "lambda:InvokeFunction",
+        "2026-12-29T17:45:00+09:00",
+        "urn:ietf:rfc:9110",
+    ] {
+        assert_eq!(convert(input), input, "{input}");
+    }
+}

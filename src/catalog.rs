@@ -27,25 +27,29 @@ impl Label {
 }
 
 pub fn labels() -> impl Iterator<Item = Label> {
-    include_str!("../data/cloud.tsv")
-        .lines()
-        .filter(|s| !s.is_empty() && !s.starts_with('#'))
-        .map(|line| {
-            let mut fields = line.split('\t');
-            let label = Label {
-                source: fields.next().unwrap(),
-                display: fields.next().unwrap(),
-                aliases: fields.next().unwrap(),
-            };
-            assert!(
-                fields.next().is_none()
-                    && label.display.is_ascii()
-                    && !label.display.is_empty()
-                    && label.display == label.display.trim(),
-                "不正な表示名 {line}"
-            );
-            label
-        })
+    concat!(
+        include_str!("../data/cloud.tsv"),
+        "\n",
+        include_str!("../data/standards.tsv")
+    )
+    .lines()
+    .filter(|s| !s.is_empty() && !s.starts_with('#'))
+    .map(|line| {
+        let mut fields = line.split('\t');
+        let label = Label {
+            source: fields.next().unwrap(),
+            display: fields.next().unwrap(),
+            aliases: fields.next().unwrap(),
+        };
+        assert!(
+            fields.next().is_none()
+                && label.display.is_ascii()
+                && !label.display.is_empty()
+                && label.display == label.display.trim(),
+            "不正な表示名 {line}"
+        );
+        label
+    })
 }
 
 // Limit automatic spelling fixes to distinctive, unambiguous product spellings.

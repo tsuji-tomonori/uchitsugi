@@ -131,6 +131,15 @@ fn english(text: &str) -> bool {
 // Only allow an exact name or a following Japanese word, never a path or URL.
 fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     let matched = &lower[range.clone()];
+    // Only a complete catalog identifier can make a colon or underscore
+    // part of a display name. Never open up a service:action, port, or path.
+    if (matched.starts_with("iso") && matched.contains(':')) || matched.starts_with("shift_jis") {
+        return DICT.matches(matched).any(|(len, node)| {
+            matches!(node.entry, Some(Entry::Term(_)))
+                && matched[..len].contains([':', '_'])
+                && (len == matched.len() || technical_suffix(&matched[len..]))
+        });
+    }
     if matched.contains('/') && !matched.contains([':', '@', '_', '`']) {
         return DICT.matches(matched).any(|(len, node)| {
             matches!(node.entry, Some(Entry::Term(_)))
