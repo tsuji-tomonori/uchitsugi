@@ -54,6 +54,42 @@ fn aws_pronunciations_and_verbatim_fragments_in_prose() {
 }
 
 #[test]
+fn numbers_in_prose_and_technical_literals() {
+    verify(include_str!("numbers.tsv"), 60, &[]);
+}
+
+#[test]
+fn counter_selection_and_raw_input_can_be_undone() {
+    let mut editor = Session::default();
+    for key in "12kai".chars() {
+        editor.key(key);
+    }
+    assert_eq!(editor.state().preedit, "12回");
+    let revision = editor.state().revision;
+    editor.apply(Event::Choose {
+        revision,
+        segment: 0,
+        choice: 1,
+    });
+    for key in "ni".chars() {
+        editor.key(key);
+    }
+    assert_eq!(editor.state().preedit, "12階に");
+    editor.key("F10");
+    assert_eq!(editor.state().preedit, "12kaini");
+    editor.key("F10");
+    editor.key("Backspace");
+    editor.key('i');
+    let mut unlocked = editor.clone();
+    unlocked.apply(Event::Unlock {
+        revision: editor.state().revision,
+        segment: 0,
+    });
+    assert_eq!(unlocked.state().preedit, "12回に");
+    assert_eq!(editor.key("Enter").commit.as_deref(), Some("12階に"));
+}
+
+#[test]
 fn rank_homophones_without_losing_the_alternative() {
     for (input, expected, alternative) in [
         ("shashinwotoru", "写真を撮る", "取る"),
@@ -148,6 +184,31 @@ fn technical_words_do_not_interrupt_japanese_inflections() {
         ("uchiawasenoaite", "打ち合わせの相手"),
         ("nichiyoubihaaiteimasuka", "日曜日は空いていますか"),
         ("atarashiifairuwotsukureba", "新しいファイルを作れば"),
+    ] {
+        let mut editor = Session::default();
+        for key in input.chars() {
+            editor.key(key);
+        }
+        assert_eq!(editor.key("Enter").commit.unwrap(), expected, "{input}");
+    }
+}
+
+#[test]
+fn durations_keep_their_boundary_before_go_or_gotoni() {
+    for (input, expected) in [
+        ("30byougoni", "30秒後に"),
+        ("5fungoni", "5分後に"),
+        ("5fungotoni", "5分ごとに"),
+        ("1jikanngoni", "1時間後に"),
+        ("2shuukango", "2週間後"),
+        ("31nichigo", "31日後"),
+        ("10miribyougo", "10ミリ秒後"),
+        ("dai2kinokadai", "第2期の課題"),
+        ("EC2no3daimenoinnsutansu", "Amazon EC2の3台目のインスタンス"),
+        (
+            "S3ni3konofairuwohozonsuru.",
+            "Amazon S3に3個のファイルを保存する。",
+        ),
     ] {
         let mut editor = Session::default();
         for key in input.chars() {

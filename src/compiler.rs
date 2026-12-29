@@ -524,8 +524,22 @@ fn collect(organization: Option<&str>) -> Trie {
         let keys = cols.next().unwrap();
         let values: Vec<String> = cols.map(str::to_owned).collect();
 
+        // An asterisk scopes these readings to decimal counters. Store
+        // them under a byte that printable ASCII can never supply, so
+        // "kai" alone doesn't silently become a count, floor or episode.
+        let counter = keys.starts_with('*');
+        let keys = keys.strip_prefix('*').unwrap_or(keys);
         let reading = keys.split_whitespace().next().unwrap();
+        assert!(
+            !values.is_empty() && values.iter().all(|s| !s.is_empty()),
+            "{keys}"
+        );
         for key in keys.split_whitespace().flat_map(crate::kana::spellings) {
+            assert!(
+                !key.contains('\0'),
+                "NUL は数字専用の辞書のために予約されています"
+            );
+            let key = if counter { format!("\0{key}") } else { key };
             trie.add(
                 &key,
                 Entry::Japanese(Word {
@@ -628,6 +642,40 @@ pub fn compile(organization: Option<&str>) -> Image {
 mod tests {
     use super::*;
     use crate::Session;
+
+    #[test]
+    fn numeric_counters_preserve_leading_zeroes_and_choices() {
+        let mut count = 0;
+        let mut groups = 0;
+        for row in include_str!("../data/japanese.tsv")
+            .lines()
+            .filter_map(|row| row.strip_prefix('*'))
+        {
+            groups += 1;
+            let (reading, surfaces) = row.split_once('\t').unwrap();
+            let mut expected: Vec<_> = surfaces.split('\t').map(|s| format!("007{s}")).collect();
+            for key in reading.split_whitespace().flat_map(crate::kana::spellings) {
+                let input = format!("007{key}");
+                let mut session = Session::default();
+                for c in input.chars() {
+                    session.key(c);
+                }
+                expected.push(input.clone());
+                let state = session.state();
+                assert_eq!(state.segments.len(), 1, "{input}");
+                assert_eq!(state.segments[0].choices, expected, "{input}");
+                assert_eq!(
+                    session.key("Enter").commit.as_ref(),
+                    expected.first(),
+                    "{input}"
+                );
+                expected.pop();
+                count += 1;
+            }
+        }
+        println!("数字に続く読み {groups} 項目 {count} 通り");
+        assert!(groups >= 56 && count >= groups);
+    }
 
     #[test]
     fn generated_index_agrees_with_source_and_is_reproducible() {

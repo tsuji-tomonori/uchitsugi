@@ -28,6 +28,7 @@
 - [業務・日常文](../tests/workday.tsv) は日本語20/20、業務文20/20、混在文10/10、英文10/10。
 - [技術文](../tests/engineering.tsv) は [初回](https://github.com/tsuji-tomonori/uchitsugi/commit/4865486) のエンジンで72/80。語彙と文脈判定の改善後は AWS、Google Cloud、OCI、Azure、情報工学、規格、英文、コマンドがそれぞれ10/10。
 - [AWS の読みと保護文字列](../tests/operations.tsv) は [調整前](https://github.com/tsuji-tomonori/uchitsugi/commit/f013488) で55/60。AWS の読みから始める文は18/20、コードは7/10。SPEECH-610、618、CODE-604、605、609 が不一致でした。長音・拗音の別読みを補い、関数宣言の `main` と JSON の値を保護しました。改善後は文20/20、改変はコード0/10、URL・URI 0/10、識別子0/10、コマンド0/10です。すべて文章モードで測っています。
+- [数字を含む60例](../tests/numbers.tsv) は [調整前](https://github.com/tsuji-tomonori/uchitsugi/commit/e040173) の28/60から60/60になりました。章・節0→10、日時2→10、助数詞1→10、技術文5→10、技術表記と保護対象は20件すべてを維持しました。`2kaime` は「2かIME」から「2回目」に改善しました。別途「1時間後に」「5分ごとに」の文節の区切りと、「12回」を「12階」に固定して続きを入力する操作を確認しました。数字の後だけで使う56項目の179通りの読みで、先頭のゼロと全候補も照合しました。
 - [別集計の60例](../tests/validation.tsv) は通常の日本語9/10、英文10/10、混在文10/10、読み10/10、技術文10/10、誤打8/10。上位3候補は全体で59/60です。
 
 | 不一致 ID | 第1候補と対処 |
@@ -71,6 +72,7 @@
 - [Windows Server 2025 x64 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642020429) ではインストーラーを2回実行しています。TSF でプロファイルを選択し、標準 RichEdit とテスト用ストア、WPF TextBox、RichTextBox に合成キーを送って、入力位置・訂正・候補・確定・取消を確認しました。WPF の PasswordBox、パスワード指定の TextBox に編集はありませんでした。ユーザー単位の有効化と無効化をそれぞれ2回照合し、アンインストール後の COM・プロファイル登録が消えたことを確認しました。使用中の DLL は再起動後の削除予約までを確認し、再起動後の実ファイルは未確認です。
 - [Apple Silicon 上の macOS 15 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52554114496/job/162603850950) では、AppKit の NSTextView の編集、候補の表示と位置、TIS 登録、インストールした IMKServer の起動、再導入、無効状態、削除を確認しました。有効化要求の戻り値が成功でも有効状態がオフのままで、入力メニューの自動選択試験は実施できませんでした。
 - [Intel 上の macOS 15 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642021035) では上記に加え、WKWebView の実際の入力欄で未確定表示・候補の固定と解除・変換イベント・確定・取消を確認しました。ローカルの試験ページから選択範囲とイベントの状態を読み取り、入力はネイティブのテキスト API から行いました。Safari アプリへの IMK 配送と実際の保護状態の検出は未確認です。こちらでも入力メニューへの手動追加が必要でした。
+- [Intel Mac での配布用 DMG の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52566102047/job/162645674783) は macOS 15.8.3 で実施しました。読み取り専用でマウントした DMG から実際の IME を取り出し、登録、起動、更新、無効状態、削除までを確認しました。セットアップのファイル操作は試験プログラムから呼び出しています。ユーザーによるダイアログ操作と起動時のセキュリティ警告は未確認です。
 - [ブラウザ体験版の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642020996) は外部インポートのない WebAssembly で元の68例と体験用20例を確認しています。20例とも画面での選択、入力、確定と見本の照合を通しました。Ubuntu 24.04、Chrome 158、幅360と1,120ピクセルでオフラインの入力・候補選択・再生・取消と画面の幅を確認しました。OS 接続確認欄のイベントはこの試験では合成しています。
 
 ### 表示遅延

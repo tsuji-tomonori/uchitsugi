@@ -11,6 +11,8 @@ chuushoukoubungiwotsukuru.       → 抽象構文木を作る。
 iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 mainburanchinima-jisuru.         → mainブランチにマージする。
 1GiBto1GBnochigai                → 1GiBと1GBの違い
+dai3shoudai2setsu                → 第3章第2節
+ec2wo2daikidousuru.              → Amazon EC2を2台起動する。
 ```
 
 ## インストールなしで試す

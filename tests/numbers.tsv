@@ -1,0 +1,61 @@
+# 数が先行する章節、回数、日程、時間と技術文の合成例
+DOC-701	dai1shou	第1章
+DOC-702	dai3shouwoyomu.	第3章を読む。
+DOC-703	dai7shounoyougo	第7章の用語
+DOC-704	dai12setsu	第12節
+DOC-705	dai3shoudai2setsu	第3章第2節
+DOC-706	dai2hanwokakuninsuru.	第2版を確認する。
+DOC-707	15pe-jime	15ページ目
+DOC-708	5gyoumenomoji	5行目の文字
+DOC-709	3gyoumenoko-do	3行目のコード
+DOC-710	10retume	10列目
+TIME-701	2026nen12gatsu30nichi	2026年12月30日
+TIME-702	kyouha12gatu30nitidesu.	今日は12月30日です。
+TIME-703	ashitano14jikara15jimade	明日の14時から15時まで
+TIME-704	gogo3ji30punnkaishi	午後3時30分開始
+TIME-705	gozen9ji15fun	午前9時15分
+TIME-706	10punkangotoni	10分間ごとに
+TIME-707	5funkanmatsu	5分間待つ
+TIME-708	30byougo	30秒後
+TIME-709	kongo1shuukan	今後1週間
+TIME-710	kyoumoichinichiganbarimashou.	今日も一日頑張りましょう。
+COUNT-701	2kaime	2回目
+COUNT-702	2kainojikkou	2回の実行
+COUNT-703	3nindekaihatsusuru.	3人で開発する。
+COUNT-704	12ko	12個
+COUNT-705	100en	100円
+COUNT-706	3punni1kai	3分に1回
+COUNT-707	1kennoera-	1件のエラー
+COUNT-708	10dainosa-ba-	10台のサーバー
+COUNT-709	2tsunofairu	2つのファイル
+COUNT-710	3banmenoyougo	3番目の用語
+CLOUD-701	s3ni2tsunofairuwohozonsuru.	Amazon S3に2つのファイルを保存する。
+CLOUD-702	ec2wo2daikidousuru.	Amazon EC2を2台起動する。
+CLOUD-703	lambdawo3kaijikkousuru.	AWS Lambdaを3回実行する。
+CLOUD-704	cloudwatchde5funkankanshisuru.	Amazon CloudWatchで5分間監視する。
+CLOUD-705	1GiBto1GBnochigai	1GiBと1GBの違い
+CLOUD-706	1024KiBha1MiBdesu.	1024KiBは1MiBです。
+CLOUD-707	512MBnomemori	512MBのメモリ
+CLOUD-708	100mskara200ms	100msから200ms
+CLOUD-709	1jikan30pun	1時間30分
+CLOUD-710	1nichi1kai	1日1回
+SAFE-701	2026-12-30T23:59:59+09:00	=
+SAFE-702	2026-12-30T12:01:34.125Z	=
+SAFE-703	2026-12-30	=
+SAFE-704	t3.micro	=
+SAFE-705	2FA	=
+SAFE-706	s3://example-bucket/dai2shou/3kai.json	=
+SAFE-707	arn:aws:lambda:ap-northeast-1:123456789012:function:run3kai	=
+SAFE-708	aws s3 ls s3://demo/5fun	=
+SAFE-709	v1.2.3	=
+SAFE-710	file2kaime.ts	=
+SAFE-711	ISO/IEC 27001:2022	=
+SAFE-712	RFC 9110	=
+SAFE-713	IEEE 802.11ax	=
+SAFE-714	UTF-16LE	=
+SAFE-715	HTTP/3	=
+SAFE-716	AWS CLI v2	=
+SAFE-717	Amazon EC2	=
+SAFE-718	Amazon S3	=
+SAFE-719	16shinsuu	16進数
+SAFE-720	2shinsuuto16shinsuu	2進数と16進数

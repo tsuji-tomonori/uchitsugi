@@ -35,8 +35,25 @@ impl Trie {
     // Each state stores two little-endian u32s, first child and value index.
     // The letter position in the breadth-first table is the next state ID.
     pub fn matches<'a>(&self, input: &'a str) -> impl Iterator<Item = (usize, &'static Node)> + 'a {
+        Self::walk(input.bytes())
+    }
+
+    /// The first byte selects the counter branch, and isn't a user key.
+    pub fn counters<'a>(
+        &self,
+        input: &'a str,
+    ) -> impl Iterator<Item = (usize, &'static Word)> + 'a {
+        Self::walk(std::iter::once(0).chain(input.bytes())).filter_map(|(len, node)| {
+            match &node.entry {
+                Some(Entry::Japanese(word)) => Some((len - 1, word)),
+                _ => None,
+            }
+        })
+    }
+
+    fn walk(bytes: impl Iterator<Item = u8>) -> impl Iterator<Item = (usize, &'static Node)> {
         let mut at = 0;
-        input.bytes().enumerate().map_while(move |(i, byte)| {
+        bytes.enumerate().map_while(move |(i, byte)| {
             let start = index(at);
             let children = &LETTERS[start..index(at + 8)];
             let offset = if children.len() <= 8 {

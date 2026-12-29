@@ -278,6 +278,12 @@ fn main() {
         60,
         verbose,
     );
+    validation(
+        "数字と章節・時刻・回数・技術表記",
+        include_str!("../tests/numbers.tsv"),
+        60,
+        verbose,
+    );
     let mut terms: Vec<Term> =
         serde_json::from_str(include_str!("../reference/terms.json")).unwrap();
     terms.extend(serde_json::from_str::<Vec<Term>>(include_str!("../data/aws.json")).unwrap());

@@ -10,6 +10,7 @@ enum Edge<'a> {
     Term(&'a str),
     Brand(&'a str),
     Japanese(&'a Word),
+    Count(usize, &'a Word),
     General(lexicon::Lexeme),
     Raw,
     Kana(&'static str),
@@ -84,6 +85,12 @@ pub(crate) fn append(
 }
 
 type Path = Vec<(usize, Edge<'static>)>;
+
+const ORDINAL: Word = Word {
+    reading: "だい",
+    choices: &["第", "台", "大", "だい"],
+    technical: false,
+};
 
 /// Best suffix at each key position. Scores are per ASCII byte, with a small
 /// penalty per segment so a multi-word name beats a chain of shorter names.
@@ -199,6 +206,29 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 path[i] = (end, edge);
             }
         }
+        // Consider digits + a counter as one unit, only at the first
+        // digit. Keep any exact term of the same length ahead of it.
+        // Lowercase keys are required so "2FA" and identifiers stay intact.
+        if keys.as_bytes()[i].is_ascii_digit()
+            && (i == 0 || !keys.as_bytes()[i - 1].is_ascii_digit())
+        {
+            let digits = keys[i..].bytes().take_while(u8::is_ascii_digit).count();
+            for (len, word) in DICT.counters(&keys[i + digits..]) {
+                let end = i + digits + len;
+                let score = best[end] + 12 * (digits + len) as i64 - 1;
+                if score > best[i] {
+                    best[i] = score;
+                    path[i] = (end, Edge::Count(digits, word));
+                }
+            }
+        }
+        if keys[i..].starts_with("dai") && matches!(path.get(i + 3), Some((_, Edge::Count(..)))) {
+            let score = best[i + 3] + 12 * 3 - 1;
+            if score > best[i] {
+                best[i] = score;
+                path[i] = (i + 3, Edge::Japanese(&ORDINAL));
+            }
+        }
     }
     // A complete name provides context for a following particle. Prefer
     // [name] + で + [noun] over a homophonous foreign noun at that boundary.
@@ -257,7 +287,7 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase())
                     && !matches!(edge, Edge::Japanese(w) if w.technical && w.reading.contains(|c: char| c.is_ascii_alphanumeric()));
             }
-            Edge::General(_) => japanese = true,
+            Edge::General(_) | Edge::Count(..) => japanese = true,
             Edge::Kana(kana) => {
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase());
                 loose_hyphen |= kana == "ー" && next < range.end;
@@ -483,6 +513,7 @@ fn decode(
                 edge,
                 Edge::Term(_)
                     | Edge::Japanese(_)
+                    | Edge::Count(..)
                     | Edge::General(_)
                     | Edge::Brand(_)
                     | Edge::Fix(..)
@@ -590,6 +621,13 @@ fn decode(
                 Edge::Japanese(word) => (
                     Kind::Japanese,
                     word.choices.iter().copied().map(str::to_owned).collect(),
+                ),
+                Edge::Count(digits, word) => (
+                    Kind::Japanese,
+                    word.choices
+                        .iter()
+                        .map(|surface| format!("{}{surface}", &raw[..digits]))
+                        .collect(),
                 ),
                 Edge::General(word) => {
                     // A single short reading lacks grammatical context. Keep a
