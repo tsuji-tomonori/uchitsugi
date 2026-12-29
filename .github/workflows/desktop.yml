@@ -4,6 +4,16 @@ on:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md', '.github/workflows/dictionaries.yml']
   workflow_dispatch:
+    inputs:
+      mac_host:
+        description: macOS test host (both CPU architectures are always built)
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-26
+          - macos-26-intel
 permissions:
   contents: read
 concurrency:
@@ -14,7 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15, ubuntu-24.04]
+        os:
+          - windows-2025
+          - ${{ inputs.mac_host || 'macos-15-intel' }}
+          - ubuntu-24.04
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

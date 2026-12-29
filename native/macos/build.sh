@@ -59,6 +59,9 @@ mkdir -p "$fixture/MacOS"
 cp native/macos/Info.plist "$fixture/Info.plist"
 plutil -replace CFBundleIdentifier -string local.uchitsugi.Fixture "$fixture/Info.plist"
 if test "${RUNNER_ENVIRONMENT:-}" = github-hosted && test "${GITHUB_ACTIONS:-}" = true; then
+    # The fixture is a foreground client for WebKit, independent of the IME.
+    plutil -remove LSBackgroundOnly "$fixture/Info.plist"
+    plutil -remove LSUIElement "$fixture/Info.plist"
     ime -DUCHI_APP_TEST -DUCHI_WEB_TEST -framework WebKit -o "$fixture/MacOS/Uchitsugi"
 else
     ime -DUCHI_APP_TEST -o "$fixture/MacOS/Uchitsugi"
