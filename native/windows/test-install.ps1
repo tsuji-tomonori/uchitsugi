@@ -17,6 +17,9 @@ function Invoke-SetupFixture([string]$File, [string]$Log) {
 try {
     foreach ($attempt in 1, 2) {
         Invoke-SetupFixture '.\dist\Uchitsugi-Setup-x64.exe' "setup-$attempt.log"
+        $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{2820F649-3156-420A-809D-0367E522BAFF}'
+        if (Test-Path $tip) { Get-ChildItem $tip -Recurse | Select-Object -ExpandProperty Name }
+        Get-Content "setup-$attempt.log" | Select-String -Pattern 'regserver|registering|failed'
         & .\target\windows\smoke.exe
         if ($LASTEXITCODE) { throw "Installed profile check $LASTEXITCODE" }
         & "$folder\uchitsugi.exe" 'lambdades3nifairuwohozonsuru'
@@ -28,4 +31,4 @@ try {
     }
 }
 & .\target\windows\smoke.exe --removed
-if ($LASTEXITCODE -or (Test-Path "$folder\Uchitsugi.dll")) { throw 'Uninstall check failed' }
+if ($LASTEXITCODE -or (Test-Path $tip) -or (Test-Path "$folder\Uchitsugi.dll")) { throw 'Uninstall check failed' }

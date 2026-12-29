@@ -33,7 +33,7 @@ static HRESULT ServiceRegistration(bool install) {
     const DWORD length = GetModuleFileNameW(module, path, MAX_PATH);
     if (!length || length >= MAX_PATH) return HRESULT_FROM_WIN32(ERROR_BAD_PATHNAME);
 
-    ComPtr<ITfInputProcessorProfileMgr> profiles;
+    ComPtr<ITfInputProcessorProfiles> profiles;
     ComPtr<ITfCategoryMgr> categories;
     HRESULT hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
                                   IID_PPV_ARGS(&profiles));
@@ -41,25 +41,36 @@ static HRESULT ServiceRegistration(bool install) {
     hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER,
                           IID_PPV_ARGS(&categories));
     if (FAILED(hr)) return hr;
+    const GUID capabilities[] = {
+        GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_UIELEMENTENABLED,
+        GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT
+    };
     if (install) {
         hr = ClassKey(path);
-        if (SUCCEEDED(hr)) hr = profiles->RegisterProfile(kService, kJapanese, kProfile, kName,
-            static_cast<ULONG>(std::size(kName) - 1), path, length, 0, nullptr, 0, TRUE, 0);
-        if (SUCCEEDED(hr)) hr = categories->RegisterCategory(kService, GUID_TFCAT_TIP_KEYBOARD, kService);
+        if (SUCCEEDED(hr)) hr = profiles->Register(kService);
+        if (SUCCEEDED(hr)) hr = profiles->AddLanguageProfile(kService, kJapanese, kProfile, kName,
+            static_cast<ULONG>(std::size(kName) - 1), path, length, 0);
+        for (const auto &category : capabilities) {
+            if (SUCCEEDED(hr)) hr = categories->RegisterCategory(kService, category, kService);
+        }
+        if (SUCCEEDED(hr)) hr = profiles->EnableLanguageProfileByDefault(
+            kService, kJapanese, kProfile, TRUE);
         if (SUCCEEDED(hr)) return S_OK;
-        // Roll back a failed first install. The installer restores the old DLL on update.
     }
-    const HRESULT cat = categories->UnregisterCategory(kService, GUID_TFCAT_TIP_KEYBOARD, kService);
-    const HRESULT profile = profiles->UnregisterProfile(kService, kJapanese, kProfile, 0);
-    if (!install && FAILED(profile)) {
-        TF_INPUTPROCESSORPROFILE found{};
-        if (profiles->GetProfile(TF_PROFILETYPE_INPUTPROCESSOR, kJapanese, kService, kProfile,
-                                 nullptr, &found) == S_OK) return profile;
+    // Remove only the profile and categories belonging to this COM server.
+    for (const auto &category : capabilities)
+        categories->UnregisterCategory(kService, category, kService);
+    profiles->RemoveLanguageProfile(kService, kJapanese, kProfile);
+    const HRESULT removed = profiles->Unregister(kService);
+    if (!install && FAILED(removed)) {
+        BSTR name = nullptr;
+        HRESULT status = profiles->GetLanguageProfileDescription(kService, kJapanese, kProfile, &name);
+        SysFreeString(name);
+        if (status == S_OK) return removed;
     }
     const LONG err = RegDeleteTreeW(HKEY_LOCAL_MACHINE, kClass);
     if (install) return hr;
     if (err != ERROR_SUCCESS && err != ERROR_FILE_NOT_FOUND) return HRESULT_FROM_WIN32(err);
-    if (FAILED(cat) && SUCCEEDED(profile) && cat != E_FAIL) return cat;
     return S_OK;
 }
 } // namespace uchitsugi

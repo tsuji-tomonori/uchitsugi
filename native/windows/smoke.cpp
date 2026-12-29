@@ -15,16 +15,33 @@ static int Probe(bool removed) {
     ComPtr<ITfTextInputProcessorEx> service;
     HRESULT instance = CoCreateInstance(kService, nullptr, CLSCTX_INPROC_SERVER,
                                          IID_PPV_ARGS(&service));
+    ComPtr<ITfInputProcessorProfiles> store;
+    CHECK(profiles.As(&store));
+    BSTR name = nullptr;
+    const HRESULT description = store->GetLanguageProfileDescription(kService, kJapanese, kProfile, &name);
+    const bool named = description == S_OK && name && wcscmp(name, kName) == 0;
+    SysFreeString(name);
+    BOOL enabled = FALSE;
+    const HRESULT available = store->IsEnabledLanguageProfile(kService, kJapanese, kProfile, &enabled);
+    std::printf("GetProfile 0x%08lx, COM 0x%08lx, description 0x%08lx, enabled 0x%08lx (%d)\n",
+        found, instance, description, available, enabled);
     if (removed) {
-        if (found == S_OK || instance != REGDB_E_CLASSNOTREG) {
+        if (description == S_OK || found == S_OK || instance != REGDB_E_CLASSNOTREG) {
             std::fprintf(stderr, "Profile or class left registered: 0x%08lx 0x%08lx\n", found, instance);
             return 1;
         }
         return 0;
     }
-    CHECK(found);
     CHECK(instance);
-    if (profile.clsid != kService || profile.guidProfile != kProfile) return 2;
+    CHECK(description);
+    if (!named) return 2;
+    if (found == S_OK && (profile.clsid != kService || profile.guidProfile != kProfile)) return 2;
+    if (found != S_OK) {
+        // ProfileMgr reports only available profiles on some Server images.
+        // Verify the language store directly even with no Japanese layout active.
+        CHECK(available);
+        if (!enabled) return 8;
+    }
     ComPtr<ITfKeyEventSink> sink;
     CHECK(service.As(&sink));
     ComPtr<ITfThreadMgr> manager;
