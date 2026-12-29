@@ -45,7 +45,16 @@ def main():
         (OUT / copyright_file.name).write_bytes(copyright_file.read_bytes())
     else:
         notices.append("Rust standard library https://doc.rust-lang.org/std/index.html#license")
-    inventory = {"rustc": rustc, "cargo_lock_sha256": hashlib.sha256(
+    lexicon = ROOT / "data/mozc"
+    dictionary = {
+        "name": "Mozc open source dictionary (selected word forms)",
+        "source": "https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss",
+        "sha256": hashlib.sha256((lexicon / "general.tsv").read_bytes()).hexdigest(),
+        "license_file": "Mozc-LICENSE.txt",
+    }
+    (OUT / dictionary["license_file"]).write_bytes((lexicon / "LICENSE").read_bytes())
+    notices.append("Japanese word forms derived from the Mozc dictionary. See Mozc-LICENSE.txt.")
+    inventory = {"dictionaries": [dictionary], "rustc": rustc, "cargo_lock_sha256": hashlib.sha256(
         (ROOT / "Cargo.lock").read_bytes()).hexdigest(), "packages": manifest}
     (OUT / "dependencies.json").write_text(
         json.dumps(inventory, indent=2) + "\n", encoding="utf-8")

@@ -6,6 +6,7 @@ mod convert;
 mod dictionary;
 mod japanese;
 mod kana;
+mod lexicon;
 mod protect;
 mod session;
 mod typo;

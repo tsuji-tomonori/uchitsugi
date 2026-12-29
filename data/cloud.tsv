@@ -18,7 +18,7 @@ aws	Amazon AppStream 2.0	appstream2
 aws	Amazon Inspector	inspector|いんすぺくたー
 aws	Amazon Macie	macie|めいしー
 aws	Amazon Detective	-
-aws	Amazon CloudWatch Alarms	cloudwatchalarms|cloudwatch alarms
+aws	Amazon CloudWatch Alarms	cloudwatchalarms
 aws	Amazon CloudWatch Logs Insights	cloudwatchlogsinsights|cloudwatch logs insights
 aws	Amazon S3 Glacier	s3glacier|s3 glacier|えすすりーぐれいしゃー
 aws	Amazon S3 Express One Zone	s3expressonezone

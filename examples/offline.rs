@@ -93,6 +93,25 @@ mod audit {
                 return false;
             }
         }
+        for (input, expected) in [
+            ("gcpdebigquerywotsukau.", "Google CloudでBigQueryを使う。"),
+            ("ocideokewotsukau.", "OCIでOCI Kubernetes Engineを使う。"),
+            (
+                "azurefunctionsdecosmosdbwotsukau",
+                "Azure FunctionsでAzure Cosmos DBを使う",
+            ),
+            ("iso27001", "ISO/IEC 27001"),
+            ("chuushoukoubungiwotsukuru.", "抽象構文木を作る。"),
+            ("jitenshadeekiniiku.", "自転車で駅に行く。"),
+        ] {
+            let mut s = Session::default();
+            for key in input.chars() {
+                s.key(key);
+            }
+            if s.apply(Event::Commit).commit.as_deref() != Some(expected) {
+                return false;
+            }
+        }
         let mut s = Session::default();
         for key in "lamdba".chars() {
             s.key(key);
@@ -144,7 +163,7 @@ mod audit {
                 let status = child("check");
                 assert!(status.success(), "通信・ファイル禁止下の試験失敗 {status}");
                 println!(
-                    "Linux x86_64 seccomp OK（対照試験、初期化、全68件、候補拒否、取消、保護欄）"
+                    "Linux x86_64 seccomp OK（対照試験、初期化、全68件、追加6件、候補拒否、取消、保護欄）"
                 );
             }
         }

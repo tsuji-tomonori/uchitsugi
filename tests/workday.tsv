@@ -1,0 +1,61 @@
+# 日常と業務の合成文。辞書拡張前の比較用。= は原文維持。
+JP-301	ashitanogogohatoshokannniikimasu.	明日の午後は図書館に行きます。
+JP-302	shuumatsuhadokusho.	週末は読書。
+JP-303	maiasa,shinbunwoyomu.	毎朝、新聞を読む。
+JP-304	kouennnosanpowoshimashita.	公園の散歩をしました。
+JP-305	shashinwotorimashou.	写真を撮りましょう。
+JP-306	suizokukanniikitai.	水族館に行きたい。
+JP-307	jitenshadeekiniiku.	自転車で駅に行く。
+JP-308	atatakaiocha.	温かいお茶。
+JP-309	yasaiwokaimashita.	野菜を買いました。
+JP-310	ryokounokeikakuwotateru.	旅行の計画を立てる。
+JP-311	bijutsukannnochikakudenanikawotabeyou.	美術館の近くで何かを食べよう。
+JP-312	daigakunokenkyuushitsu.	大学の研究室。
+JP-313	raishuuhaoosakadesu.	来週は大阪です。
+JP-314	hikoukinoyoyakuwosuru.	飛行機の予約をする。
+JP-315	natsuhaumideoyogimasu.	夏は海で泳ぎます。
+JP-316	shibarakuyasumimasu.	しばらく休みます。
+JP-317	yasashiinihongo.	やさしい日本語。
+JP-318	otanjoubiomedetou.	お誕生日おめでとう。
+JP-319	maitsukinodenkiwosetsuyakusuru.	毎月の電気を節約する。
+JP-320	hiruyasuminiaimashou.	昼休みに会いましょう。
+WORK-301	nitteiwochouseishimasu.	日程を調整します。
+WORK-302	gogonosannjinikaigishitsu.	午後の三時に会議室。
+WORK-303	shinchokuwokyouyuushimasu.	進捗を共有します。
+WORK-304	shouninnwoonegaishimasu.	承認をお願いします。
+WORK-305	juyouwomitsumoru.	需要を見積もる。
+WORK-306	keiyakushowokakuninsuru.	契約書を確認する。
+WORK-307	onegai,houkokusyowookutte.	お願い、報告書を送って。
+WORK-308	shougainogeninwochousashimasu.	障害の原因を調査します。
+WORK-309	kyakuhenoshiryou.	客への資料。
+WORK-310	mondaitentokaizensaku.	問題点と改善策。
+WORK-311	kinounohenkounitsuite.	昨日の変更について。
+WORK-312	kankyouwosaikouchikusuru.	環境を再構築する。
+WORK-313	setsumeikainosannkasha.	説明会の参加者。
+WORK-314	gyoumuwokouritsukasuru.	業務を効率化する。
+WORK-315	gijirokuwosakuseisuru.	議事録を作成する。
+WORK-316	shitsumongaarimasu.	質問があります。
+WORK-317	shouninwotorikesu.	承認を取り消す。
+WORK-318	shiyouhenkounoeikyouwokakuninsuru.	仕様変更の影響を確認する。
+WORK-319	seikyuushowohakkousuru.	請求書を発行する。
+WORK-320	shimekirihaasu.	締め切りは明日。
+MIX-301	amazonrdsnoryoukinwomitsumoru.	Amazon RDSの料金を見積もる。
+MIX-302	cloudrunnodounyuuwokentousuru.	Cloud Runの導入を検討する。
+MIX-303	ociobjectstorageniyorubakkuappu.	OCI Object Storageによるバックアップ。
+MIX-304	azurefunctionsnojikkoujikann.	Azure Functionsの実行時間。
+MIX-305	bigquerynojikkoukeikaku.	BigQueryの実行計画。
+MIX-306	iso27001noninshouwoshutokusuru.	ISO/IEC 27001の認証を取得する。
+MIX-307	rfc9110nosetsumeiwoyomu.	RFC 9110の説明を読む。
+MIX-308	pythonnotokuchouwosetsumeisuru.	Pythonの特徴を説明する。
+MIX-309	iamsa-bisuro-runokengen.	IAMサービスロールの権限。
+MIX-310	eksdekurasta-wosakuseisuru.	Amazon EKSでクラスターを作成する。
+EN-301	Can we discuss this tomorrow?	=
+EN-302	I will join the meeting at 2 pm.	=
+EN-303	Compute the average latency.	=
+EN-304	Please upload the file to S3.	=
+EN-305	We use Cloud Run and Azure Functions.	=
+EN-306	versionTag	=
+EN-307	using System.Text;	=
+EN-308	https://example.com/cloudrun	=
+EN-309	HTTP/1.1 200 OK	=
+EN-310	/usr/local/bin/azure	=

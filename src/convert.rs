@@ -1,6 +1,6 @@
 use crate::{
     dictionary::{short, Entry, Word, DICT},
-    kana, protect, Kind, Options, Segment,
+    kana, lexicon, protect, Kind, Options, Segment,
 };
 use std::ops::Range;
 
@@ -9,6 +9,7 @@ enum Edge<'a> {
     Term(&'a str),
     Brand(&'a str),
     Japanese(&'a Word),
+    General(lexicon::Lexeme),
     Raw,
     Kana(&'static str),
     Fix(&'a [String], bool),
@@ -96,6 +97,21 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
             best[i] = best[i + len] + 3 * len as i64 - 1;
             path[i] = (i + len, Edge::Kana(kana));
         }
+        // A complete word can span several kana or a short embedded
+        // acronym. A curated exact match always has a smaller penalty.
+        lexicon::matches(&keys[i..], commit, |len, word| {
+            let end = i + len;
+            // Longer readings tend to be compounds. Prefer them over two
+            // fragments (会議室 versus 会議 + 質), while preserving the
+            // smaller penalty for an exact technical or curated word.
+            let kana = (word.reading.len() / 3) as i64;
+            let penalty = (9 + word.cost / 500 - 4 * (kana - 2)).max(4);
+            let score = best[end] + 12 * len as i64 - penalty;
+            if score > best[i] {
+                best[i] = score;
+                path[i] = (end, Edge::General(word));
+            }
+        });
         // Look up the product only once. Do not generate copies of the typo
         // trie with each brand prefix, and never auto-change a typed brand.
         if let Some(brand) = ["aws ", "amazon ", "aws", "amazon"]
@@ -224,6 +240,7 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase())
                     && !matches!(edge, Edge::Japanese(w) if w.technical && w.reading.contains(|c: char| c.is_ascii_alphanumeric()));
             }
+            Edge::General(_) => japanese = true,
             Edge::Kana(kana) => {
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase());
                 loose_hyphen |= kana == "ー" && next < range.end;
@@ -311,7 +328,11 @@ fn decode(
         let whole_match = end == limit
             && matches!(
                 edge,
-                Edge::Term(_) | Edge::Japanese(_) | Edge::Brand(_) | Edge::Fix(..)
+                Edge::Term(_)
+                    | Edge::Japanese(_)
+                    | Edge::General(_)
+                    | Edge::Brand(_)
+                    | Edge::Fix(..)
             );
         // The extra key in "lambdad" may be the start of a particle.
         // Keep the preceding term stable until the next syllable is complete.
@@ -389,7 +410,7 @@ fn decode(
         while start < limit {
             let (end, edge) = path[start];
             let raw = &keys[start..end];
-            let (kind, choices) = match edge {
+            let (kind, mut choices) = match edge {
                 Edge::Fix(_, _) if !opts.fix => (Kind::Literal, vec![]),
                 Edge::Fix(terms, pending) if pending || terms.len() != 1 => {
                     let mut choices = vec![raw.to_owned()];
@@ -407,14 +428,51 @@ fn decode(
                     (Kind::Suggestion, choices)
                 }
                 Edge::Japanese(word) => (Kind::Japanese, word.choices.clone()),
+                Edge::General(word) => {
+                    // A single short reading lacks grammatical context. Keep a
+                    // phonetic first choice, with kanji available by selection.
+                    // Explicit small kana are also a strong spelling signal.
+                    let phonetic = (start == 0
+                        && end == keys.len()
+                        && !continuation
+                        && word.reading.len() <= 4 * 3)
+                        || raw.contains(['x', 'l']);
+                    let mut choices: Vec<_> =
+                        word.surfaces.split('\t').map(str::to_owned).collect();
+                    let index = if phonetic { 0 } else { choices.len() };
+                    choices.insert(index, word.reading.to_owned());
+                    (Kind::Japanese, choices)
+                }
                 Edge::Kana(kana) => (Kind::Kana, vec![kana.into()]),
                 Edge::Raw => (Kind::Literal, vec![]),
                 Edge::Prefix => (Kind::Partial, vec![]),
             };
+            if choices.first().is_some_and(|s| s == "誤字")
+                && out
+                    .last()
+                    .is_some_and(|s| matches!(s.text(), "午前" | "午後"))
+            {
+                if let Some(pos) = choices.iter().position(|s| s == "五時") {
+                    choices.swap(0, pos);
+                }
+            }
+            // A nearby object can distinguish otherwise homophonous verbs.
+            if kind == Kind::Japanese
+                && choices[0].starts_with('取')
+                && out.last().is_some_and(|s| s.text() == "を")
+                && out.iter().rev().nth(1).is_some_and(|s| {
+                    matches!(s.text(), "写真" | "動画" | "映像" | "ビデオ" | "記念写真")
+                })
+            {
+                if let Some(pos) = choices.iter().position(|s| s.starts_with('撮')) {
+                    choices.swap(0, pos);
+                }
+            }
             japanese |= matches!(kind, Kind::Japanese | Kind::Kana);
             let mut segment = Segment::new(base + start, raw, kind, choices);
             segment.reading = match edge {
                 Edge::Japanese(word) if !word.technical => Some(word.reading.as_str()),
+                Edge::General(word) => Some(word.reading),
                 Edge::Kana(kana) => Some(kana),
                 _ => None,
             };

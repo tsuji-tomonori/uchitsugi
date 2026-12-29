@@ -150,14 +150,11 @@ fn mutations(word: &str) -> BTreeSet<(&'static str, String)> {
     out
 }
 
-fn validation(verbose: bool) {
+fn validation(title: &str, data: &str, verbose: bool) {
     let mut groups = BTreeMap::<&str, Score>::new();
     let mut ids = BTreeSet::new();
-    println!("別集計の合成例（文章モード）");
-    for line in include_str!("../tests/validation.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-    {
+    println!("{title}（文章モード）");
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
         let mut fields = line.split('\t');
         let id = fields.next().unwrap();
         let key = fields.next().unwrap();
@@ -181,7 +178,16 @@ fn validation(verbose: bool) {
 fn main() {
     let verbose = std::env::args().any(|s| s == "--verbose");
     latency();
-    validation(verbose);
+    validation(
+        "別集計の合成例",
+        include_str!("../tests/validation.tsv"),
+        verbose,
+    );
+    validation(
+        "日常・業務の追加例",
+        include_str!("../tests/workday.tsv"),
+        verbose,
+    );
     let mut terms: Vec<Term> =
         serde_json::from_str(include_str!("../reference/terms.json")).unwrap();
     terms.extend(serde_json::from_str::<Vec<Term>>(include_str!("../data/aws.json")).unwrap());
