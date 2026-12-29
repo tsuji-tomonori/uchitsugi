@@ -3,7 +3,8 @@
 日本語のキーボードを追加しておきます。インストール後は Windows + Space で
 「打継 (Uchitsugi)」を選びます。見つからない場合は開いている文書を保存して
 サインアウトし、再度サインイン後に日本語の言語オプションからキーボードを追加します。
-従来の Microsoft IME は残しておいてください。
+従来の Microsoft IME は残しておいてください。スタートメニューの Uchitsugi から
+「打継を有効にする」「打継を無効にする」も使えます。
 
 通常の文章欄で lambdades3nifairuwohozonsuru を空白なしで打ちます。
 「AWS LambdaでAmazon S3にファイルを保存する」と出たら Enter で確定します。

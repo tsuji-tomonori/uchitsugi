@@ -33,11 +33,16 @@
     _marked = NO;
 }
 
+- (BOOL)secureInput {
+    return IsSecureEventInputEnabled();
+}
+
 - (BOOL)canCompose:(id<IMKTextInput>)client {
-    if (!client || IsSecureEventInputEnabled()) return NO;
+    if (!client || [self secureInput]) return NO;
     NSString *app = [client bundleIdentifier];
     if (!app.length) return NO;
     NSArray *excluded = [NSBundle.mainBundle objectForInfoDictionaryKey:@"UchitsugiExcludedApps"];
+    if (![excluded isKindOfClass:NSArray.class]) return NO;
     NSArray *custom = [NSUserDefaults.standardUserDefaults arrayForKey:@"ExcludedApps"];
     return ![excluded containsObject:app] && ![custom containsObject:app];
 }
@@ -72,6 +77,9 @@
         }
         applied = YES;
     } @catch (NSException *exception) {
+#ifdef UCHI_APP_TEST
+        fprintf(stderr, "AppKit fixture raised %s\n", exception.name.UTF8String);
+#endif
         // The client may disappear while handling an event. Do not log its data.
         [self reset];
     } @finally {

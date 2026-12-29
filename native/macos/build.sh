@@ -46,9 +46,13 @@ for binary in "$out/uchitsugi" "$app" "$setup"; do
     codesign --force --sign - "$binary"
     codesign --verify --strict --deep "$binary"
 done
-ime -DUCHI_APP_TEST -o "$out/check-app"
+fixture="$out/Fixture.app/Contents"
+mkdir -p "$fixture/MacOS"
+cp native/macos/Info.plist "$fixture/Info.plist"
+plutil -replace CFBundleIdentifier -string local.uchitsugi.Fixture "$fixture/Info.plist"
+ime -DUCHI_APP_TEST -o "$fixture/MacOS/Uchitsugi"
 compile -DUCHI_SETUP_TEST native/macos/Setup.m -o "$out/check-setup"
-"$out/check-app"
+"$fixture/MacOS/Uchitsugi"
 "$out/check-setup" "$app"
 # Scan a read-only disk image, then include its digest alongside it.
 dmg=Uchitsugi-macOS-universal.dmg

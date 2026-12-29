@@ -21,6 +21,7 @@ cl %CFLAGS% /Zs native\windows\check.cpp || exit /b 1
 cl %CFLAGS% /LD native\windows\service.cpp native\windows\registration.cpp %RUST% %LIBS% /link /guard:cf /DEF:native\windows\uchitsugi.def /OUT:%BUILD%\Uchitsugi.dll || exit /b 1
 cl %CFLAGS% tests\native.cpp %RUST% %LIBS% /link /OUT:%BUILD%\bridge.exe || exit /b 1
 %BUILD%\bridge.exe || exit /b 1
+cl %CFLAGS% native\windows\settings.cpp %LIBS% /link /SUBSYSTEM:WINDOWS /OUT:%BUILD%\Settings.exe || exit /b 1
 cl %CFLAGS% native\windows\smoke.cpp %LIBS% /link /OUT:%BUILD%\smoke.exe || exit /b 1
 set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" set "ISCC=ISCC.exe"

@@ -20,10 +20,14 @@ try {
         $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{2820F649-3156-420A-809D-0367E522BAFF}'
         if (Test-Path $tip) { Get-ChildItem $tip -Recurse | Select-Object -ExpandProperty Name }
         Get-Content "setup-$attempt.log" | Select-String -Pattern 'regserver|registering|failed'
+        $activated = Start-Process "$folder\Settings.exe" -ArgumentList '--enable-quiet' -Wait -PassThru
+        if ($activated.ExitCode) { throw "Profile enable failed $($activated.ExitCode)" }
         & .\target\windows\smoke.exe
         if ($LASTEXITCODE) { throw "Installed profile check $LASTEXITCODE" }
         & "$folder\uchitsugi.exe" 'lambdades3nifairuwohozonsuru'
         if ($LASTEXITCODE) { throw "CLI check $LASTEXITCODE" }
+        $disabled = Start-Process "$folder\Settings.exe" -ArgumentList '--disable-quiet' -Wait -PassThru
+        if ($disabled.ExitCode) { throw "Profile disable failed $($disabled.ExitCode)" }
     }
 } finally {
     if (Test-Path "$folder\unins000.exe") {

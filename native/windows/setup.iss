@@ -27,11 +27,20 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
+Source: "..\..\target\windows\Settings.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\target\windows\Uchitsugi.dll"; DestDir: "{app}"; Flags: regserver 64bit ignoreversion uninsrestartdelete
 Source: "..\..\target\x86_64-pc-windows-msvc\release\uchitsugi.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "windows.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\target\notices\*"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
 
+[Run]
+Filename: "{app}\Settings.exe"; Parameters: "--enable-quiet"; Flags: runasoriginaluser waituntilterminated skipifsilent
+
+[UninstallRun]
+Filename: "{app}\Settings.exe"; Parameters: "--disable-quiet"; Flags: waituntilterminated; RunOnceId: "DisableUchitsugi"
+
 [Icons]
+Name: "{commonprograms}\Uchitsugi\打継を有効にする"; Filename: "{app}\Settings.exe"; Parameters: "--enable"
+Name: "{commonprograms}\Uchitsugi\打継を無効にする"; Filename: "{app}\Settings.exe"; Parameters: "--disable"
 Name: "{commonprograms}\Uchitsugi\Uchitsugi IME"; Filename: "{app}\windows.txt"
 Name: "{commonprograms}\Uchitsugi\Uninstall Uchitsugi IME"; Filename: "{uninstallexe}"
