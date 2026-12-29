@@ -58,7 +58,11 @@ fixture="$out/Fixture.app/Contents"
 mkdir -p "$fixture/MacOS"
 cp native/macos/Info.plist "$fixture/Info.plist"
 plutil -replace CFBundleIdentifier -string local.uchitsugi.Fixture "$fixture/Info.plist"
-ime -DUCHI_APP_TEST -o "$fixture/MacOS/Uchitsugi"
+if test "${RUNNER_ENVIRONMENT:-}" = github-hosted && test "${GITHUB_ACTIONS:-}" = true; then
+    ime -DUCHI_APP_TEST -DUCHI_WEB_TEST -framework WebKit -o "$fixture/MacOS/Uchitsugi"
+else
+    ime -DUCHI_APP_TEST -o "$fixture/MacOS/Uchitsugi"
+fi
 compile -DUCHI_SETUP_TEST native/macos/Setup.m -o "$out/check-setup"
 "$fixture/MacOS/Uchitsugi"
 "$out/check-setup" "$app"

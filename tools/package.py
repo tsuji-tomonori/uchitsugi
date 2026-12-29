@@ -31,7 +31,7 @@ native/Cargo.toml
 native/include/uchitsugi.h
 native/macos/AppTest.inc native/macos/Icon.m native/macos/Info.plist native/macos/Setup.m
 native/macos/Setup.plist native/macos/SetupTest.inc native/macos/Uchitsugi.m
-native/macos/build.sh native/macos/macOS.txt
+native/macos/WebTest.inc native/macos/build.sh native/macos/macOS.txt
 native/src/lib.rs
 native/windows/build.cmd native/windows/candidates.hpp native/windows/check.cpp native/windows/fixture.hpp
 native/windows/icon.ps1 native/windows/keyboard.hpp native/windows/profile.hpp

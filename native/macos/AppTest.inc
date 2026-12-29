@@ -27,7 +27,7 @@
 - (BOOL)secureInput { return self.simulatedSecure; }
 @end
 
-static BOOL Type(Composition *engine, TestView *view, unichar value, NSEventModifierFlags mods) {
+static BOOL Type(Composition *engine, id view, unichar value, NSEventModifierFlags mods) {
     NSString *key = [NSString stringWithCharacters:&value length:1];
     NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint
         modifierFlags:mods timestamp:0 windowNumber:0 context:nil characters:key
@@ -75,6 +75,10 @@ static int MeasureAppKit(Composition *engine, TestView *view) {
         timings[(99 * count + 99)/100 - 1]);
     return 0;
 }
+
+#ifdef UCHI_WEB_TEST
+#include "WebTest.inc"
+#endif
 
 static int TestComposition(void) {
     TestView *view = [[TestView alloc] initWithFrame:NSMakeRect(0, 0, 520, 120)];
@@ -134,5 +138,10 @@ static int TestComposition(void) {
     view.selectedRange = NSMakeRange(0, 2);
     VERIFY(!Type(engine, view, 'y', 0));
     puts("AppKit marked text, F6-F10, corrections, confirm, cancel and exclusions passed");
-    return MeasureAppKit(engine, view);
+    VERIFY(MeasureAppKit(engine, view) == 0);
+#ifdef UCHI_WEB_TEST
+    return TestWebView();
+#else
+    return 0;
+#endif
 }
