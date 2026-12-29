@@ -12,6 +12,7 @@ pub(crate) struct Word {
     pub reading: &'static str,
     pub choices: &'static [&'static str],
     pub technical: bool,
+    pub volitional: bool,
 }
 
 pub(crate) struct Node {

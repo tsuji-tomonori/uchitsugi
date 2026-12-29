@@ -59,6 +59,11 @@ fn numbers_in_prose_and_technical_literals() {
 }
 
 #[test]
+fn english_nouns_in_japanese_and_in_identifiers() {
+    verify(include_str!("mixed.tsv"), 70, &[]);
+}
+
+#[test]
 fn counter_selection_and_raw_input_can_be_undone() {
     let mut editor = Session::default();
     for key in "12kai".chars() {

@@ -72,6 +72,50 @@ pub(crate) fn english_word(word: &str) -> bool {
     ENGLISH.contains(word)
 }
 
+// Product acronyms can occur inside method names. In readMessage the
+// initial letters are also a case-insensitive match for README. Recognize
+// the verb boundary in the original case, not the normalized spelling.
+pub(crate) fn action_identifier(word: &str, lower: &str) -> bool {
+    let Some(pos) = word.bytes().skip(1).position(|c| c.is_ascii_uppercase()) else {
+        return false;
+    };
+    matches!(
+        &lower[..pos + 1],
+        "get"
+            | "set"
+            | "create"
+            | "delete"
+            | "update"
+            | "check"
+            | "is"
+            | "has"
+            | "parse"
+            | "post"
+            | "handle"
+            | "use"
+            | "add"
+            | "read"
+            | "start"
+            | "stop"
+            | "test"
+            | "fetch"
+            | "write"
+            | "remove"
+            | "list"
+            | "find"
+            | "load"
+            | "save"
+            | "validate"
+            | "send"
+            | "put"
+            | "open"
+            | "close"
+            | "run"
+            | "copy"
+            | "reset"
+    )
+}
+
 fn english(text: &str) -> bool {
     if !text.contains(' ') {
         return false;

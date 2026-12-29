@@ -90,6 +90,7 @@ const ORDINAL: Word = Word {
     reading: "だい",
     choices: &["第", "台", "大", "だい"],
     technical: false,
+    volitional: false,
 };
 
 /// Best suffix at each key position. Scores are per ASCII byte, with a small
@@ -191,7 +192,31 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                     }
                     (12 * weight - 1, Edge::Japanese(word))
                 }
-                Some(Entry::Japanese(words)) => (12 * weight - 1, Edge::Japanese(words)),
+                Some(Entry::Japanese(words)) => {
+                    // An incidental verb prefix must not displace a
+                    // longer noun (e.g. 引こう + き instead of 飛行機).
+                    if words.volitional
+                        && end < n
+                        && keys.as_bytes()[end].is_ascii_alphanumeric()
+                        && !["ka", "yo", "ne", "to", "na", "ze"]
+                            .iter()
+                            .any(|p| lower[end..].starts_with(p))
+                    {
+                        continue;
+                    }
+                    // An English noun inside a longer word is a weak
+                    // boundary: event + acr should not split Eventarc's
+                    // transposition. A complete noun at the end can be
+                    // intentional (e.g. "azurefunction" as an identifier).
+                    let embedded = len > 2
+                        && end < n
+                        && keys.as_bytes()[end].is_ascii_alphabetic()
+                        && protect::english_word(&lower[i..end]);
+                    (
+                        12 * weight - if embedded { 3 } else { 1 },
+                        Edge::Japanese(words),
+                    )
+                }
                 Some(Entry::Typo(terms)) => {
                     let pending = node.term_prefix && end == n && !commit;
                     (12 * weight - 3, Edge::Fix(terms, pending))
@@ -267,12 +292,22 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
     if first.0 == range.end && matches!(first.1, Edge::Term(_) | Edge::Brand(_) | Edge::Fix(..)) {
         return false;
     }
+    // "Open" also starts OpenID Connect and OpenAPI. A registered name
+    // followed by a Japanese word still supplies a valid term boundary.
+    if protect::action_identifier(word, &lower[range.clone()])
+        && !(matches!(first.1, Edge::Term(_) | Edge::Brand(_) | Edge::Fix(..))
+            && first.0 < range.end
+            && matches!(path[first.0].1, Edge::Japanese(_) | Edge::Count(..)))
+    {
+        return true;
+    }
     if protect::english_word(&lower[range.clone()]) {
         return !(first.0 == range.end && matches!(first.1, Edge::Japanese(w) if w.technical));
     }
     let mut i = range.start;
     let mut loose_hyphen = false;
     let mut unmatched_letter = false;
+    let mut english_alias = false;
     let (mut japanese, mut tech, mut unknown, mut odd_case) = (false, false, false, false);
     while i < range.end {
         let (next, edge) = path[i];
@@ -282,8 +317,9 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
             Edge::Japanese(_) => {
                 // Japanese particles can also be English words. A preceding
                 // technical term provides context even before punctuation.
-                japanese |= !protect::english_word(&lower[i..next])
-                    || (tech && matches!(part, "no" | "to"));
+                let english = protect::english_word(&lower[i..next]);
+                japanese |= !english || (tech && matches!(part, "no" | "to"));
+                english_alias |= english && part.len() > 2;
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase())
                     && !matches!(edge, Edge::Japanese(w) if w.technical && w.reading.contains(|c: char| c.is_ascii_alphanumeric()));
             }
@@ -321,6 +357,12 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
     {
         return true;
     }
+    // Concatenated English nouns such as eventhandler or bucketpolicy
+    // can be identifiers. Wait for evidence of Japanese like "wo" or
+    // "suru" before rendering those nouns as Japanese.
+    if english_alias && !japanese {
+        return true;
+    }
     if tech && !japanese {
         // If a service is followed by a new, unfinished word, keep the visible prefix.
         return commit
@@ -339,7 +381,7 @@ fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
     }
     let previous = before.last().map(Segment::text).unwrap_or_default();
     let topic = match previous {
-        "を" | "に" | "が" | "は" | "で" | "より" | "も" | "の" => before
+        "を" | "に" | "へ" | "が" | "は" | "で" | "より" | "も" | "の" => before
             .iter()
             .rev()
             .nth(1)
@@ -356,9 +398,49 @@ fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
             .rev()
             .nth(1)
             .is_some_and(|s| matches!(s.kind, Kind::Term | Kind::Correction));
+    let end_of_phrase = rest.is_empty() || rest.starts_with(['.', '!', '?', ',']);
+    let destination = matches!(
+        topic,
+        "学校" | "公園" | "駅" | "会社" | "東京" | "大阪" | "買い物" | "海" | "家"
+    );
     let preferred = match head {
         "誤字" if matches!(previous, "午前" | "午後") => "五時",
         "しよう" if term_noun => "仕様",
+        "見よう" if previous.ends_with('て') || (previous != "で" && previous.ends_with('で')) => {
+            "みよう"
+        }
+        "移行"
+            if matches!(previous, "に" | "へ")
+                && (destination || topic == "一緒")
+                && end_of_phrase =>
+        {
+            "行こう"
+        }
+        "並行" if destination && previous == topic && end_of_phrase => "へ行こう",
+        "移行" if previous.ends_with(['年', '月', '日', '時', '分']) => "以降",
+        "加工"
+            if previous == "を"
+                && end_of_phrase
+                && matches!(
+                    topic,
+                    "コード"
+                        | "ソースコード"
+                        | "関数"
+                        | "文章"
+                        | "プログラム"
+                        | "テスト"
+                        | "メモ"
+                        | "手紙"
+                        | "メール"
+                        | "コメント"
+                        | "記事"
+                        | "日記"
+                        | "資料"
+                ) =>
+        {
+            "書こう"
+        }
+        "多層" if previous == "を" && end_of_phrase => "足そう",
         "不利" if matches!(topic, "雨" | "雪" | "みぞれ" | "あられ") => "降り",
         "不利" if matches!(topic, "手" | "首" | "旗") && previous == "を" => "振り",
         // A missing n in gennin is plausible in an incident report.

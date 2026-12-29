@@ -131,6 +131,14 @@ fn declarations_and_structured_values_are_opaque_while_typing() {
 #[test]
 fn no_substring_rewrites_inside_identifiers_or_commands() {
     for text in [
+        "deleteKey",
+        "DeleteNetwork",
+        "deleteQuery",
+        "useStorage",
+        "postStorage",
+        "readMessage",
+        "ReadMessage",
+        "openDatabase",
         "DynamoDBClient",
         "AmazonS3Client",
         "LambdaHandler",

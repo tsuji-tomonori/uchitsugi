@@ -469,6 +469,73 @@ fn cloud_typo_policy_has_a_live_exact_spelling_and_respects_the_off_switch() {
 }
 
 #[test]
+fn english_fragments_do_not_preempt_known_service_names() {
+    for (input, expected) in [
+        ("eventacr", "Eventarc"),
+        ("eventacrwotsukau", "Eventarcを使う"),
+        ("kinesisdatastream", "Amazon Kinesis Data Streams"),
+        (
+            "kinesisdatastreamwotsukau",
+            "Amazon Kinesis Data Streamsを使う",
+        ),
+        ("azurecontainerappwotsukau", "Azure Container Appsを使う"),
+        ("OpenAPIwotsukau", "OpenAPIを使う"),
+        ("OpenTelemetrywotsukau", "OpenTelemetryを使う"),
+        ("OpenID Connectde", "OpenID Connectで"),
+        ("readMewoyomu", "READMEを読む"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+    for (input, product) in [
+        ("cloudrunfunction", "Cloud Run functions"),
+        ("azurefunction", "Azure Functions"),
+        ("ocifunction", "OCI Functions"),
+    ] {
+        let mut editor = Session::default();
+        for c in input.chars() {
+            editor.key(c);
+        }
+        assert_eq!(editor.state().preedit, input);
+        assert!(editor.state().segments[0]
+            .choices
+            .iter()
+            .any(|c| c == product));
+        for c in "wotsukau".chars() {
+            editor.key(c);
+        }
+        assert_eq!(
+            editor.key("Enter").commit.unwrap(),
+            format!("{product}を使う")
+        );
+    }
+}
+
+#[test]
+fn volitional_verbs_and_homophonous_technical_terms() {
+    for (input, expected) in [
+        ("lambdanofunctionwotsukurou.", "AWS Lambdaの関数を作ろう。"),
+        ("pythondecodewokakou.", "Pythonでコードを書こう。"),
+        ("mainbranchwotsukaou.", "mainブランチを使おう。"),
+        ("issuewoyomou.", "Issueを読もう。"),
+        ("lambdawotsukattemiyou.", "AWS Lambdaを使ってみよう。"),
+        ("tsukurouka?", "作ろうか？"),
+        ("sagyouwohajimeyou.", "作業を始めよう。"),
+        ("hikoukinoyoyakuwosuru.", "飛行機の予約をする。"),
+        ("datawokakousuru.", "データを加工する。"),
+        ("databasewoikousuru.", "データベースを移行する。"),
+        ("gakkouniikou.", "学校に行こう。"),
+        ("gakkouheikou.", "学校へ行こう。"),
+        ("kyouno14jiikouni", "今日の14時以降に"),
+        ("1wotasou.", "1を足そう。"),
+        ("heikou", "並行"),
+        ("tasou", "多層"),
+        ("ikou", "移行"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+}
+
+#[test]
 fn english_vocabulary_does_not_activate_cloud_spelling_correction() {
     for word in include_str!("../data/english.txt").split_ascii_whitespace() {
         let expected = match word {

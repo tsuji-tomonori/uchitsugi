@@ -50,3 +50,4 @@ deployments directories distribution distributions environment health identifier
 messages monthly permission permissions pricing provider providers quota quotas region
 regions registry reliability repositories repository resource roles routing secret secrets
 subscription tenant visibility workload workloads
+download entry folder login logout pullrequest sourcecode template trigger upload

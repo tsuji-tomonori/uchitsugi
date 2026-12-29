@@ -113,7 +113,7 @@ jobs:
     needs: check
     # A push builds on Intel. Manual builds may choose either CPU.
     # Test the very same published image on the opposite architecture.
-    runs-on: ${{ (inputs.mac_host == 'macos-15' || inputs.mac_host == 'macos-26') && 'macos-15-intel' || 'macos-26' }}
+    runs-on: ${{ (inputs.mac_host == 'macos-15' || inputs.mac_host == 'macos-26') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

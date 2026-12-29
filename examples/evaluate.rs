@@ -250,6 +250,76 @@ fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) 
     }
 }
 
+// Combine the same English nouns that work next to Japanese particles.
+// A compact service name (e.g. CodeCommit) is a separate positive case.
+fn compound_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) {
+    let nouns: BTreeSet<_> = include_str!("../data/japanese.tsv")
+        .lines()
+        .filter_map(|row| row.split_once('\t'))
+        .filter(|(keys, _)| !keys.starts_with('#'))
+        .flat_map(|(keys, _)| keys.split_whitespace().skip(1))
+        .filter(|k| k.len() > 2 && k.bytes().all(|c| c.is_ascii_lowercase()))
+        .collect();
+    let title = |word: &str| {
+        let mut s = word.to_owned();
+        s[..1].make_ascii_uppercase();
+        s
+    };
+    let mut keys = BTreeSet::new();
+    for noun in &nouns {
+        let capitalized = title(noun);
+        for other in &nouns {
+            keys.insert(format!("{other}{noun}"));
+            keys.insert(format!("{other}{capitalized}"));
+            keys.insert(format!("{}{capitalized}", title(other)));
+        }
+        for prefix in [
+            "lambda",
+            "s3",
+            "ecs",
+            "eks",
+            "sqs",
+            "rds",
+            "iam",
+            "ec2",
+            "azure",
+            "gcp",
+            "oci",
+            "git",
+            "github",
+            "dynamodb",
+            "swift",
+            "swiftui",
+            "redis",
+            "cloudwatch",
+        ] {
+            keys.insert(format!("{prefix}{noun}"));
+        }
+        for verb in [
+            "get", "create", "delete", "update", "check", "set", "is", "has", "parse", "post",
+            "handle", "use", "add", "read", "start", "stop", "test",
+        ] {
+            keys.insert(format!("{verb}{capitalized}"));
+        }
+    }
+    let mut literals = Score::default();
+    let mut labels = Score::default();
+    for key in keys {
+        if let Some(name) = known.get(&key.to_ascii_lowercase()) {
+            labels.add(&key, name);
+        } else {
+            literals.add(&key, &key);
+        }
+    }
+    literals.report("英字をつないだ識別子の維持", verbose);
+    labels.report("登録済みの技術名に一致する複合語", verbose);
+    if check {
+        assert!(nouns.len() >= 63 && labels.total > 0);
+        assert_eq!(literals.exact, literals.total);
+        assert_eq!(labels.exact, labels.total);
+    }
+}
+
 fn main() {
     let verbose = std::env::args().any(|s| s == "--verbose");
     let check = std::env::args().any(|s| s == "--check");
@@ -282,6 +352,12 @@ fn main() {
         "数字と章節・時刻・回数・技術表記",
         include_str!("../tests/numbers.tsv"),
         60,
+        verbose,
+    );
+    validation(
+        "英字の技術名詞を含む混在文と英文・識別子",
+        include_str!("../tests/mixed.tsv"),
+        70,
         verbose,
     );
     let mut terms: Vec<Term> =
@@ -362,6 +438,7 @@ fn main() {
         );
     }
     literal_report(&known, verbose, check);
+    compound_report(&known, verbose, check);
     mutation_report("元辞書・AWS追加語", targets, &known, verbose, check);
     let mut cloud = Vec::new();
     for line in include_str!("../data/cloud-typos.tsv")

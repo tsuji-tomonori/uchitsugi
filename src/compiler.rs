@@ -79,6 +79,7 @@ struct Word {
     pub reading: String,
     pub choices: Vec<String>,
     pub technical: bool,
+    pub volitional: bool,
 }
 
 #[derive(Default)]
@@ -316,6 +317,7 @@ fn add_glossary(trie: &mut Trie, source: &'static str) {
                             reading: reading.into(),
                             choices,
                             technical: true,
+                            volitional: false,
                         }),
                     );
                 }
@@ -546,11 +548,12 @@ fn collect(organization: Option<&str>) -> Trie {
                     reading: reading.to_owned(),
                     choices: values.clone(),
                     technical: false,
+                    volitional: false,
                 }),
             );
         }
     }
-    for (reading, surfaces) in crate::verbs::dictionary() {
+    for (reading, surfaces, volitional) in crate::verbs::dictionary() {
         for key in crate::kana::spellings(&reading) {
             trie.add(
                 &key,
@@ -558,6 +561,7 @@ fn collect(organization: Option<&str>) -> Trie {
                     reading: reading.clone(),
                     choices: surfaces.clone(),
                     technical: false,
+                    volitional,
                 }),
             );
         }
@@ -580,8 +584,8 @@ fn literal(entry: &Option<Entry>) -> String {
         Some(Entry::Term(t)) => format!("Some(Entry::Term({t:?}))"),
         Some(Entry::Brand(t)) => format!("Some(Entry::Brand({t:?}))"),
         Some(Entry::Typo(t)) => format!("Some(Entry::Typo(&{t:?}))"),
-        Some(Entry::Japanese(Word {reading, choices, technical})) =>
-            format!("Some(Entry::Japanese(Word{{reading:{reading:?}, choices:&{choices:?}, technical:{technical}}}))"),
+        Some(Entry::Japanese(Word {reading, choices, technical, volitional})) =>
+            format!("Some(Entry::Japanese(Word{{reading:{reading:?}, choices:&{choices:?}, technical:{technical}, volitional:{volitional}}}))"),
     }
 }
 

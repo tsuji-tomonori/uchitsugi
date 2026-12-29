@@ -13,6 +13,8 @@ mainburanchinima-jisuru.         → mainブランチにマージする。
 1GiBto1GBnochigai                → 1GiBと1GBの違い
 dai3shoudai2setsu                → 第3章第2節
 ec2wo2daikidousuru.              → Amazon EC2を2台起動する。
+iamrolewosakuseisuru.            → IAMロールを作成する。
+lambdanofunctionwotsukurou.     → AWS Lambdaの関数を作ろう。
 ```
 
 ## インストールなしで試す
@@ -52,6 +54,7 @@ Mac の試験環境では登録後も「無効」のままでした。この場�
 ## 用語の範囲
 
 - AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。[4社の追加辞書](data/cloud.tsv) に306表記を収録しています。`ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
+- 英語の技術名詞を日本語の文に混ぜて打てます。例えば `role` や `iamRole` は単独なら原文を保ち、`iamrolewo` まで続けると「IAMロールを」になります。[混在文の例](tests/mixed.tsv) には `object`、`instance`、`branch`、`repository` などもあります。
 - [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語700件、規格番号やプロトコル・指針など262表記。未登録の規格番号や版は推測しません。
 - 一般語には手作業の読み・活用に加え、[Mozc 公開辞書](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss) から選んだ32,699の読みを収録しました。[出典と更新方法](docs/vocabulary.md) と [辞書の利用条件](data/mozc/LICENSE) を参照してください。
 

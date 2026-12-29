@@ -1,0 +1,71 @@
+# 英語の技術名詞を日本語の助詞や動詞でつないだ合成例
+CLOUD-801	iamrolewosakuseisuru.	IAMロールを作成する。
+CLOUD-802	iampolicywosetteisuru.	IAMポリシーを設定する。
+CLOUD-803	s3niobjectwohozonsuru.	Amazon S3にオブジェクトを保存する。
+CLOUD-804	s3nobucketpolicywokakuninsuru.	Amazon S3のバケットポリシーを確認する。
+CLOUD-805	s3ni3konoobjectwohozonsuru.	Amazon S3に3個のオブジェクトを保存する。
+CLOUD-806	ec2noinstancewokidousuru.	Amazon EC2のインスタンスを起動する。
+CLOUD-807	lambdadeeventwoshorisuru.	AWS Lambdaでイベントを処理する。
+CLOUD-808	lambdadehandlerwokaku.	AWS Lambdaでハンドラーを書く。
+CLOUD-809	lambdanofunctionwotsukuru.	AWS Lambdaの関数を作る。
+CLOUD-810	cloudwatchdelogwokensakusuru.	Amazon CloudWatchでログを検索する。
+CLOUD-811	rdsnoendpointwokakuninsuru.	Amazon RDSのエンドポイントを確認する。
+CLOUD-812	dynamodbnotablewosakuseisuru.	Amazon DynamoDBのテーブルを作成する。
+CLOUD-813	sqsnoqueuewosakuseisuru.	Amazon SQSのキューを作成する。
+CLOUD-814	eksnoclusterwokoushinsuru.	Amazon EKSのクラスターを更新する。
+CLOUD-815	ecsdecontainerwokidousuru.	Amazon ECSでコンテナを起動する。
+CLOUD-816	cloudrunnideploysuru.	Cloud Runにデプロイする。
+CLOUD-817	gcpnoprojectwosakuseisuru.	Google Cloudのプロジェクトを作成する。
+CLOUD-818	ocicomputenoinstancewokidousuru.	OCI Computeのインスタンスを起動する。
+CLOUD-819	azurenoresourcewosakujosuru.	Azureのリソースを削除する。
+CLOUD-820	azurefunctionsnologwokakuninsuru.	Azure Functionsのログを確認する。
+DEV-801	githubderepositorywotsukuru.	GitHubでリポジトリを作る。
+DEV-802	gitdebranchwotsukuru.	Gitでブランチを作る。
+DEV-803	gitdecommitsuru.	Gitでコミットする。
+DEV-804	githubnipullrequestwookuru.	GitHubにプルリクエストを送る。
+DEV-805	sourcecodewoyomu.	ソースコードを読む。
+DEV-806	pythondefunctionwokaku.	Pythonで関数を書く。
+DEV-807	apihe requestwookuru.	APIへ リクエストを送る。
+DEV-808	responsenonaiyou	レスポンスの内容
+DEV-809	tokenwokoushinsuru.	トークンを更新する。
+DEV-810	keywosakujosuru.	キーを削除する。
+DEV-811	packagewoinsuto-rusuru.	パッケージをインストールする。
+DEV-812	librarywotsukau.	ライブラリを使う。
+DEV-813	processwoshuuryousuru.	プロセスを終了する。
+DEV-814	errorwoshuuseisuru.	エラーを修正する。
+DEV-815	reviewwoonegaishimasu.	レビューをお願いします。
+DEV-816	testwojikkousuru.	テストを実行する。
+DEV-817	mainbranchnima-jisuru.	mainブランチにマージする。
+DEV-818	filewouploadsuru.	ファイルをアップロードする。
+DEV-819	yamlnoentrywotsuikasuru.	YAMLのエントリを追加する。
+DEV-820	appnocodewokakuninsuru.	アプリのコードを確認する。
+ENG-801	The function handles every event.	=
+ENG-802	Create an IAM role and a policy.	=
+ENG-803	Please upload an object to the bucket.	=
+ENG-804	Restart this EC2 instance after the update.	=
+ENG-805	Use the default branch for the new repository.	=
+ENG-806	Review the pull request and commit the change.	=
+ENG-807	We need an endpoint for the API.	=
+ENG-808	The request failed.	=
+ENG-809	Do you have the source code?	=
+ENG-810	This handler returns a response.	=
+IDENT-801	IAMRole	=
+IDENT-802	iamRole	=
+IDENT-803	iamrole	=
+IDENT-804	bucketPolicy	=
+IDENT-805	bucketpolicy	=
+IDENT-806	EventHandler	=
+IDENT-807	eventhandler	=
+IDENT-808	EC2Instance	=
+IDENT-809	lambdaFunction	=
+IDENT-810	getObject	=
+IDENT-811	lambda_handler	=
+IDENT-812	sourceCode	=
+IDENT-813	my-instance-id	=
+IDENT-814	aws iam get-role --role-name example	=
+IDENT-815	aws s3api list-objects-v2 --bucket example	=
+IDENT-816	git commit -m "fix event handler"	=
+IDENT-817	aws ec2 describe-instances	=
+IDENT-818	s3:GetObject	=
+IDENT-819	arn:aws:iam::123456789012:role/Example	=
+IDENT-820	`object.get("key")`	=
