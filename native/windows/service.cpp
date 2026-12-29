@@ -1,5 +1,6 @@
 // In-process TSF text service. The OS dispatches keys only to the active TIP.
 #include "keyboard.hpp"
+#include <initguid.h>  // Instantiate InputScope.h GUIDs in this translation unit.
 #include "tsf.hpp"
 #include <new>
 
