@@ -1,4 +1,5 @@
-﻿[Setup]
+﻿#define UchiImage Copy(GetSHA256OfFile(AddBackslash(SourcePath) + "..\..\target\windows\Uchitsugi.dll"), 1, 16)
+[Setup]
 AppId={{89ad8059-7066-43cb-8eb9-0e9036c5b73f}
 AppName=打継 (Uchitsugi IME)
 AppVersion=0.2.0
@@ -28,7 +29,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 Source: "..\..\target\windows\Settings.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\target\windows\Uchitsugi.dll"; DestDir: "{app}"; Flags: regserver 64bit ignoreversion uninsrestartdelete
+Source: "..\..\target\windows\Uchitsugi.dll"; DestDir: "{app}\versions\{#UchiImage}"; Flags: regserver 64bit uninsrestartdelete
 Source: "..\..\target\x86_64-pc-windows-msvc\release\uchitsugi.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "windows.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\target\notices\*"; DestDir: "{app}\NOTICES"; Flags: ignoreversion

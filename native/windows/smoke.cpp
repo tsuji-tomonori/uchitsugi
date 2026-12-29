@@ -106,10 +106,35 @@ static int Probe(bool removed) {
         active, status, foreground.Data1, queried, current.clsid.Data1);
     if (status == S_OK && foreground == kService) {
         std::puts("TSF selected the installed Japanese profile and foreground key sink");
+        // Send only synthetic ASCII to our own Edit control; never inject
+        // keystrokes into the desktop or dispatch to another application.
+        ComPtr<ITfDocumentMgr> doc;
+        ComPtr<ITfContext> ctx;
+        if (::GetFocus() == edit && manager->GetFocus(&doc) == S_OK && doc &&
+            doc->GetTop(&ctx) == S_OK && ctx) {
+            BOOL handled = FALSE;
+            for (const char *k = "LAMBDADE"; *k; ++k) {
+                const LPARAM scan = (MapVirtualKeyW(*k, MAPVK_VK_TO_VSC) << 16) | 1;
+                CHECK(shortcuts->TestKeyDown(*k, scan, &handled));
+                if (!handled) break;
+                CHECK(shortcuts->KeyDown(*k, scan, &handled));
+                if (!handled) return 15;
+            }
+            if (handled) {
+                CHECK(shortcuts->KeyDown(VK_RETURN, 1, &handled));
+                wchar_t text[80]{};
+                GetWindowTextW(edit, text, 80);
+                if (!handled || wcscmp(text, L"AWS Lambdaで")) return 16;
+                std::puts("Native Edit received and confirmed AWS Lambda with a Japanese particle");
+            } else {
+                std::puts("::warning::The Edit host did not offer a usable input scope or text lock");
+            }
+        } else {
+            std::puts("::warning::No focused TSF Edit context in this session");
+        }
     } else {
-        std::puts("::warning::Native keyboard selection could not be verified in this session");
-        if (queried == S_OK && current.clsid == kService)
-            std::puts("The profile is active but TSF did not select the foreground key sink");
+        std::fprintf(stderr, "TSF did not select the registered keyboard after activation\\n");
+        return 9;
     }
     DestroyWindow(edit);
 

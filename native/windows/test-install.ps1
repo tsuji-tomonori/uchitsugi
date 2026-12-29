@@ -18,7 +18,12 @@ try {
     foreach ($attempt in 1, 2) {
         Invoke-SetupFixture '.\dist\Uchitsugi-Setup-x64.exe' "setup-$attempt.log"
         $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{2820F649-3156-420A-809D-0367E522BAFF}'
-        if (Test-Path $tip) { Get-ChildItem $tip -Recurse | Select-Object -ExpandProperty Name }
+        if (!(Test-Path $tip)) { throw 'Missing TSF profile' }
+        $key = 'HKLM:\SOFTWARE\Classes\CLSID\{2820F649-3156-420A-809D-0367E522BAFF}\InprocServer32'
+        $dll = (Get-Item $key).GetValue('')
+        if ((Get-FileHash $dll).Hash -ne (Get-FileHash '.\target\windows\Uchitsugi.dll').Hash) {
+            throw 'Wrong DLL registered'
+        }
         Get-Content "setup-$attempt.log" | Select-String -Pattern 'regserver|registering|failed'
         $activated = Start-Process "$folder\Settings.exe" -ArgumentList '--enable-quiet' -Wait -PassThru
         if ($activated.ExitCode) { throw "Profile enable failed $($activated.ExitCode)" }
@@ -35,4 +40,13 @@ try {
     }
 }
 & .\target\windows\smoke.exe --removed
-if ($LASTEXITCODE -or (Test-Path $tip) -or (Test-Path "$folder\Uchitsugi.dll")) { throw 'Uninstall check failed' }
+if ($LASTEXITCODE -or (Test-Path $tip) -or (Test-Path $key)) { throw 'Uninstall check failed' }
+if (Test-Path $dll) {
+    # A DLL mapped into another application may only be deleted at restart.
+    $mgr = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
+    $pending = (Get-ItemProperty $mgr -Name PendingFileRenameOperations).PendingFileRenameOperations
+    if (!($pending | Where-Object { $_.EndsWith($dll, [StringComparison]::OrdinalIgnoreCase) })) {
+        throw 'Installed DLL left behind and no pending removal'
+    }
+    Write-Host 'The keyboard is unregistered. Windows scheduled DLL removal on restart.'
+}

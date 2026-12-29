@@ -23,9 +23,9 @@ public:
         if (hr == S_OK) cookie = *out;
         return hr;
     }
-    STDMETHODIMP UnadviseSink(DWORD value) override {
-        if (value != cookie) return E_INVALIDARG;
-        HRESULT hr = events_->UnadviseSink(value);
+    STDMETHODIMP UnadviseSink(DWORD subscription) override {
+        if (subscription != cookie) return E_INVALIDARG;
+        HRESULT hr = events_->UnadviseSink(subscription);
         if (hr == S_OK) cookie = TF_INVALID_COOKIE;
         return hr;
     }
