@@ -190,7 +190,27 @@ fn add_terms(trie: &mut Trie, source: &str) {
 fn case_sensitive(name: &str) -> bool {
     matches!(
         name,
-        "OR" | "AS"
+        "AI" | "OR"
+            | "Low"
+            | "High"
+            | "Key"
+            | "Value"
+            | "Query"
+            | "Network"
+            | "Precision"
+            | "Recall"
+            | "Accuracy"
+            | "Performance"
+            | "Elements"
+            | "Promise"
+            | "Momentum"
+            | "Adam"
+            | "Attention"
+            | "Encoder"
+            | "Decoder"
+            | "Chrome"
+            | "Safari"
+            | "AS"
             | "AND"
             | "NOT"
             | "FIN"
@@ -205,7 +225,6 @@ fn case_sensitive(name: &str) -> bool {
             | "F1"
             | "V8"
     ) || (name.chars().all(|c| !c.is_ascii_uppercase()) && !name.contains(' '))
-        || (name.bytes().filter(u8::is_ascii_uppercase).count() == 1 && !name.contains(' '))
 }
 
 fn add_glossary(trie: &mut Trie, source: &'static str) {
@@ -387,6 +406,7 @@ pub(crate) static DICT: LazyLock<Trie> = LazyLock::new(|| {
         }
     }
     add_glossary(&mut trie, include_str!("../data/cs-doc.tsv"));
+    add_glossary(&mut trie, include_str!("../data/related.tsv"));
     trie
 });
 
@@ -429,14 +449,20 @@ mod tests {
 
     #[test]
     fn cs_doc_coverage() {
+        glossary_coverage("cs-doc", include_str!("../data/cs-doc.tsv"), 925);
+    }
+
+    #[test]
+    fn related_terms_coverage() {
+        glossary_coverage("関連用語", include_str!("../data/related.tsv"), 607);
+    }
+
+    fn glossary_coverage(label: &str, source: &str, count: usize) {
         let mut total = 0;
         let mut top = 0;
         let mut absent = Vec::new();
         let mut seen = std::collections::HashSet::new();
-        for line in include_str!("../data/cs-doc.tsv")
-            .lines()
-            .filter(|s| !s.starts_with('#'))
-        {
+        for line in source.lines().filter(|s| !s.starts_with('#')) {
             let fields: Vec<_> = line.split('\t').collect();
             let name = fields[1];
             assert!(seen.insert(name), "見出しの重複 {name}");
@@ -473,11 +499,11 @@ mod tests {
             }
         }
         println!(
-            "cs-doc {}語 第一候補 {top}/{total} 候補なし {}件",
+            "{label} {}語 第一候補 {top}/{total} 候補なし {}件",
             seen.len(),
             absent.len()
         );
-        assert_eq!(seen.len(), 925);
+        assert_eq!(seen.len(), count);
         assert!(absent.is_empty(), "{}", absent.join("\n"));
     }
 
