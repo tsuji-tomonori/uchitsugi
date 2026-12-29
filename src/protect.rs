@@ -1,0 +1,244 @@
+//! Conservative literal spans. Run before kana and typo candidates are considered.
+use crate::dictionary::{Entry, DICT};
+use regex::Regex;
+use std::{collections::HashSet, ops::Range, sync::LazyLock};
+
+// All patterns run on an ASCII lowercase copy and index the unmodified input.
+static CODE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"^ *(?:[$>] +)?(?:(?:import|export|def|class|const|var|let|fn|return|function|from) +",
+        r"|(?:git|npm|pnpm|yarn|cargo|kubectl|docker|curl|cd|ssh|sudo|pip|brew|terraform|ls|cat|pwd|cp|mv|echo|rg|grep|make) +",
+        r"|aws +(?:--|configure(?: |$)|help(?: |$)|logs +tail(?: |$))",
+        r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke)(?: |$)",
+        r"|lambda +[a-z0-9_, *]*:|[a-z_][a-z_0-9.]* *=|[a-z_][a-z_0-9.]*\(",
+        r"|(?:python[0-9.]*|node|bash|sh) +(?:-|[^ ]+\.)",
+        r"|(?:http|https) +[0-9]{3}(?: |$))"
+    ))
+    .unwrap()
+});
+
+static LITERAL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"`[^`]*`?",                                 // inline code, including unfinished spans
+        r"|[a-z][a-z0-9+.\-]*://[^ `]+|arn:[^ `]+",  // URLs, S3 URIs, ARNs
+        r"|[a-z0-9._%+\-]+@[a-z0-9.\-]+",            // mail
+        r"|[a-z]{2,4}-(?:[a-z]+-)+[0-9]+",           // regions
+        r"|[a-z][a-z0-9_-]*:[a-z0-9_*?\-]+",         // IAM action / condition / service:port
+        r"|[a-z0-9_.\-]+\.\*",                       // dotted wildcard
+        r"|(?:::[a-z_][a-z0-9_]*)+",                 // global C++ namespace
+        r"|[a-z_][a-z0-9_]*(?:::[a-z_][a-z0-9_]*)+", // C++ and CloudFormation names
+        r"|[a-z0-9.]*_[a-z0-9_.\-]*",                // snake_case
+        r"|[a-z0-9._-]+(?:/[a-z0-9_~.-]+)+",
+        r"|(?:[a-z]:\\|[.~]/|/)[^ `]+",                // paths
+        r"|[a-z0-9\-]+(?:\.[a-z0-9\-]+)+(?:/[^ `]*)?", // file, domain, version
+        r"|--[a-z0-9\-]+(?:=[^ ]+)?",
+    ))
+    .unwrap()
+});
+
+static ENGLISH: LazyLock<HashSet<&str>> = LazyLock::new(|| {
+    include_str!("../data/english.txt")
+        .split_whitespace()
+        .collect()
+});
+
+pub(crate) fn english_word(word: &str) -> bool {
+    ENGLISH.contains(word)
+}
+
+fn english(text: &str) -> bool {
+    if !text.contains(' ') {
+        return false;
+    }
+    if text
+        .split_ascii_whitespace()
+        .filter(|token| english_word(token.trim_matches(|c: char| !c.is_ascii_alphabetic())))
+        .count()
+        >= 2
+    {
+        return true;
+    }
+    // Standalone English nouns which follow a product (e.g. Lambda functions).
+    // Explicit multiword service names were already checked by the caller.
+    if let Some((head, tail)) = text.split_once(' ') {
+        let term = DICT
+            .matches(head)
+            .any(|(len, node)| len == head.len() && matches!(node.entry, Some(Entry::Term(_))));
+        let tail = tail.trim_matches(|c: char| !c.is_ascii_alphabetic());
+        if term && tail.len() > 2 && english_word(tail) && !matches!(head, "aws" | "amazon") {
+            return true;
+        }
+    }
+    text.split_ascii_whitespace().any(|token| {
+        matches!(
+            token.trim_matches(|c: char| !c.is_ascii_alphabetic()),
+            "i" | "we"
+                | "you"
+                | "our"
+                | "my"
+                | "your"
+                | "it"
+                | "they"
+                | "please"
+                | "this"
+                | "that"
+                | "these"
+                | "those"
+                | "the"
+                | "an"
+                | "and"
+                | "with"
+                | "for"
+                | "is"
+                | "to"
+                | "from"
+                | "of"
+                | "on"
+                | "in"
+                | "at"
+                | "are"
+                | "was"
+                | "can"
+                | "how"
+                | "what"
+                | "when"
+                | "where"
+                | "why"
+                | "do"
+                | "does"
+                | "use"
+                | "using"
+                | "morning"
+                | "function"
+                | "works"
+                | "hello"
+                | "thanks"
+                | "welcome"
+                | "run"
+                | "vs"
+                | "deploy"
+                | "create"
+                | "update"
+                | "delete"
+        )
+    })
+}
+
+// A dotted dictionary spelling can straddle whitespace (OAuth 2.0).
+// Only allow an exact name or a following Japanese word, never a path or URL.
+fn dotted_term(lower: &str, range: Range<usize>) -> bool {
+    let matched = &lower[range.clone()];
+    if !matched.contains('.') || matched.contains(['/', ':', '@', '_', '`']) {
+        return false;
+    }
+    // A period between Japanese sentences is not a filename separator.
+    if let Some((left, right)) = matched.split_once('.') {
+        if left.len() > 5
+            && ["desu", "masu", "suru", "shita", "kudasai", "shimasu", "tai"]
+                .iter()
+                .any(|ending| left.ends_with(ending))
+            && DICT
+                .matches(right)
+                .any(|(_, node)| matches!(node.entry, Some(Entry::Japanese(_) | Entry::Term(_))))
+        {
+            return true;
+        }
+    }
+    (range.start.saturating_sub(32)..=range.start).any(|s| {
+        DICT.matches(&lower[s..]).any(|(len, node)| {
+            let end = s + len;
+            matches!(node.entry, Some(Entry::Term(_)))
+                && end > range.start
+                && end <= range.end
+                && lower[s..end].contains('.')
+                && (end == range.end
+                    || DICT
+                        .matches(&lower[end..])
+                        .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))))
+        })
+    })
+}
+
+// Accept a language plus dotted version only if an attached Japanese clause
+// provides a boundary. A standalone binary name, filename or URL stays literal.
+static VERSION: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(python|java|go|rust|typescript|postgresql|mysql|v)?([0-9]+(?:\.[0-9]+)+)")
+        .unwrap()
+});
+
+pub(crate) struct Span {
+    pub range: Range<usize>,
+    pub display: Option<String>,
+}
+
+fn literal_span(lower: &str, mut range: Range<usize>) -> Span {
+    let mut display = None;
+    let matched = &lower[range.clone()];
+    if !matched.contains(['/', ':', '@', '_', '`', '-']) {
+        if let Some(capture) = VERSION.captures(matched) {
+            let rest = &matched[capture[0].len()..];
+            let boundary = [
+                "de", "no", "ni", "to", "ha", "wa", "wo", "ga", "kara", "desu", "made", "mo",
+            ]
+            .iter()
+            .any(|word| {
+                rest.strip_prefix(word).is_some_and(|suffix| {
+                    suffix.is_empty()
+                        || DICT.matches(suffix).any(|(_, next)| {
+                            matches!(next.entry, Some(Entry::Japanese(_) | Entry::Term(_)))
+                        })
+                })
+            });
+            if boundary && !rest.contains('.') {
+                range.end = range.start + capture[0].len();
+                if let Some(name) = capture.get(1).map(|m| m.as_str()).filter(|s| *s != "v") {
+                    if let Some(Entry::Term(term)) = DICT
+                        .matches(name)
+                        .last()
+                        .filter(|(len, _)| *len == name.len())
+                        .and_then(|(_, node)| node.entry.as_ref())
+                    {
+                        display = Some(format!("{term} {}", &capture[2]));
+                    }
+                }
+            }
+        }
+    }
+    Span { range, display }
+}
+
+pub(crate) fn spans(lower: &str) -> Vec<Span> {
+    if CODE.is_match(lower) {
+        return vec![Span {
+            range: 0..lower.len(),
+            display: None,
+        }];
+    }
+    // English articles and conjunctions can be part of an official name.
+    let explicit_name = DICT.matches(lower).any(|(len, n)| {
+        matches!(n.entry, Some(Entry::Term(_) | Entry::Brand(_)))
+            && (len == lower.len()
+                || DICT
+                    .matches(&lower[len..])
+                    .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))))
+    });
+    if !explicit_name && english(lower) {
+        return vec![Span {
+            range: 0..lower.len(),
+            display: None,
+        }];
+    }
+    LITERAL
+        .find_iter(lower)
+        .map(|m| m.range())
+        .filter(|span| !dotted_term(lower, span.clone()))
+        .map(|range| literal_span(lower, range))
+        .collect()
+}
+
+pub(crate) fn warm_up() {
+    LazyLock::force(&VERSION);
+    LazyLock::force(&CODE);
+    LazyLock::force(&ENGLISH);
+    LazyLock::force(&LITERAL);
+}

@@ -1,0 +1,109 @@
+//! Readings and fallback syllables use the same romanization table.
+use std::{collections::HashMap, sync::LazyLock};
+
+struct Table {
+    lookup: HashMap<&'static str, &'static str>,
+    spellings: HashMap<&'static str, Vec<&'static str>>,
+}
+
+static TABLE: LazyLock<Table> = LazyLock::new(|| {
+    let mut lookup = HashMap::new();
+    let mut spellings = HashMap::new();
+    for row in include_str!("../data/romaji.txt").lines() {
+        let mut cols = row.split_whitespace();
+        let kana = cols.next().unwrap();
+        let keys = cols.collect::<Vec<_>>();
+        assert!(!keys.is_empty());
+        for &key in &keys {
+            assert!(lookup.insert(key, kana).is_none());
+        }
+        spellings.insert(kana, keys);
+    }
+    Table { lookup, spellings }
+});
+
+pub(crate) fn syllable(keys: &str, commit: bool) -> Option<(usize, &'static str)> {
+    let bytes = keys.as_bytes();
+    let first = *bytes.first()?;
+    let next = bytes.get(1);
+    if first == b'n' {
+        if next == Some(&b'n') && bytes.get(2).is_some_and(|b| b"aiueoy".contains(b)) {
+            return Some((1, "ん")); // konnichi, not ko-n-i-chi
+        }
+        if next.map_or(commit, |b| !b"aiueoyn'".contains(b)) {
+            return Some((1, "ん"));
+        }
+    } else if first.is_ascii_lowercase()
+        && !b"aeiou".contains(&first)
+        && (next == Some(&first) || keys.starts_with("tch"))
+    {
+        return Some((1, "っ"));
+    }
+    (1..=keys.len().min(4))
+        .rev()
+        .find_map(|len| TABLE.lookup.get(&keys[..len]).map(|&kana| (len, kana)))
+}
+
+/// Expand a dictionary reading once. Bound variation even for long foreign words.
+pub(crate) fn spellings(reading: &str) -> Vec<String> {
+    if reading.is_ascii() {
+        return vec![reading.to_owned()];
+    }
+    let mut rest = reading;
+    let mut words = vec![String::new()];
+    let mut geminate = false;
+    while !rest.is_empty() {
+        let mut chars = rest.chars();
+        let c = chars.next().unwrap();
+        let mut len = c.len_utf8();
+        if c == 'っ' && !chars.as_str().is_empty() {
+            geminate = true;
+            rest = &rest[len..];
+            continue;
+        }
+        if let Some(d) = chars.next() {
+            let pair = len + d.len_utf8();
+            if TABLE.spellings.contains_key(&rest[..pair]) {
+                len = pair;
+            }
+        }
+        let kana = &rest[..len];
+        let mut variants = TABLE
+            .spellings
+            .get(kana)
+            .unwrap_or_else(|| panic!("未登録のかな {kana}"))
+            .clone();
+        rest = &rest[len..];
+        if kana == "うぉ" {
+            // In foreign names, "wo" is common. The normal kana key remains を.
+            variants.push("wo");
+        }
+        if kana == "ん" && !rest.starts_with(['あ', 'い', 'う', 'え', 'お', 'や', 'ゆ', 'よ'])
+        {
+            variants.insert(0, "n");
+        }
+        let mut next = Vec::new();
+        for word in &words {
+            for &key in &variants {
+                if geminate && key == "chi" && next.len() < 63 {
+                    next.push(format!("{word}tchi"));
+                }
+                let mut s = word.clone();
+                if geminate {
+                    s.push(key.as_bytes()[0] as char);
+                }
+                s.push_str(key);
+                next.push(s);
+                if next.len() >= 64 {
+                    break;
+                }
+            }
+            if next.len() >= 64 {
+                break;
+            }
+        }
+        words = next;
+        geminate = false;
+    }
+    words
+}

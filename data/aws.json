@@ -1,0 +1,11 @@
+[
+  {"display":"Amazon Kinesis Data Streams","kana":["きねしすでーたすとりーむず"],"aliases":["kinesisdatastreams"]},
+  {"display":"Amazon Data Firehose","kana":["でーたふぁいあほーす"],"aliases":["firehose"]},
+  {"display":"AWS CloudShell","kana":["くらうどしぇる"],"aliases":[]},
+  {"display":"AWS CodeCommit","kana":["こーどこみっと"],"aliases":[]},
+  {"display":"AWS Elastic Beanstalk","kana":["えらすてぃっくびーんすとーく"],"aliases":[]},
+  {"display":"Amazon OpenSearch Service","kana":["おーぷんさーちさーびす"],"aliases":[]},
+  {"display":"AWS Certificate Manager","kana":["さーてぃふぃけーとまねーじゃー"],"aliases":["acm"]},
+  {"display":"Amazon MQ","kana":["あまぞんえむきゅー"],"aliases":[]},
+  {"display":"AWS AppConfig","kana":["あっぷこんふぃぐ"],"aliases":[]}
+]

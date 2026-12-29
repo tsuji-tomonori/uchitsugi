@@ -1,0 +1,63 @@
+# revision 2026-12-29.1
+# 表示名	確認先	長い正式名称（入力された場合もその表記を保つ）
+AWS Lambda	https://aws.amazon.com/lambda/
+Amazon DynamoDB	https://aws.amazon.com/dynamodb/
+Amazon API Gateway	https://aws.amazon.com/api-gateway/
+Amazon S3	https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html	Amazon Simple Storage Service
+Amazon EC2	https://aws.amazon.com/ec2/	Amazon Elastic Compute Cloud
+Amazon ECS	https://aws.amazon.com/ecs/	Amazon Elastic Container Service
+Amazon EKS	https://aws.amazon.com/eks/	Amazon Elastic Kubernetes Service
+Amazon ECR	https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html	Amazon Elastic Container Registry
+Amazon EBS	https://aws.amazon.com/ebs/	Amazon Elastic Block Store
+Amazon EFS	https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html	Amazon Elastic File System
+Amazon Aurora	https://aws.amazon.com/rds/aurora/
+Amazon Aurora DSQL	https://aws.amazon.com/rds/aurora/dsql/
+Amazon RDS	https://aws.amazon.com/rds/	Amazon Relational Database Service
+Amazon Redshift	https://aws.amazon.com/redshift/
+Amazon ElastiCache	https://aws.amazon.com/elasticache/
+Amazon CloudFront	https://aws.amazon.com/cloudfront/
+Amazon CloudWatch	https://aws.amazon.com/cloudwatch/
+Amazon CloudWatch Logs	https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html
+AWS CloudTrail	https://aws.amazon.com/cloudtrail/
+AWS CloudFormation	https://aws.amazon.com/cloudformation/
+AWS CDK	https://docs.aws.amazon.com/cdk/v2/guide/home.html	AWS Cloud Development Kit
+AWS CLI	https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html	AWS Command Line Interface
+AWS Fargate	https://aws.amazon.com/fargate/
+AWS Batch	https://aws.amazon.com/batch/
+AWS Step Functions	https://aws.amazon.com/step-functions/
+Amazon EventBridge	https://aws.amazon.com/eventbridge/
+Amazon EventBridge Scheduler	https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html
+Amazon SNS	https://docs.aws.amazon.com/sns/latest/dg/welcome.html	Amazon Simple Notification Service
+Amazon SQS	https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html	Amazon Simple Queue Service
+Amazon SES	https://aws.amazon.com/ses/	Amazon Simple Email Service
+Amazon Cognito	https://aws.amazon.com/cognito/
+AWS AppSync	https://aws.amazon.com/appsync/
+Amazon Route 53	https://aws.amazon.com/route53/
+Amazon VPC	https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html	Amazon Virtual Private Cloud
+AWS WAF	https://aws.amazon.com/waf/
+AWS KMS	https://docs.aws.amazon.com/kms/latest/developerguide/overview.html	AWS Key Management Service
+AWS IAM Identity Center	https://aws.amazon.com/iam/identity-center/
+AWS Secrets Manager	https://aws.amazon.com/secrets-manager/
+AWS Systems Manager	https://aws.amazon.com/systems-manager/
+AWS Organizations	https://aws.amazon.com/organizations/
+AWS Config	https://aws.amazon.com/config/
+AWS CodeBuild	https://aws.amazon.com/codebuild/
+AWS CodePipeline	https://aws.amazon.com/codepipeline/
+AWS CodeDeploy	https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html
+AWS Backup	https://aws.amazon.com/backup/
+Amazon Bedrock	https://aws.amazon.com/bedrock/
+Amazon Athena	https://aws.amazon.com/athena/
+AWS Glue	https://aws.amazon.com/glue/
+Amazon GuardDuty	https://aws.amazon.com/guardduty/
+AWS X-Ray	https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+AWS	https://aws.amazon.com/	Amazon Web Services
+IAM	https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html	AWS Identity and Access Management
+Amazon Kinesis Data Streams	https://aws.amazon.com/kinesis/data-streams/
+Amazon Data Firehose	https://aws.amazon.com/firehose/
+AWS CloudShell	https://aws.amazon.com/cloudshell/
+AWS CodeCommit	https://aws.amazon.com/codecommit/
+AWS Elastic Beanstalk	https://aws.amazon.com/elasticbeanstalk/
+Amazon OpenSearch Service	https://aws.amazon.com/opensearch-service/
+AWS Certificate Manager	https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+Amazon MQ	https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html
+AWS AppConfig	https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html

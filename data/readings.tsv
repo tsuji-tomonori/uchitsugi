@@ -1,0 +1,13 @@
+# 技術語の追加の読み。表示名は terms.json または aws.json の登録語と照合する。
+Amazon EventBridge	えべんとぶりっじ
+Amazon EventBridge Scheduler	えべんとぶりっじすけじゅーら	えべんとぶりっじすけじゅーらー	いべんとぶりっじすけじゅーらー
+Amazon DynamoDB	だいなもでぃびー	だいなもでぃーび
+Amazon S3	えすすり
+Amazon API Gateway	えーぴーあいげーとうえー
+AWS Step Functions	すてっぷふぁんくしょんす
+AWS Secrets Manager	しーくれっつまねじゃー
+Amazon VPC	ぶいぴーし
+AWS CloudFormation	くらうどふぉーめいしょん
+Amazon Cognito	こぐにとう
+AWS CDK	えーだぶりゅーえすしーでぃーけー
+AWS WAF	だぶりゅーえーえふ

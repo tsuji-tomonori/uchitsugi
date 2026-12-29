@@ -1,0 +1,74 @@
+# 追加の手書き評価例。すべて文章モードで1打ずつ処理。= は原文維持。
+# ID	打鍵	確定の期待値
+JP-101	kesahadenshadeekiniikimashita.	今朝は電車で駅に行きました。
+JP-102	konndononichiyoubi	今度の日曜日
+JP-103	kyouhayorushigotojaarimasen.	今日は夜仕事じゃありません。
+JP-104	ashitanotenkiwakumoridesuka?	明日の天気は曇りですか？
+JP-105	raishuunogetsuyoubiniuchiawasegaarimasu.	来週の月曜日に打ち合わせがあります。
+JP-106	kaiginoshiryouwookurimashita.	会議の資料を送りました。
+JP-107	konoekihaookiidesu.	この駅は大きいです。
+JP-108	kinouhatomodachitogohanwotabemashita.	昨日は友達とご飯を食べました。
+JP-109	tsukaikatawooshiete.	使い方を教えて。
+JP-110	nihongotoeigowobennkyoushiteimasu.	日本語と英語を勉強しています。
+JP-111	ashitanoasa,denwawoshimasu.	明日の朝、電話をします。
+JP-112	itsumootsukaresamadesu.	いつもお疲れさまです。
+EN-101	Deploy the latest release to production.	=
+EN-102	Please don't change camelCase or URLs.	=
+EN-103	Run Lambda locally	=
+EN-104	Hello again, how are you?	=
+EN-105	Amazon CloudWatch monitors AWS Lambda.	=
+EN-106	ECS vs EKS	=
+EN-107	No data available.	=
+EN-108	Would you verify my config?	=
+MIX-101	awsdepythonwotsukaitai.	AWSでPythonを使いたい。
+MIX-102	eksnoakusesukenngenwokakuninsuru.	Amazon EKSのアクセス権限を確認する。
+MIX-103	cloudfronttos3worenkeisuru.	Amazon CloudFrontとAmazon S3を連携する。
+MIX-104	ec2karardssa-ba-nisetsuzokusuru.	Amazon EC2からAmazon RDSサーバーに接続する。
+MIX-105	postgrestomysqlnochigaiwooshietekudasai.	PostgreSQLとMySQLの違いを教えてください。
+MIX-106	nihongodegithubactionsnosetteiwosetsumeishite.	日本語でGitHub Actionsの設定を説明して。
+MIX-107	python3.12deAWS Lambdawotsukau.	Python 3.12でAWS Lambdaを使う。
+MIX-108	awscdkdevpcwosakuseishimasu.	AWS CDKでAmazon VPCを作成します。
+MIX-109	chatgptdeko-doworebyu-suru.	ChatGPTでコードをレビューする。
+MIX-110	kubernetesdeapuriwodepuroisuru.	Kubernetesでアプリをデプロイする。
+READ-101	ramuda	AWS Lambda
+READ-102	kuraudowotchi	Amazon CloudWatch
+READ-103	e-pi-aige-towei	Amazon API Gateway
+READ-104	dainamodhi-bi-	Amazon DynamoDB
+READ-105	i-si-tu-	Amazon EC2
+READ-106	suteppufannkusyonnzu	AWS Step Functions
+READ-107	ebentoburijji	Amazon EventBridge
+READ-108	kuraudosheru	AWS CloudShell
+SENT-101	ramudakaraesusuri-nihozon.	AWS LambdaからAmazon S3に保存。
+SENT-102	kuraudowotchideroguwokakuninsuru.	Amazon CloudWatchでログを確認する。
+SENT-103	e-pi-aige-toweinosettei	Amazon API Gatewayの設定
+SENT-104	dainamodhi-bi-note-buru	Amazon DynamoDBのテーブル
+SENT-105	i-si-tu-wokidousuru	Amazon EC2を起動する
+SENT-106	suteppufannkusyonnzuwotsukau	AWS Step Functionsを使う
+SENT-107	ebentoburijjinoru-ru	Amazon EventBridgeのルール
+SENT-108	kuraudosherudekomandowojikkousuru	AWS CloudShellでコマンドを実行する
+TYPO-101	lamdbanokannsuuwosakuseisuru	AWS Lambdaの関数を作成する
+TYPO-102	cloudfrnotnotaisyou	Amazon CloudFrontの対象
+TYPO-103	cluodwatchwokanshisuru	Amazon CloudWatchを監視する
+TYPO-104	dynnamodbnite-buruwotsukuru	Amazon DynamoDBにテーブルを作る
+TYPO-105	kubernetsde	Kubernetesで
+TYPO-106	fastspiwotsukau	FastAPIを使う
+CODE-101	lambda value: value * 2	=
+CODE-102	const arn = 'arn:aws:lambda:us-west-2:123456789012:function:handler';	=
+CODE-103	`aws s3 sync s3://example ./test`	=
+CODE-104	List<String> lambdaNames	=
+URL-101	https://lambda.us-east-1.amazonaws.com/2015-03-31/functions	=
+URL-102	s3://example-lamdba-bucket/path/to/sample.txt	=
+URL-103	foo+aws@example.net	=
+URL-104	arn:aws:dynamodb:ap-northeast-1:123456789012:table/Items	=
+ID-101	myCloudFrontDistribution	=
+ID-102	aws-lambda-powertools	=
+ID-103	aws_s3_bucket_policy	=
+ID-104	APIGatewayProxyEventV2	=
+ID-105	us-gov-west-1	=
+ID-106	AWS::Lambda::Function	=
+CMD-101	aws cloudformation describe-stacks --stack-name dev	=
+CMD-102	aws s3api list-buckets --output json	=
+CMD-103	git commit -m 'fix lambda'	=
+CMD-104	terraform plan -var env=staging	=
+CMD-105	pnpm run test	=
+CMD-106	cargo build --release	=

@@ -1,0 +1,554 @@
+[
+  {
+    "id": "JP-01",
+    "req": "R01",
+    "context": "prose",
+    "keys": "kyouhaiitenkidesu.",
+    "options": {},
+    "expected": "今日はいい天気です。"
+  },
+  {
+    "id": "JP-02",
+    "req": "R01",
+    "context": "prose",
+    "keys": "nihongowonyuuryokusuru",
+    "options": {},
+    "expected": "日本語を入力する"
+  },
+  {
+    "id": "JP-03",
+    "req": "R01",
+    "context": "prose",
+    "keys": "konnichiha",
+    "options": {},
+    "expected": "こんにちは"
+  },
+  {
+    "id": "JP-04",
+    "req": "R01",
+    "context": "prose",
+    "keys": "arigatougozaimasu",
+    "options": {},
+    "expected": "ありがとうございます"
+  },
+  {
+    "id": "JP-05",
+    "req": "R01",
+    "context": "prose",
+    "keys": "ninnshoutoninnka",
+    "options": {},
+    "expected": "認証と認可"
+  },
+  {
+    "id": "JP-06",
+    "req": "R01",
+    "context": "prose",
+    "keys": "kanjinihenkansuru",
+    "options": {},
+    "expected": "漢字に変換する"
+  },
+  {
+    "id": "JP-07",
+    "req": "R01",
+    "context": "prose",
+    "keys": "arigatou",
+    "options": {},
+    "expected": "ありがとう"
+  },
+  {
+    "id": "MIX-01",
+    "req": "R02",
+    "context": "prose",
+    "keys": "lambdades3nifairuwohozonsuru",
+    "options": {},
+    "expected": "AWS LambdaでAmazon S3にファイルを保存する"
+  },
+  {
+    "id": "MIX-02",
+    "req": "R02",
+    "context": "prose",
+    "keys": "lambdadedynamodbkarade-tawoshutokusuru.",
+    "options": {},
+    "expected": "AWS LambdaでAmazon DynamoDBからデータを取得する。"
+  },
+  {
+    "id": "MIX-03",
+    "req": "R02",
+    "context": "prose",
+    "keys": "lambdadedynamodbkarade-tawoshutokushi,cloudwatchniroguwoshutsuryokusuru.",
+    "options": {},
+    "expected": "AWS LambdaでAmazon DynamoDBからデータを取得し、Amazon CloudWatchにログを出力する。"
+  },
+  {
+    "id": "MIX-04",
+    "req": "R02",
+    "context": "prose",
+    "keys": "ramuda",
+    "options": {},
+    "expected": "AWS Lambda"
+  },
+  {
+    "id": "MIX-05",
+    "req": "R02",
+    "context": "prose",
+    "keys": "kuraudofuronto",
+    "options": {},
+    "expected": "Amazon CloudFront"
+  },
+  {
+    "id": "MIX-06",
+    "req": "R02",
+    "context": "prose",
+    "keys": "pythondefastapiwotsukuru.",
+    "options": {},
+    "expected": "PythonでFastAPIを作る。"
+  },
+  {
+    "id": "MIX-07",
+    "req": "R02",
+    "context": "prose",
+    "keys": "AWS LambdadeAmazon DynamoDBwokoushinsuru",
+    "options": {},
+    "expected": "AWS LambdaでAmazon DynamoDBを更新する"
+  },
+  {
+    "id": "MIX-08",
+    "req": "R02",
+    "context": "prose",
+    "keys": "ekstoecsnochigai",
+    "options": {},
+    "expected": "Amazon EKSとAmazon ECSの違い"
+  },
+  {
+    "id": "MIX-09",
+    "req": "R02",
+    "context": "prose",
+    "keys": "s3nidatawohozonsuru",
+    "options": {},
+    "expected": "Amazon S3にデータを保存する"
+  },
+  {
+    "id": "MIX-10",
+    "req": "R02",
+    "context": "prose",
+    "keys": "githubactions",
+    "options": {},
+    "expected": "GitHub Actions"
+  },
+  {
+    "id": "MIX-11",
+    "req": "R02",
+    "context": "prose",
+    "keys": "FastAPi",
+    "options": {},
+    "expected": "FastAPI"
+  },
+  {
+    "id": "MIX-12",
+    "req": "R02",
+    "context": "prose",
+    "keys": "cloudfront",
+    "options": {},
+    "expected": "Amazon CloudFront"
+  },
+  {
+    "id": "MIX-13",
+    "req": "R02",
+    "context": "prose",
+    "keys": "apigateway",
+    "options": {},
+    "expected": "Amazon API Gateway"
+  },
+  {
+    "id": "MIX-14",
+    "req": "R02",
+    "context": "prose",
+    "keys": "cloudformation",
+    "options": {},
+    "expected": "AWS CloudFormation"
+  },
+  {
+    "id": "MIX-15",
+    "req": "R02",
+    "context": "prose",
+    "keys": "lambdadedynamodbwokoushinsuru",
+    "options": {
+      "short": true
+    },
+    "expected": "LambdaでDynamoDBを更新する"
+  },
+  {
+    "id": "TYPO-01",
+    "req": "R03",
+    "context": "prose",
+    "keys": "lamdbadedyanmodbwokoushinsuru.",
+    "options": {},
+    "expected": "AWS LambdaでAmazon DynamoDBを更新する。"
+  },
+  {
+    "id": "TYPO-02",
+    "req": "R03",
+    "context": "prose",
+    "keys": "Lamdba",
+    "options": {},
+    "expected": "AWS Lambda"
+  },
+  {
+    "id": "TYPO-03",
+    "req": "R03",
+    "context": "prose",
+    "keys": "DyanmoDB",
+    "options": {},
+    "expected": "Amazon DynamoDB"
+  },
+  {
+    "id": "TYPO-04",
+    "req": "R03",
+    "context": "prose",
+    "keys": "CloudWtach",
+    "options": {},
+    "expected": "Amazon CloudWatch"
+  },
+  {
+    "id": "TYPO-05",
+    "req": "R03",
+    "context": "prose",
+    "keys": "APIGatway",
+    "options": {},
+    "expected": "Amazon API Gateway"
+  },
+  {
+    "id": "TYPO-06",
+    "req": "R03",
+    "context": "prose",
+    "keys": "Lammbda",
+    "options": {},
+    "expected": "AWS Lambda"
+  },
+  {
+    "id": "TYPO-07",
+    "req": "R03",
+    "context": "prose",
+    "keys": "Lambsa",
+    "options": {},
+    "expected": "AWS Lambda"
+  },
+  {
+    "id": "TYPO-08",
+    "req": "R03",
+    "context": "prose",
+    "keys": "DynamoD",
+    "options": {},
+    "expected": "Amazon DynamoDB"
+  },
+  {
+    "id": "KEEP-01",
+    "req": "R03",
+    "context": "prose",
+    "keys": "ECS",
+    "options": {},
+    "expected": "Amazon ECS"
+  },
+  {
+    "id": "KEEP-02",
+    "req": "R03",
+    "context": "prose",
+    "keys": "EKS",
+    "options": {},
+    "expected": "Amazon EKS"
+  },
+  {
+    "id": "KEEP-03",
+    "req": "R03",
+    "context": "prose",
+    "keys": "ECR",
+    "options": {},
+    "expected": "Amazon ECR"
+  },
+  {
+    "id": "KEEP-04",
+    "req": "R03",
+    "context": "prose",
+    "keys": "SNS",
+    "options": {},
+    "expected": "Amazon SNS"
+  },
+  {
+    "id": "KEEP-05",
+    "req": "R03",
+    "context": "prose",
+    "keys": "SQS",
+    "options": {},
+    "expected": "Amazon SQS"
+  },
+  {
+    "id": "KEEP-06",
+    "req": "R02",
+    "context": "prose",
+    "keys": "AWS Lambda",
+    "options": {},
+    "expected": "AWS Lambda"
+  },
+  {
+    "id": "KEEP-07",
+    "req": "R02",
+    "context": "prose",
+    "keys": "Amazon DynamoDB",
+    "options": {},
+    "expected": "Amazon DynamoDB"
+  },
+  {
+    "id": "KEEP-08",
+    "req": "R02",
+    "context": "prose",
+    "keys": "Amazon CloudWatch Logs",
+    "options": {},
+    "expected": "Amazon CloudWatch Logs"
+  },
+  {
+    "id": "KEEP-09",
+    "req": "R02",
+    "context": "prose",
+    "keys": "Amazon API Gateway",
+    "options": {},
+    "expected": "Amazon API Gateway"
+  },
+  {
+    "id": "KEEP-10",
+    "req": "R02",
+    "context": "prose",
+    "keys": "AWS Step Functions",
+    "options": {},
+    "expected": "AWS Step Functions"
+  },
+  {
+    "id": "KEEP-11",
+    "req": "R02",
+    "context": "prose",
+    "keys": "AWS CloudFormation",
+    "options": {},
+    "expected": "AWS CloudFormation"
+  },
+  {
+    "id": "KEEP-12",
+    "req": "R02",
+    "context": "prose",
+    "keys": "Amazon CloudFront",
+    "options": {},
+    "expected": "Amazon CloudFront"
+  },
+  {
+    "id": "KEEP-13",
+    "req": "R02",
+    "context": "prose",
+    "keys": "PostgreSQL",
+    "options": {},
+    "expected": "PostgreSQL"
+  },
+  {
+    "id": "KEEP-14",
+    "req": "R02",
+    "context": "prose",
+    "keys": "TypeScript",
+    "options": {},
+    "expected": "TypeScript"
+  },
+  {
+    "id": "SAFE-01",
+    "req": "R04",
+    "context": "prose",
+    "keys": "lambda_handler",
+    "options": {},
+    "expected": "lambda_handler"
+  },
+  {
+    "id": "SAFE-02",
+    "req": "R04",
+    "context": "prose",
+    "keys": "https://example.org/Lamdba?q=DyanmoDB",
+    "options": {},
+    "expected": "https://example.org/Lamdba?q=DyanmoDB"
+  },
+  {
+    "id": "SAFE-03",
+    "req": "R04",
+    "context": "prose",
+    "keys": "dev@example.org",
+    "options": {},
+    "expected": "dev@example.org"
+  },
+  {
+    "id": "SAFE-04",
+    "req": "R04",
+    "context": "prose",
+    "keys": "config.yaml",
+    "options": {},
+    "expected": "config.yaml"
+  },
+  {
+    "id": "SAFE-05",
+    "req": "R04",
+    "context": "prose",
+    "keys": "v1.10.0",
+    "options": {},
+    "expected": "v1.10.0"
+  },
+  {
+    "id": "SAFE-06",
+    "req": "R04",
+    "context": "prose",
+    "keys": "ap-northeast-1",
+    "options": {},
+    "expected": "ap-northeast-1"
+  },
+  {
+    "id": "SAFE-07",
+    "req": "R04",
+    "context": "prose",
+    "keys": "arn:aws:s3:::example-bucket",
+    "options": {},
+    "expected": "arn:aws:s3:::example-bucket"
+  },
+  {
+    "id": "SAFE-08",
+    "req": "R04",
+    "context": "prose",
+    "keys": "`lambda x: x + 1`",
+    "options": {},
+    "expected": "`lambda x: x + 1`"
+  },
+  {
+    "id": "SAFE-09",
+    "req": "R04",
+    "context": "prose",
+    "keys": "s3://example-bucket/test.json",
+    "options": {},
+    "expected": "s3://example-bucket/test.json"
+  },
+  {
+    "id": "SAFE-10",
+    "req": "R04",
+    "context": "prose",
+    "keys": "MyLambdaHandler",
+    "options": {},
+    "expected": "MyLambdaHandler"
+  },
+  {
+    "id": "SAFE-11",
+    "req": "R04",
+    "context": "prose",
+    "keys": "HTTP 403",
+    "options": {},
+    "expected": "HTTP 403"
+  },
+  {
+    "id": "SAFE-12",
+    "req": "R04",
+    "context": "prose",
+    "keys": "We use AWS Lambda.",
+    "options": {},
+    "expected": "We use AWS Lambda."
+  },
+  {
+    "id": "SAFE-13",
+    "req": "R04",
+    "context": "code",
+    "keys": "lambda x: x + 1",
+    "options": {},
+    "expected": "lambda x: x + 1"
+  },
+  {
+    "id": "SAFE-14",
+    "req": "R04",
+    "context": "code",
+    "keys": "foo = \"DyanmoDB\"",
+    "options": {},
+    "expected": "foo = \"DyanmoDB\""
+  },
+  {
+    "id": "SAFE-15",
+    "req": "R04",
+    "context": "code",
+    "keys": "import boto3",
+    "options": {},
+    "expected": "import boto3"
+  },
+  {
+    "id": "SAFE-16",
+    "req": "R04",
+    "context": "code",
+    "keys": "getDynamoDBClient()",
+    "options": {},
+    "expected": "getDynamoDBClient()"
+  },
+  {
+    "id": "SAFE-17",
+    "req": "R04",
+    "context": "shell",
+    "keys": "aws s3 ls",
+    "options": {},
+    "expected": "aws s3 ls"
+  },
+  {
+    "id": "SAFE-18",
+    "req": "R04",
+    "context": "shell",
+    "keys": "aws lambda list-functions",
+    "options": {},
+    "expected": "aws lambda list-functions"
+  },
+  {
+    "id": "SAFE-19",
+    "req": "R04",
+    "context": "shell",
+    "keys": "git switch -c test",
+    "options": {},
+    "expected": "git switch -c test"
+  },
+  {
+    "id": "SAFE-20",
+    "req": "R04",
+    "context": "shell",
+    "keys": "cd ~/src/infra",
+    "options": {},
+    "expected": "cd ~/src/infra"
+  },
+  {
+    "id": "SAFE-21",
+    "req": "R04",
+    "context": "shell",
+    "keys": "aws sts get-caller-identity",
+    "options": {},
+    "expected": "aws sts get-caller-identity"
+  },
+  {
+    "id": "MODE-01",
+    "req": "R05",
+    "context": "prose",
+    "keys": "lamdbadedyanmodb",
+    "options": {
+      "raw": true
+    },
+    "expected": "lamdbadedyanmodb"
+  },
+  {
+    "id": "MODE-02",
+    "req": "R03",
+    "context": "prose",
+    "keys": "Lamdba",
+    "options": {
+      "fix": false
+    },
+    "expected": "Lamdba"
+  },
+  {
+    "id": "MODE-03",
+    "req": "R05",
+    "context": "prose",
+    "keys": "aws Lambda AWS CDK",
+    "options": {
+      "raw": true
+    },
+    "expected": "aws Lambda AWS CDK"
+  }
+]

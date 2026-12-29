@@ -1,0 +1,61 @@
+# 開発用の回帰データとは分けた手書きの合成例。ID、打鍵、期待値（= は原文）。
+JP-201	kinouhayukideshita.	昨日は雪でした。
+JP-202	raigetsukaratoukyoudehatarakimasu.	来月から東京で働きます。
+JP-203	kaiginoato,isshonigohanwotabemasenka?	会議の後、一緒にご飯を食べませんか？
+JP-204	denshagaokureteimasu.	電車が遅れています。
+JP-205	konoapurihaofuraindetsukaemasuka?	このアプリはオフラインで使えますか？
+JP-206	ashitanoasa,ekimaedeaimashou.	明日の朝、駅前で会いましょう。
+JP-207	ima,dokoniimasuka?	今、どこにいますか？
+JP-208	kinoukaiteokoitamemowosagashiteimasu.	昨日書いておいたメモを探しています。
+JP-209	kyounoyoruhaamerashii.	今日の夜は雨らしい。
+JP-210	renrakuwomatteimasu.	連絡を待っています。
+EN-201	Do you have a minute?	=
+EN-202	Do not deploy the new Lambda function yet.	=
+EN-203	I'd like to review this pull request.	=
+EN-204	Amazon S3 stores objects in buckets.	=
+EN-205	Retry after 60 seconds.	=
+EN-206	Test run completed successfully.	=
+EN-207	FastAPI + PostgreSQL	=
+EN-208	Is DynamoDB available in this region?	=
+EN-209	Better late than never.	=
+EN-210	CloudWatch alarms	=
+MIX-201	awscdknosetumeiwokakimasu.	AWS CDKの説明を書きます。
+MIX-202	s3nihozonshitafairuwodownloadsuru.	Amazon S3に保存したファイルをダウンロードする。
+MIX-203	ec2toekswokuraberu.	Amazon EC2とAmazon EKSを比べる。
+MIX-204	typescriptdeapinoshiyoushowokaku.	TypeScriptでAPIの仕様書を書く。
+MIX-205	awslambdadeeventbridgewotsukaemasu.	AWS LambdaでAmazon EventBridgeを使えます。
+MIX-206	iamnokanrishanokengenn	IAMの管理者の権限
+MIX-207	cloudtrailnoroguwokensakushitekudasai.	AWS CloudTrailのログを検索してください。
+MIX-208	s3kararoguwodaunnro-dosuru.	Amazon S3からログをダウンロードする。
+MIX-209	githubnoissuewokakuninsuru.	GitHubのIssueを確認する。
+MIX-210	oauth2tooidcwochousasuru.	OAuth 2.0とOpenID Connectを調査する。
+READ-201	ko-dopaipurainn	AWS CodePipeline
+READ-202	kuraudohuronto	Amazon CloudFront
+READ-203	shi-dhi-ke-	AWS CDK
+READ-204	dainamode-bi-	Amazon DynamoDB
+READ-205	esusan	Amazon S3
+READ-206	kuraudotore-ru	AWS CloudTrail
+READ-207	e-daburyu-esubacchi	AWS Batch
+READ-208	ru-togojyuusann	Amazon Route 53
+READ-209	erasuthikkubi-nsuto-ku	AWS Elastic Beanstalk
+READ-210	i-si-esu	Amazon ECS
+SENT-201	ko-dopaipurainnwosetteisuru	AWS CodePipelineを設定する
+SENT-202	kuraudohurontonoakusesurogu	Amazon CloudFrontのアクセスログ
+SENT-203	shi-dhi-ke-desa-bisuwosakuseisuru	AWS CDKでサービスを作成する
+SENT-204	dainamode-bi-wokoushinshita.	Amazon DynamoDBを更新した。
+SENT-205	esusanwokakuninsuru	Amazon S3を確認する
+SENT-206	kuraudotore-rudekirokusuru	AWS CloudTrailで記録する
+SENT-207	e-daburyu-esubacchidejikkousuru	AWS Batchで実行する
+SENT-208	ru-togojyuusannnosettei	Amazon Route 53の設定
+SENT-209	erasuthikkubi-nsuto-kuwotsukaitai	AWS Elastic Beanstalkを使いたい
+SENT-210	i-si-esunokurasta-	Amazon ECSのクラスター
+TYPO-201	dyanmodbnosettei	Amazon DynamoDBの設定
+TYPO-202	pyhtonde	Pythonで
+TYPO-203	lambxdanorogu	AWS Lambdaのログ
+TYPO-204	amazons3tocloudfronnt	Amazon S3とAmazon CloudFront
+TYPO-205	cloudforamtionwotsukau	AWS CloudFormationを使う
+TYPO-206	redshftnide-tawohozon	Amazon Redshiftにデータを保存
+TYPO-207	terrfaormdesakuseisuru	Terraformで作成する
+TYPO-208	tpyescriptdeapiwotsukuru	TypeScriptでAPIを作る
+TYPO-209	quiknt	Quint
+TYPO-210	amazondynamdobwokoushinnsuru	Amazon DynamoDBを更新する

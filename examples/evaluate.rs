@@ -1,0 +1,246 @@
+//! Deterministic regression measurements. These synthetic variations are not a holdout set.
+use serde::Deserialize;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    hint::black_box,
+    time::Instant,
+};
+use uchitsugi::{Event, Session};
+
+#[derive(Deserialize)]
+struct Term {
+    display: String,
+    aliases: Vec<String>,
+}
+
+fn type_keys(s: &mut Session, keys: &str) {
+    for ch in keys.chars() {
+        s.key(ch);
+    }
+}
+
+fn latency() {
+    let mut s = Session::default();
+    let before = Instant::now();
+    black_box(s.key('l'));
+    println!(
+        "初回1打（辞書初期化込み） {:.3} ms",
+        before.elapsed().as_secs_f64() * 1e3
+    );
+    s.key("Escape");
+    for (input, reps) in [
+        ("lambdades3nifairuwohozonsuru".to_owned(), 100),
+        (
+            "lambdadedynamodbkarade-tawoshutokushi,cloudwatchniroguwoshutsuryokusuru.".to_owned(),
+            100,
+        ),
+        ("lambdades3ni".repeat(50), 5),
+        ("nihongowonyuuryokusuru".repeat(60), 2),
+    ] {
+        let mut times = Vec::with_capacity(input.len() * reps);
+        for _ in 0..reps {
+            for c in input.chars() {
+                let start = Instant::now();
+                black_box(s.key(c));
+                times.push(start.elapsed().as_secs_f64() * 1e6);
+            }
+            black_box(s.apply(Event::Commit));
+        }
+        times.sort_by(f64::total_cmp);
+        let pct = |n: usize| times[(times.len() * n).div_ceil(100) - 1];
+        println!(
+            "{}打 × {}回（計{}打） p50 {:.2} / p95 {:.2} / p99 {:.2} µs",
+            input.len(),
+            reps,
+            times.len(),
+            pct(50),
+            pct(95),
+            pct(99)
+        );
+    }
+}
+
+#[derive(Default)]
+struct Score {
+    total: usize,
+    exact: usize,
+    top3: usize,
+    missed: Vec<String>,
+    preserved: Vec<String>,
+}
+
+impl Score {
+    fn add(&mut self, key: &str, expected: &str) {
+        let mut s = Session::default();
+        type_keys(&mut s, key);
+        // First three selectable alternatives on the leading segment, with
+        // the rest unmodified. This is not a full sentence n-best search.
+        let parts = &s.state().segments;
+        let present = parts.first().is_some_and(|part| {
+            let suffix = &s.state().preedit[part.text().len()..];
+            part.choices
+                .iter()
+                .take(3)
+                .any(|choice| expected.strip_prefix(choice) == Some(suffix))
+        });
+        let result = s.apply(Event::Commit).commit.unwrap();
+        let exact = result == expected;
+        self.total += 1;
+        self.exact += usize::from(exact);
+        self.top3 += usize::from(exact || present);
+        if !exact && !present {
+            self.missed.push(format!("{key}→{result} ({expected})"));
+        } else if !exact {
+            self.preserved.push(format!("{key}→{result} ({expected})"));
+        }
+    }
+
+    fn report(&self, label: &str, verbose: bool) {
+        println!(
+            "{label} 第1候補 {}/{} 上位3候補 {}/{}",
+            self.exact, self.total, self.top3, self.total
+        );
+        if verbose && !self.preserved.is_empty() && self.preserved.len() <= 10 {
+            println!("  候補のみ {}", self.preserved.join(", "));
+        }
+        if verbose && !self.missed.is_empty() {
+            println!("  圏外 {}", self.missed.join(", "));
+        }
+    }
+}
+
+fn mutations(word: &str) -> BTreeSet<(&'static str, String)> {
+    let mut out = BTreeSet::new();
+    let bytes = word.as_bytes();
+    for (i, &c) in bytes.iter().enumerate() {
+        let mut key = word.to_owned();
+        key.remove(i);
+        out.insert(("脱字", key));
+        let mut key = word.to_owned();
+        key.insert(i, c as char);
+        out.insert(("重複", key));
+        let mut key = word.to_owned();
+        let extra = if c == b'x' { 'z' } else { 'x' };
+        key.insert(i, extra);
+        out.insert(("余分な1打", key));
+        let mut key = bytes.to_vec();
+        key[i] = if b"qwertasdfgzxcvb".contains(&c) {
+            b'p'
+        } else {
+            b'z'
+        };
+        out.insert(("離れたキー", String::from_utf8(key).unwrap()));
+        for row in ["qwertyuiop", "asdfghjkl", "zxcvbnm"] {
+            if let Some(pos) = row.find(c as char) {
+                let mut key = bytes.to_vec();
+                key[i] = row.as_bytes()[if pos + 1 < row.len() {
+                    pos + 1
+                } else {
+                    pos - 1
+                }];
+                out.insert(("隣接キー", String::from_utf8(key).unwrap()));
+            }
+        }
+        if i + 1 < bytes.len() && bytes[i + 1] != c {
+            let mut key = bytes.to_vec();
+            key.swap(i, i + 1);
+            out.insert(("転置", String::from_utf8(key).unwrap()));
+        }
+    }
+    out
+}
+
+fn validation(verbose: bool) {
+    let mut groups = BTreeMap::<&str, Score>::new();
+    let mut ids = BTreeSet::new();
+    println!("別集計の合成例（文章モード）");
+    for line in include_str!("../tests/validation.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let mut fields = line.split('\t');
+        let id = fields.next().unwrap();
+        let key = fields.next().unwrap();
+        let expected = fields.next().unwrap();
+        assert!(fields.next().is_none() && ids.insert(id));
+        assert!(key.bytes().all(|k| (b' '..=b'~').contains(&k)));
+        let group = id.split_once('-').unwrap().0;
+        let score = groups.entry(group).or_default();
+        let before = score.exact;
+        score.add(key, if expected == "=" { key } else { expected });
+        if verbose && score.exact == before {
+            println!("  未一致 {id}");
+        }
+    }
+    assert_eq!(ids.len(), 60);
+    for (group, score) in groups {
+        score.report(group, verbose);
+    }
+}
+
+fn main() {
+    let verbose = std::env::args().any(|s| s == "--verbose");
+    latency();
+    validation(verbose);
+    let mut terms: Vec<Term> =
+        serde_json::from_str(include_str!("../reference/terms.json")).unwrap();
+    terms.extend(serde_json::from_str::<Vec<Term>>(include_str!("../data/aws.json")).unwrap());
+    let mut known = BTreeMap::new();
+    let mut targets = vec![];
+    for term in &terms {
+        let name = &term.display;
+        let short = name
+            .strip_prefix("AWS ")
+            .or_else(|| name.strip_prefix("Amazon "))
+            .unwrap_or(name);
+        for word in [name.as_str(), short]
+            .into_iter()
+            .chain(term.aliases.iter().map(String::as_str))
+        {
+            for key in [
+                word.to_ascii_lowercase(),
+                word.to_ascii_lowercase().replace(' ', ""),
+            ] {
+                known.insert(key, name.clone());
+            }
+        }
+        let key = short.to_ascii_lowercase().replace(' ', "");
+        if key.len() >= 6 && key.bytes().all(|c| c.is_ascii_lowercase()) {
+            targets.push((key, name));
+        }
+    }
+    for line in include_str!("../data/technical.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let name = line.split('\t').next().unwrap();
+        for key in line.split('\t') {
+            known.insert(key.to_ascii_lowercase(), name.to_owned());
+        }
+    }
+    let mut correct = Score::default();
+    for (key, expected) in &known {
+        correct.add(key, expected);
+    }
+    correct.report("正しい表記・別名", verbose);
+    println!("1打変異の対象 {}語", targets.len());
+    let mut groups = BTreeMap::<&str, Score>::new();
+    let mut correct_collisions = BTreeSet::new();
+    for (word, name) in targets {
+        for (label, key) in mutations(&word) {
+            if let Some(expected) = known.get(&key) {
+                correct_collisions.insert(format!("{key} → {expected}"));
+                continue;
+            }
+            groups.entry(label).or_default().add(&key, name);
+        }
+    }
+    println!(
+        "正しい別語に一致したため誤打集計から除外 {}件 {:?}",
+        correct_collisions.len(),
+        correct_collisions
+    );
+    for (label, score) in groups {
+        score.report(label, verbose);
+    }
+}

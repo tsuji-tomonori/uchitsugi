@@ -1,0 +1,753 @@
+[
+  {
+    "display": "AWS Lambda",
+    "kana": [
+      "らむだ",
+      "えーだぶりゅーえすらむだ"
+    ],
+    "aliases": [
+      "ramuda",
+      "lamuda",
+      "e-daburyu-esuramuda"
+    ]
+  },
+  {
+    "display": "Amazon DynamoDB",
+    "kana": [
+      "だいなもでぃーびー",
+      "だいなも",
+      "だいなもでーびー"
+    ],
+    "aliases": [
+      "dainamodibi",
+      "dainamodhi-bi-",
+      "dainamo",
+      "dainamode-bi-"
+    ]
+  },
+  {
+    "display": "Amazon API Gateway",
+    "kana": [
+      "えーぴーあいげーとうぇい",
+      "えーぴーあいげーとうぇー",
+      "えーぴーあいげーとうえい"
+    ],
+    "aliases": [
+      "apigw",
+      "e-pi-aige-towei",
+      "e-pi-aige-towe-",
+      "e-pi-aige-touei"
+    ]
+  },
+  {
+    "display": "Amazon S3",
+    "kana": [
+      "えすすりー",
+      "えすさん"
+    ],
+    "aliases": [
+      "esusuri-",
+      "esusan"
+    ]
+  },
+  {
+    "display": "Amazon EC2",
+    "kana": [
+      "いーしーつー",
+      "いーしーに"
+    ],
+    "aliases": [
+      "i-shi-tsu-",
+      "i-shi-ni"
+    ]
+  },
+  {
+    "display": "Amazon ECS",
+    "kana": [
+      "いーしーえす"
+    ],
+    "aliases": [
+      "i-shi-esu"
+    ]
+  },
+  {
+    "display": "Amazon EKS",
+    "kana": [
+      "いーけーえす"
+    ],
+    "aliases": [
+      "i-ke-esu"
+    ]
+  },
+  {
+    "display": "Amazon ECR",
+    "kana": [
+      "いーしーあーる"
+    ],
+    "aliases": [
+      "i-shi-a-ru"
+    ]
+  },
+  {
+    "display": "Amazon EBS",
+    "kana": [
+      "いーびーえす"
+    ],
+    "aliases": [
+      "i-bi-esu"
+    ]
+  },
+  {
+    "display": "Amazon EFS",
+    "kana": [
+      "いーえふえす"
+    ],
+    "aliases": [
+      "i-efuesu"
+    ]
+  },
+  {
+    "display": "Amazon Aurora",
+    "kana": [
+      "おーろら",
+      "あまぞんおーろら"
+    ],
+    "aliases": [
+      "o-rora",
+      "amazono-rora"
+    ]
+  },
+  {
+    "display": "Amazon Aurora DSQL",
+    "kana": [
+      "おーろらでぃーえすきゅーえる",
+      "でぃーえすきゅーえる"
+    ],
+    "aliases": [
+      "dsql",
+      "o-roradhi-esukyu-eru",
+      "dhi-esukyu-eru"
+    ]
+  },
+  {
+    "display": "Amazon RDS",
+    "kana": [
+      "あーるでぃーえす"
+    ],
+    "aliases": [
+      "a-rudhi-esu"
+    ]
+  },
+  {
+    "display": "Amazon Redshift",
+    "kana": [
+      "れっどしふと"
+    ],
+    "aliases": [
+      "reddoshifuto"
+    ]
+  },
+  {
+    "display": "Amazon ElastiCache",
+    "kana": [
+      "えらすてぃきゃっしゅ",
+      "えらすてぃかっしゅ"
+    ],
+    "aliases": [
+      "erasuthikyasshu",
+      "erasuthikasshu"
+    ]
+  },
+  {
+    "display": "Amazon CloudFront",
+    "kana": [
+      "くらうどふろんと"
+    ],
+    "aliases": [
+      "kuraudohuronto",
+      "kuraudofuronto"
+    ]
+  },
+  {
+    "display": "Amazon CloudWatch",
+    "kana": [
+      "くらうどうぉっち",
+      "くらうどうおっち"
+    ],
+    "aliases": [
+      "kuraudowocchi",
+      "kuraudouocchi"
+    ]
+  },
+  {
+    "display": "Amazon CloudWatch Logs",
+    "kana": [
+      "くらうどうぉっちろぐす",
+      "くらうどうぉっちろぐ"
+    ],
+    "aliases": [
+      "kuraudowocchirogusu",
+      "kuraudowocchirogu"
+    ]
+  },
+  {
+    "display": "AWS CloudTrail",
+    "kana": [
+      "くらうどとれいる",
+      "くらうどとれーる"
+    ],
+    "aliases": [
+      "kuraudotoreiru",
+      "kuraudotore-ru"
+    ]
+  },
+  {
+    "display": "AWS CloudFormation",
+    "kana": [
+      "くらうどふぉーめーしょん"
+    ],
+    "aliases": [
+      "cfn",
+      "kuraudofo-me-shon"
+    ]
+  },
+  {
+    "display": "AWS CDK",
+    "kana": [
+      "しーでぃーけー"
+    ],
+    "aliases": [
+      "shi-dhi-ke-"
+    ]
+  },
+  {
+    "display": "AWS CLI",
+    "kana": [
+      "えーだぶりゅーえすしーえるあい"
+    ],
+    "aliases": [
+      "e-daburyu-esushi-eruai"
+    ]
+  },
+  {
+    "display": "AWS Fargate",
+    "kana": [
+      "ふぁーげーと"
+    ],
+    "aliases": [
+      "fa-ge-to"
+    ]
+  },
+  {
+    "display": "AWS Batch",
+    "kana": [
+      "えーだぶりゅーえすばっち"
+    ],
+    "aliases": [
+      "e-daburyu-esubacchi"
+    ]
+  },
+  {
+    "display": "AWS Step Functions",
+    "kana": [
+      "すてっぷふぁんくしょんず",
+      "すてっぷふぁんくしょん"
+    ],
+    "aliases": [
+      "sfn",
+      "suteppufankushonzu",
+      "suteppufankushon"
+    ]
+  },
+  {
+    "display": "Amazon EventBridge",
+    "kana": [
+      "いべんとぶりっじ"
+    ],
+    "aliases": [
+      "ibentoburijji"
+    ]
+  },
+  {
+    "display": "Amazon EventBridge Scheduler",
+    "kana": [
+      "いべんとぶりっじすけじゅーら"
+    ],
+    "aliases": [
+      "ibentoburijjisukeju-ra"
+    ]
+  },
+  {
+    "display": "Amazon SNS",
+    "kana": [
+      "えすえぬえす"
+    ],
+    "aliases": [
+      "esuenuesu"
+    ]
+  },
+  {
+    "display": "Amazon SQS",
+    "kana": [
+      "えすきゅーえす"
+    ],
+    "aliases": [
+      "esukyu-esu"
+    ]
+  },
+  {
+    "display": "Amazon SES",
+    "kana": [
+      "えすいーえす"
+    ],
+    "aliases": [
+      "esui-esu"
+    ]
+  },
+  {
+    "display": "Amazon Cognito",
+    "kana": [
+      "こぐにーと",
+      "こぐにと"
+    ],
+    "aliases": [
+      "koguni-to",
+      "kogunito"
+    ]
+  },
+  {
+    "display": "AWS AppSync",
+    "kana": [
+      "あっぷしんく",
+      "あぷしんく"
+    ],
+    "aliases": [
+      "appushinku",
+      "apushinku"
+    ]
+  },
+  {
+    "display": "Amazon Route 53",
+    "kana": [
+      "るーとふぃふてぃーすりー",
+      "るーとごじゅうさん"
+    ],
+    "aliases": [
+      "ru-tofifuthi-suri-",
+      "ru-togojuusan"
+    ]
+  },
+  {
+    "display": "Amazon VPC",
+    "kana": [
+      "ぶいぴーしー"
+    ],
+    "aliases": [
+      "buipi-shi-"
+    ]
+  },
+  {
+    "display": "AWS WAF",
+    "kana": [
+      "わふ",
+      "えーだぶりゅーえすわふ"
+    ],
+    "aliases": [
+      "wafu",
+      "e-daburyu-esuwafu"
+    ]
+  },
+  {
+    "display": "AWS KMS",
+    "kana": [
+      "けーえむえす"
+    ],
+    "aliases": [
+      "ke-emuesu"
+    ]
+  },
+  {
+    "display": "AWS IAM Identity Center",
+    "kana": [
+      "あいあむあいでんてぃてぃせんたー"
+    ],
+    "aliases": [
+      "aiamuaidenthithisenta-"
+    ]
+  },
+  {
+    "display": "AWS Secrets Manager",
+    "kana": [
+      "しーくれっつまねーじゃー",
+      "しーくれっとまねーじゃー"
+    ],
+    "aliases": [
+      "shi-kurettsumane-ja-",
+      "shi-kurettomane-ja-"
+    ]
+  },
+  {
+    "display": "AWS Systems Manager",
+    "kana": [
+      "しすてむずまねーじゃー"
+    ],
+    "aliases": [
+      "ssm",
+      "shisutemuzumane-ja-"
+    ]
+  },
+  {
+    "display": "AWS Organizations",
+    "kana": [
+      "おーがにぜーしょんず"
+    ],
+    "aliases": [
+      "o-ganize-shonzu"
+    ]
+  },
+  {
+    "display": "AWS Config",
+    "kana": [
+      "えーだぶりゅーえすこんふぃぐ"
+    ],
+    "aliases": [
+      "e-daburyu-esukonfigu"
+    ]
+  },
+  {
+    "display": "AWS CodeBuild",
+    "kana": [
+      "こーどびるど"
+    ],
+    "aliases": [
+      "ko-dobirudo"
+    ]
+  },
+  {
+    "display": "AWS CodePipeline",
+    "kana": [
+      "こーどぱいぷらいん"
+    ],
+    "aliases": [
+      "ko-dopaipurain"
+    ]
+  },
+  {
+    "display": "AWS CodeDeploy",
+    "kana": [
+      "こーどでぷろい"
+    ],
+    "aliases": [
+      "ko-dodepuroi"
+    ]
+  },
+  {
+    "display": "AWS Backup",
+    "kana": [
+      "えーだぶりゅーえすばっくあっぷ"
+    ],
+    "aliases": [
+      "e-daburyu-esubakkuappu"
+    ]
+  },
+  {
+    "display": "Amazon Bedrock",
+    "kana": [
+      "べっどろっく"
+    ],
+    "aliases": [
+      "beddorokku"
+    ]
+  },
+  {
+    "display": "Amazon Athena",
+    "kana": [
+      "あてな",
+      "あしーな"
+    ],
+    "aliases": [
+      "atena",
+      "ashi-na"
+    ]
+  },
+  {
+    "display": "AWS Glue",
+    "kana": [
+      "えーだぶりゅーえすぐるー"
+    ],
+    "aliases": [
+      "e-daburyu-esuguru-"
+    ]
+  },
+  {
+    "display": "Amazon GuardDuty",
+    "kana": [
+      "がーどでゅーてぃー"
+    ],
+    "aliases": [
+      "ga-dodhu-thi-"
+    ]
+  },
+  {
+    "display": "AWS X-Ray",
+    "kana": [
+      "えーだぶりゅーえすえっくすれい"
+    ],
+    "aliases": [
+      "e-daburyu-esuekkusurei"
+    ]
+  },
+  {
+    "display": "AWS",
+    "kana": [
+      "えーだぶりゅーえす"
+    ],
+    "aliases": [
+      "e-daburyu-esu"
+    ]
+  },
+  {
+    "display": "IAM",
+    "kana": [
+      "あいあむ",
+      "あいえーえむ"
+    ],
+    "aliases": [
+      "aiamu",
+      "aie-emu"
+    ]
+  },
+  {
+    "display": "Python",
+    "kana": [
+      "ぱいそん"
+    ],
+    "aliases": [
+      "paison"
+    ]
+  },
+  {
+    "display": "FastAPI",
+    "kana": [
+      "ふぁすとえーぴーあい",
+      "ふぁすとあぴ"
+    ],
+    "aliases": [
+      "fasutoe-pi-ai",
+      "fasutoapi"
+    ]
+  },
+  {
+    "display": "Pydantic",
+    "kana": [
+      "ぱいだんてぃっく"
+    ],
+    "aliases": [
+      "paidanthikku"
+    ]
+  },
+  {
+    "display": "PostgreSQL",
+    "kana": [
+      "ぽすとぐれす",
+      "ぽすとぐれすきゅーえる"
+    ],
+    "aliases": [
+      "postgres",
+      "posutoguresu",
+      "posutoguresukyu-eru"
+    ]
+  },
+  {
+    "display": "MySQL",
+    "kana": [
+      "まいえすきゅーえる"
+    ],
+    "aliases": [
+      "maiesukyu-eru"
+    ]
+  },
+  {
+    "display": "TypeScript",
+    "kana": [
+      "たいぷすくりぷと"
+    ],
+    "aliases": [
+      "taipusukuriputo"
+    ]
+  },
+  {
+    "display": "JavaScript",
+    "kana": [
+      "じゃばすくりぷと"
+    ],
+    "aliases": [
+      "jabasukuriputo"
+    ]
+  },
+  {
+    "display": "GitHub",
+    "kana": [
+      "ぎっとはぶ"
+    ],
+    "aliases": [
+      "gittohabu"
+    ]
+  },
+  {
+    "display": "GitHub Actions",
+    "kana": [
+      "ぎっとはぶあくしょんず"
+    ],
+    "aliases": [
+      "gittohabuakushonzu"
+    ]
+  },
+  {
+    "display": "Docker",
+    "kana": [
+      "どっかー"
+    ],
+    "aliases": [
+      "dokka-"
+    ]
+  },
+  {
+    "display": "Kubernetes",
+    "kana": [
+      "くばねてす",
+      "くばねてぃす",
+      "くーばねてす"
+    ],
+    "aliases": [
+      "k8s",
+      "kubanetesu",
+      "kubanethisu",
+      "ku-banetesu"
+    ]
+  },
+  {
+    "display": "Visual Studio Code",
+    "kana": [
+      "ぶいえすこーど"
+    ],
+    "aliases": [
+      "vscode",
+      "buiesuko-do"
+    ]
+  },
+  {
+    "display": "Terraform",
+    "kana": [
+      "てらふぉーむ"
+    ],
+    "aliases": [
+      "terafo-mu"
+    ]
+  },
+  {
+    "display": "OAuth 2.0",
+    "kana": [
+      "おーおーすにてんぜろ",
+      "おーおーすに"
+    ],
+    "aliases": [
+      "oauth2",
+      "o-o-sunitenzero",
+      "o-o-suni"
+    ]
+  },
+  {
+    "display": "OpenID Connect",
+    "kana": [
+      "おーぷんあいでぃーこねくと"
+    ],
+    "aliases": [
+      "oidc",
+      "o-punaidhi-konekuto"
+    ]
+  },
+  {
+    "display": "JWT",
+    "kana": [
+      "じぇいだぶりゅーてぃー"
+    ],
+    "aliases": [
+      "jeidaburyu-thi-"
+    ]
+  },
+  {
+    "display": "PKCE",
+    "kana": [
+      "ぴくしー",
+      "ぴーけーしーいー"
+    ],
+    "aliases": [
+      "pikushi-",
+      "pi-ke-shi-i-"
+    ]
+  },
+  {
+    "display": "Auth0",
+    "kana": [
+      "おーすぜろ"
+    ],
+    "aliases": [
+      "o-suzero"
+    ]
+  },
+  {
+    "display": "GraphQL",
+    "kana": [
+      "ぐらふきゅーえる"
+    ],
+    "aliases": [
+      "gurafukyu-eru"
+    ]
+  },
+  {
+    "display": "OpenAPI",
+    "kana": [
+      "おーぷんえーぴーあい"
+    ],
+    "aliases": [
+      "o-pune-pi-ai"
+    ]
+  },
+  {
+    "display": "Quint",
+    "kana": [
+      "くいんと"
+    ],
+    "aliases": [
+      "kuinto"
+    ]
+  },
+  {
+    "display": "Lean 4",
+    "kana": [
+      "りーんふぉー"
+    ],
+    "aliases": [
+      "ri-nfo-"
+    ]
+  },
+  {
+    "display": "WSL",
+    "kana": [
+      "だぶりゅーえすえる"
+    ],
+    "aliases": [
+      "daburyu-esueru"
+    ]
+  },
+  {
+    "display": "API",
+    "kana": [
+      "えーぴーあい"
+    ],
+    "aliases": [
+      "e-pi-ai"
+    ]
+  }
+]

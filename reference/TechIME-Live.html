@@ -1,0 +1,220 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Tech IME · ライブ変換</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f1;color:#182e2b;font:15px/1.65 system-ui,"Yu Gothic UI",sans-serif;margin:0}main{max-width:890px;margin:0 auto;padding:38px 22px}header,.bar,.options,.samples,#picks,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #d1dcd5}header b{display:flex;align-items:center;gap:12px;font:700 17px ui-monospace,monospace;letter-spacing:1px}i{font:600 19px system-ui;background:#18483e;color:#c8fa90;border-radius:10px;padding:5px 9px}small,.note,summary,footer{font-size:13px;color:#586f68}header small{color:#206958}h1{font-size:clamp(25px,4.5vw,38px);font-weight:700;line-height:1.35;margin:26px 0 6px;letter-spacing:-.04em}p{margin:0 0 20px;color:#50645d}.card{background:white;border-radius:20px;border:1px solid #d2ddd5;box-shadow:0 8px 26px #23443509;margin:20px 0 10px;padding:22px}.card:focus-within{border-color:#639687;box-shadow:0 0 0 3px #ccdfd577}.status{color:#13735d;font-size:13px;font-weight:650}.status:before{content:'';background:#29a982;display:inline-block;border-radius:50%;width:8px;height:8px;margin-right:8px}button,select{cursor:pointer;border:1px solid #cddad2;background:white;color:inherit;border-radius:10px;font:600 13px system-ui;padding:9px 13px}button:hover{border-color:#5a9d86;background:#f0f7f2}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #90ca9f}button:disabled{opacity:.42;cursor:default}button.primary{background:#164e41;border-color:#164e41;color:white}button.primary:hover{background:#226657}button[aria-pressed=true]{background:#e6f5d9;border-color:#88ad7c}textarea{font:500 24px/1.72 system-ui,"Meiryo",sans-serif;display:block;background:transparent;color:#16342f;width:100%;height:155px;border:0;outline:none;resize:vertical;padding:0;caret-color:#00865d;margin:20px 0 10px;letter-spacing:.01em}textarea::placeholder{font-size:20px;color:#91a49b}.raw{background:#f2f6f3;padding:12px 15px;border-radius:10px;margin:12px 0 18px;display:flex;gap:16px;align-items:baseline}.raw small{flex:none;font-size:12px}.raw code{font:15px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;max-height:95px;overflow:auto;white-space:pre-wrap;color:#285c4e}.options{font-size:13px;gap:16px}input{accent-color:#16604d;vertical-align:middle}label{cursor:pointer}p{overflow-wrap:anywhere}#picks{gap:7px;max-height:150px;overflow:auto;margin:10px 0}#picks button{font-weight:500;white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:8px;background:#ecf6f0;border-color:transparent;padding:5px 10px}#picks button.fix{background:#fff0d4;color:#864910}#picks button:hover{border-color:#619280}#picks button span{font-size:11px;margin-left:8px;opacity:.7}section{padding:18px 0;border-bottom:1px solid #d6ded8}h2{font-size:15px;margin:0 0 8px}#samples{display:grid;grid-template-columns:1fr 1fr;gap:10px}#samples button{font-size:14px;display:flex;flex-direction:column;align-items:start;text-align:left;gap:5px;padding:12px 15px;overflow:hidden;border-radius:12px}#samples code{font:12px/1.5 monospace;color:#567169;overflow-wrap:anywhere;white-space:normal;max-width:100%}#samples strong{color:#147156;margin-right:9px}details{padding:18px 0}summary{cursor:pointer;font-weight:bold}details p{font-size:13px;margin:8px 0}kbd{background:#fafbf8;border:1px solid #cdd9cf;border-bottom-width:2px;border-radius:5px;padding:1px 5px}footer{margin-top:8px}#notice{color:#99521c;min-height:0} @media(max-width:600px){main{padding:18px 13px}.card{padding:14px}textarea{font-size:20px;height:138px}.raw{padding:8px 10px;gap:10px}.raw code{font-size:13px}.options{gap:8px}#samples{grid-template-columns:1fr}button{padding:8px 10px}.bar{gap:12px}header small{font-size:11px}header b{font-size:14px}p{font-size:14px}}
+</style></head>
+<body><main>
+<header><b><i>あ</i> TECH IME</b><small>ローカル処理 ／ 試作版 02</small></header>
+<h1>半角英数で、そのまま日本語に。</h1>
+<p>PCの入力を半角英数にして、<b>lambdades3nifairuwohozonsuru</b> と続けて打ってみてください。</p>
+<div class="card">
+<div class="bar"><span class="status" id="status">ライブ変換</span><nav><button id="mode" aria-pressed="false" title="F10">英字のまま</button><button id="clear">クリア</button><button class="primary" id="copy">コピー</button></nav></div>
+<textarea id="editor" lang="en" inputmode="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="半角英数のライブ変換エディター" placeholder="ここに半角英数で入力…" autofocus></textarea>
+<div class="raw"><small>入力キー</small><code id="raw">入力待ち</code></div>
+<div class="bar"><div class="options"><label><input type="checkbox" id="fix" checked> 誤字補正</label><label><input type="checkbox" id="short"> AWS名を短く</label></div><small id="count">0 文字</small></div>
+<div id="picks"></div><div class="note" id="tip"></div><div class="note" role="status" id="notice"></div>
+</div>
+<div class="note"><kbd>Backspace</kbd> 1打戻す　<kbd>Enter</kbd> 確定して改行　<kbd>F10</kbd> 英字切替</div>
+<section><h2>入力を再生して試す</h2><div id="samples"></div><small>例文は末尾に追加されます。再生中に入力すると再生が止まります。</small></section>
+<details><summary>変換のしくみと制限</summary>
+<p>ローマ字、技術用語、よく使う日本語の候補を打鍵ごとに照合します。英字の入れ替えや一部の脱字などを補正した候補はオレンジ色で表示します。600打を超える一括貼り付けは原文を残します。候補を押すと、表記を切り替えられます。</p>
+<p>改行・カーソル移動後の入力・長い入力の区切りで、それまでの変換を確定します。英字で残す部分は語ごとの候補を選ぶか、「英字のまま」で入力し、改行してからライブ変換に戻してください。バッククォートで囲んだ箇所は記号ごと残します。</p>
+<p>このページだけで動く小規模な辞書の実験です。未知の英単語はかなになったり、日本語が誤変換されたりします。汎用IMEの精度はありません。入力内容を送信せず、このページからファイルやブラウザの保存領域に履歴を書き込みません。機密情報には使わないでください。</p></details>
+</main><script>
+'use strict';
+const tech = [["AWS Lambda", ["らむだ", "えーだぶりゅーえすらむだ"], ["ramuda", "lamuda", "e-daburyu-esuramuda"]], ["Amazon DynamoDB", ["だいなもでぃーびー", "だいなも", "だいなもでーびー"], ["dainamodibi", "dainamodhi-bi-", "dainamo", "dainamode-bi-"]], ["Amazon API Gateway", ["えーぴーあいげーとうぇい", "えーぴーあいげーとうぇー", "えーぴーあいげーとうえい"], ["apigw", "e-pi-aige-towei", "e-pi-aige-towe-", "e-pi-aige-touei"]], ["Amazon S3", ["えすすりー", "えすさん"], ["esusuri-", "esusan"]], ["Amazon EC2", ["いーしーつー", "いーしーに"], ["i-shi-tsu-", "i-shi-ni"]], ["Amazon ECS", ["いーしーえす"], ["i-shi-esu"]], ["Amazon EKS", ["いーけーえす"], ["i-ke-esu"]], ["Amazon ECR", ["いーしーあーる"], ["i-shi-a-ru"]], ["Amazon EBS", ["いーびーえす"], ["i-bi-esu"]], ["Amazon EFS", ["いーえふえす"], ["i-efuesu"]], ["Amazon Aurora", ["おーろら", "あまぞんおーろら"], ["o-rora", "amazono-rora"]], ["Amazon Aurora DSQL", ["おーろらでぃーえすきゅーえる", "でぃーえすきゅーえる"], ["dsql", "o-roradhi-esukyu-eru", "dhi-esukyu-eru"]], ["Amazon RDS", ["あーるでぃーえす"], ["a-rudhi-esu"]], ["Amazon Redshift", ["れっどしふと"], ["reddoshifuto"]], ["Amazon ElastiCache", ["えらすてぃきゃっしゅ", "えらすてぃかっしゅ"], ["erasuthikyasshu", "erasuthikasshu"]], ["Amazon CloudFront", ["くらうどふろんと"], ["kuraudohuronto", "kuraudofuronto"]], ["Amazon CloudWatch", ["くらうどうぉっち", "くらうどうおっち"], ["kuraudowocchi", "kuraudouocchi"]], ["Amazon CloudWatch Logs", ["くらうどうぉっちろぐす", "くらうどうぉっちろぐ"], ["kuraudowocchirogusu", "kuraudowocchirogu"]], ["AWS CloudTrail", ["くらうどとれいる", "くらうどとれーる"], ["kuraudotoreiru", "kuraudotore-ru"]], ["AWS CloudFormation", ["くらうどふぉーめーしょん"], ["cfn", "kuraudofo-me-shon"]], ["AWS CDK", ["しーでぃーけー"], ["shi-dhi-ke-"]], ["AWS CLI", ["えーだぶりゅーえすしーえるあい"], ["e-daburyu-esushi-eruai"]], ["AWS Fargate", ["ふぁーげーと"], ["fa-ge-to"]], ["AWS Batch", ["えーだぶりゅーえすばっち"], ["e-daburyu-esubacchi"]], ["AWS Step Functions", ["すてっぷふぁんくしょんず", "すてっぷふぁんくしょん"], ["sfn", "suteppufankushonzu", "suteppufankushon"]], ["Amazon EventBridge", ["いべんとぶりっじ"], ["ibentoburijji"]], ["Amazon EventBridge Scheduler", ["いべんとぶりっじすけじゅーら"], ["ibentoburijjisukeju-ra"]], ["Amazon SNS", ["えすえぬえす"], ["esuenuesu"]], ["Amazon SQS", ["えすきゅーえす"], ["esukyu-esu"]], ["Amazon SES", ["えすいーえす"], ["esui-esu"]], ["Amazon Cognito", ["こぐにーと", "こぐにと"], ["koguni-to", "kogunito"]], ["AWS AppSync", ["あっぷしんく", "あぷしんく"], ["appushinku", "apushinku"]], ["Amazon Route 53", ["るーとふぃふてぃーすりー", "るーとごじゅうさん"], ["ru-tofifuthi-suri-", "ru-togojuusan"]], ["Amazon VPC", ["ぶいぴーしー"], ["buipi-shi-"]], ["AWS WAF", ["わふ", "えーだぶりゅーえすわふ"], ["wafu", "e-daburyu-esuwafu"]], ["AWS KMS", ["けーえむえす"], ["ke-emuesu"]], ["AWS IAM Identity Center", ["あいあむあいでんてぃてぃせんたー"], ["aiamuaidenthithisenta-"]], ["AWS Secrets Manager", ["しーくれっつまねーじゃー", "しーくれっとまねーじゃー"], ["shi-kurettsumane-ja-", "shi-kurettomane-ja-"]], ["AWS Systems Manager", ["しすてむずまねーじゃー"], ["ssm", "shisutemuzumane-ja-"]], ["AWS Organizations", ["おーがにぜーしょんず"], ["o-ganize-shonzu"]], ["AWS Config", ["えーだぶりゅーえすこんふぃぐ"], ["e-daburyu-esukonfigu"]], ["AWS CodeBuild", ["こーどびるど"], ["ko-dobirudo"]], ["AWS CodePipeline", ["こーどぱいぷらいん"], ["ko-dopaipurain"]], ["AWS CodeDeploy", ["こーどでぷろい"], ["ko-dodepuroi"]], ["AWS Backup", ["えーだぶりゅーえすばっくあっぷ"], ["e-daburyu-esubakkuappu"]], ["Amazon Bedrock", ["べっどろっく"], ["beddorokku"]], ["Amazon Athena", ["あてな", "あしーな"], ["atena", "ashi-na"]], ["AWS Glue", ["えーだぶりゅーえすぐるー"], ["e-daburyu-esuguru-"]], ["Amazon GuardDuty", ["がーどでゅーてぃー"], ["ga-dodhu-thi-"]], ["AWS X-Ray", ["えーだぶりゅーえすえっくすれい"], ["e-daburyu-esuekkusurei"]], ["AWS", ["えーだぶりゅーえす"], ["e-daburyu-esu"]], ["IAM", ["あいあむ", "あいえーえむ"], ["aiamu", "aie-emu"]], ["Python", ["ぱいそん"], ["paison"]], ["FastAPI", ["ふぁすとえーぴーあい", "ふぁすとあぴ"], ["fasutoe-pi-ai", "fasutoapi"]], ["Pydantic", ["ぱいだんてぃっく"], ["paidanthikku"]], ["PostgreSQL", ["ぽすとぐれす", "ぽすとぐれすきゅーえる"], ["postgres", "posutoguresu", "posutoguresukyu-eru"]], ["MySQL", ["まいえすきゅーえる"], ["maiesukyu-eru"]], ["TypeScript", ["たいぷすくりぷと"], ["taipusukuriputo"]], ["JavaScript", ["じゃばすくりぷと"], ["jabasukuriputo"]], ["GitHub", ["ぎっとはぶ"], ["gittohabu"]], ["GitHub Actions", ["ぎっとはぶあくしょんず"], ["gittohabuakushonzu"]], ["Docker", ["どっかー"], ["dokka-"]], ["Kubernetes", ["くばねてす", "くばねてぃす", "くーばねてす"], ["k8s", "kubanetesu", "kubanethisu", "ku-banetesu"]], ["Visual Studio Code", ["ぶいえすこーど"], ["vscode", "buiesuko-do"]], ["Terraform", ["てらふぉーむ"], ["terafo-mu"]], ["OAuth 2.0", ["おーおーすにてんぜろ", "おーおーすに"], ["oauth2", "o-o-sunitenzero", "o-o-suni"]], ["OpenID Connect", ["おーぷんあいでぃーこねくと"], ["oidc", "o-punaidhi-konekuto"]], ["JWT", ["じぇいだぶりゅーてぃー"], ["jeidaburyu-thi-"]], ["PKCE", ["ぴくしー", "ぴーけーしーいー"], ["pikushi-", "pi-ke-shi-i-"]], ["Auth0", ["おーすぜろ"], ["o-suzero"]], ["GraphQL", ["ぐらふきゅーえる"], ["gurafukyu-eru"]], ["OpenAPI", ["おーぷんえーぴーあい"], ["o-pune-pi-ai"]], ["Quint", ["くいんと"], ["kuinto"]], ["Lean 4", ["りーんふぉー"], ["ri-nfo-"]], ["WSL", ["だぶりゅーえすえる"], ["daburyu-esueru"]], ["API", ["えーぴーあい"], ["e-pi-ai"]]];
+const normal=s=>s.toLowerCase(), short=s=>s.replace(/^(Amazon|AWS) /,'');
+const trie={}; const prefixes=new Set();
+function add(k,v,type='jp'){
+ if(!k)return;
+ let t=trie;
+ for(const c of k)t=t[c]??={};
+ if(!t.entry||t.entry.type==='fix'||t.entry.type==='english') t.entry={v,type};
+}
+for(const [name,kana,roman] of tech) {
+ for(const key of new Set([name,short(name),name.replaceAll(' ',''),short(name).replaceAll(' ',''),...roman])){
+  let k=normal(key); add(k,name,'tech');
+  if(k.length>=4)for(let j=2;j<k.length;j++)prefixes.add(k.slice(0,j));
+  if(k.length>=5&&/^[a-z0-9]+$/.test(k)&&!['batch','config','glue','backup','quint','python','aurora','oauth2','cloud','awscli'].includes(k)){
+   for(let j=0;j<k.length;j++){
+    let a=k.slice(0,j),b=k.slice(j+1);
+    if(k.length>=6)add(a+b,name,'fix');
+    if(b&&k[j]!==b[0])add(a+b[0]+k[j]+b.slice(1),name,'fix');
+    add(a+k[j]+k[j]+b,name,'fix');
+    const row=['qwertyuiop','asdfghjkl','zxcvbnm'].find(r=>r.includes(k[j]));
+    if(row)for(const d of [-1,1]){let u=row[row.indexOf(k[j])+d];if(u)add(a+u+b,name,'fix')}
+   }
+  }
+ }
+}
+for(const [k,n] of Object.entries({dainamodibi:'Amazon DynamoDB',dainamodhiibi:'Amazon DynamoDB',dainamodhiibii:'Amazon DynamoDB','dainamodi-bi-':'Amazon DynamoDB',apigateway:'Amazon API Gateway',kuraudowotchi:'Amazon CloudWatch',kuraudowocchi:'Amazon CloudWatch',kuraudowottchi:'Amazon CloudWatch',kuraudofomeishon:'AWS CloudFormation','kuraudofome-syon':'AWS CloudFormation',kuraudofront:'Amazon CloudFront',awslambda:'AWS Lambda',lamda:'AWS Lambda',ramda:'AWS Lambda',oauth:'OAuth',git:'Git',sql:'SQL',linux:'Linux',windows:'Windows',macos:'macOS',chatgpt:'ChatGPT',codex:'Codex',json:'JSON',html:'HTML',css:'CSS',http:'HTTP',https:'HTTPS',yaml:'YAML',cli:'CLI',url:'URL',sdk:'SDK',llm:'LLM',cicd:'CI/CD',iamrole:'IAMロール',google:'Google',openai:'OpenAI',amazon:'Amazon',redis:'Redis',nginx:'nginx',nodejs:'Node.js',react:'React',rust:'Rust',azure:'Azure',gcp:'GCP'}))add(k,n,'tech');
+add('ai','AI','tech');
+for(const k of ['hello','world','good','morning','this','that','is','a','the','how','are','you','thank','thanks','please','with','using','my','name','want','for','and','in','on','from','can','use','like','to','do','we','an','as','english','write','some','there','it','i','test','your','function','create','get','put','post','list','return','select','update','delete','of','at','all','about','what','time','where','when','why','would','could','should','if','have','has','new','one','more','let','me','know','today','now','myself','was','by','be','will','need','code','yourself','welcome'])if(k.length>2)add(k,k,'english');
+const vocab=`
+konnichiwa こんにちは konnnichiha こんにちは konnnichiwa こんにちは konnbanha こんばんは gozaimasu ございます gozaimashita ございました sekai 世界 nihonjin 日本人 nihonnjin 日本人 mae 前 ato 後 jitsu 実 motto もっと nandesu なんです tsukai 使い tsukaikata 使い方 oshiete 教えて oshieru 教える oshite 押して ugoku 動く ugokasu 動かす dekita できた kitai 期待 shiteiru している watashiha 私は watashiwa 私は koreha これは korewa これは soreha それは sorewa それは ashita 明日 ima 今 kyou 今日 ashita 明日 asita 明日 kinou 昨日 kyouha 今日は kyouwa 今日は watashi 私 watasi 私 boku 僕 ima 今 ashita 明日 mainichi 毎日 konnichiha こんにちは konnichiwa こんにちは konnitiha こんにちは ohayou おはよう konbanha こんばんは arigatou ありがとう onegai お願い yoroshiku よろしく yorosiku よろしく hajime 初め hajimete 初めて hajimemashite 初めまして tenki 天気 hare 晴れ ame 雨 ii いい ii いい kyoumo 今日も mirai 未来 ii いい
+nihongo 日本語 nihon 日本 eigo 英語 hankaku 半角 zenkaku 全角 eisuu 英数 eisu 英数 moji 文字 mozi 文字 nyuuryoku 入力 nyuryoku 入力 hiragana ひらがな katakana カタカナ kanji 漢字 kanzi 漢字 henkan 変換 hennkan 変換 jidou 自動 zidou 自動 jikan 時間 zikan 時間 riarutaimu リアルタイム riarutaimu リアルタイム goji 誤字 gozi 誤字 teisei 訂正 hosei 補正 gijutsu 技術 gijutu 技術 yougo 用語 seido 精度 kouseido 高精度 jisho 辞書 jisyo 辞書 seishiki 正式 namae 名前 bunshou 文章 bunsyou 文章 bun 文 tango 単語 betsuni 別に hitotsu 一つ hitotu 一つ utta 打った utsu 打つ utu 打つ utte 打って kannjide 感じで kanjiha 漢字は kannji 漢字 dekiru できる dekimasu できます shitemiru してみる shita した shite して shimashita しました shimasu します site して sita した simasu します simasita しました kudasai ください suru する shitai したい sitai したい desu です da だ masu ます kara から made まで yori より nite にて ha は he へ wo を de で no の ga が ni に to と ka か mo も ya や
+shutoku 取得 syutoku 取得 shutoku 取得 koushin 更新 kousin 更新 koushinn 更新 kousinn 更新 koushinsuru 更新する hozon 保存 hozonn 保存 sakujo 削除 sakuzyo 削除 sakujyo 削除 sakusei 作成 tuika 追加 tsuika 追加 henkou 変更 kakunin 確認 kakuninn 確認 kensaku 検索 kanshi 監視 kansi 監視 kiroku 記録 shutsu 出 shutsu 出 shutsuryoku 出力 syuturyoku 出力 syutsuryoku 出力 shuturyoku 出力 soushin 送信 sousin 送信 jushin 受信 jikkou 実行 jissou 実装 shori 処理 syori 処理 settei 設定 sekkei 設計 kouchiku 構築 kenshou 検証 kensyou 検証 kaihatsu 開発 kaihatu 開発 haibi 配備 renkei 連携 setsuzoku 接続 setuzoku 接続 shiyou 使用 siyou 使用 riyou 利用 shiyousho 仕様書 kinou 機能 suiron 推論 shikumi 仕組み yomikomu 読み込む yomikomi 読み込み kakikomu 書き込む kakikomi 書き込み kaku 書く kaita 書いた yobu 呼ぶ yobidasu 呼び出す yobidashi 呼び出し tsukau 使う tukau 使う tsukatte 使って tukatte 使って tsukutta 作った tsukuru 作る tukuru 作る okuru 送る miru 見る shiraberu 調べる chigai 違い tigai 違い hikaku 比較 hyouji 表示 hyouzi 表示 hoshii 欲しい naru なる hitsuyou 必要 mondai 問題 taisaku 対策 syuusei 修正 shuusei 修正 kanryou 完了 shippai 失敗 seikou 成功 kansuu 関数 kansu 関数 ninshou 認証 ninsyou 認証 ninnsyou 認証 ninnshou 認証 ninka 認可 ninnka 認可 kengen 権限 kanri 管理 jouhou 情報 anzenn 安全 anzen 安全 hogo 保護 houhou 方法 shousai 詳細 nagare 流れ shashin 写真 sou そう shiranai 知らない watashino 私の kazu 数 shigoto 仕事 gakkou 学校 iku 行く ikimasu 行きます kibun 気分 shinpai 心配 shitsumon 質問 kotae 答え kanjiiru 感じる kanjiru 感じる kanjide 感じで jissai 実際 tanoshii 楽しい taisetsu 大切 daisuki 大好き jikan 時間 kono この kyoukara 今日から konshuu 今週 genzai 現在 yomikonde 読み込んで okonau 行う juuyou 重要 saigoni 最後に kaishi 開始 shuuryou 終了 kanryou 完了 shimasita しました
+data データ database データベース file ファイル log ログ logs ログ server サーバー service サービス bucket バケット upload アップロード download ダウンロード code コード test テスト token トークン request リクエスト response レスポンス error エラー table テーブル stream ストリーム role ロール ro-ru ロール porisi- ポリシー policy ポリシー keiyu 経由 tsuushin 通信 shiteimasu しています ki-bo-do キーボード wa-do ワード nyuuryokushitai 入力したい kantan 簡単 naibu 内部 gaibu 外部 dousa 動作 shitehoshii してほしい ugokashitai 動かしたい jiyuu 自由 hayai 速い hitsuyou 必要 kankyou 環境 kanryou 完了 hassou 発想 hyouka 評価 risou 理想 jyouhou 情報 kyouyuu 共有 ichiran 一覧 itiran 一覧 hozonshita 保存した hosii 欲しい wakaru わかる matome まとめ jikkousuru 実行する mawasu 回す de-ta データ deeta データ deta データ de-tabe-su データベース de-tabe-su データベース rogu ログ saabisu サービス sa-bisu サービス sabisu サービス sa-ba- サーバー sa-ba サーバ apuri アプリ apurike-syon アプリケーション te-buru テーブル teburu テーブル baketto バケット basuketto バスケット fairu ファイル fo-ruda フォルダ ibento イベント tesuto テスト depuroi デプロイ deploy デプロイ ko-do コード ko-do コード so-suko-do ソースコード era- エラー eraa エラー akusesu アクセス risuto リスト to-kun トークン pasuwa-do パスワード purojekuto プロジェクト burogu ブログ repo-to レポート simyure-syon シミュレーション komando コマンド daunnro-do ダウンロード daunro-do ダウンロード appuro-do アップロード memo メモ sumi 済み
+`.trim().split(/\s+/);
+for(let i=0;i<vocab.length;i+=2){
+ const k=vocab[i],v=vocab[i+1];add(k,v);
+ const alt=k.replace(/n(?=[bcdfghjklmpqrstvwxz])/g,'nn');
+ if(alt!==k)add(alt,v);
+}
+const kana={};
+for(let [key,vals] of Object.entries({'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ',f:'ふぁ ふぃ ふ ふぇ ふぉ',v:'ゔぁ ゔぃ ゔ ゔぇ ゔぉ',x:'ぁぃぅぇぉ',l:'ぁぃぅぇぉ'})){
+ [...'aiueo'].forEach((a,j)=>kana[key+a]=vals.includes(' ')?vals.split(' ')[j]:vals[j]);
+}
+for(let [key,val] of Object.entries({ky:'き',gy:'ぎ',sy:'し',sh:'し',j:'じ',jy:'じ',zy:'じ',ty:'ち',ch:'ち',cy:'ち',ny:'に',hy:'ひ',by:'び',py:'ぴ',my:'み',ry:'り',dy:'ぢ'})){
+ ['a','u','o'].forEach((c,j)=>kana[key+c]=val+'ゃゅょ'[j])
+}
+Object.assign(kana,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wi:'うぃ',we:'うぇ',wo:'を',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',je:'じぇ',she:'しぇ',che:'ちぇ',thi:'てぃ',dhi:'でぃ',dhu:'でゅ',ltsu:'っ',xtsu:'っ',ltu:'っ',xtu:'っ',nn:'ん',"n'":'ん','-':'ー'});
+function pieces(raw,fix=true){
+ const s=normal(raw),N=s.length,best=Array(N+1).fill(-Infinity),edges=[];
+ best[N]=0;
+ for(let i=N-1;i>=0;i--){
+  function use(j,v,type,score){
+   if(score+best[j]>best[i]){best[i]=score+best[j];edges[i]={i,j,v,type,raw:raw.slice(i,j)}}
+  }
+  use(i+1,raw[i],'raw',/[a-z]/.test(s[i])?-3:0);
+  if(s[i]==='n'&&!/[aeiouy]/.test(s[i+1]||''))use(i+1,'ん','kana',1);
+  if(/[bcdfghjklmpqrstvwxyz]/.test(s[i])&&s[i]===s[i+1])use(i+1,'っ','kana',1);
+  for(let j=1;j<=4&&i+j<=N;j++){const v=kana[s.slice(i,i+j)];if(v)use(i+j,v,'kana',1.3*j-.2)}
+  if(s[i]===','||s[i]==='.'||s[i]==='!'||s[i]==='?')use(i+1,({',':'、','.':'。','!':'！','?':'？'})[s[i]],'punct',1);
+  let t=trie;
+  for(let j=i;j<N&&(t=t[s[j]]);j++){
+   const k=t.entry;if(!k)continue;
+   const l=j-i+1;
+   if(k.type==='english'){
+    if(!/[a-z]/.test(s[i-1]||'')&&!/[a-z]/.test(s[j+1]||''))use(j+1,raw.slice(i,j+1),'code',l*4.2);
+    continue
+   }
+   if(k.type==='fix'&&(!fix||prefixes.has(s.slice(i,j+1))))continue;
+   if(s.slice(i,j+1)==='ai'&&raw.slice(i,j+1)!=='AI'&&i>0&&/[a-z]/.test(s[i-1]))continue;
+   const score=k.type==='jp'?l*4-1:k.type==='fix'?l*4.6-3:l*5.6-1;
+   use(j+1,k.v,k.type,score);
+  }
+  if(N-i>=3&&N-i<=24&&prefixes.has(s.slice(i)))use(N,raw.slice(i),'partial',2.2*(N-i));
+ }
+ const res=[];for(let i=0;i<N;){const item=edges[i];res.push(item);i=item.j}
+ return res
+}
+function tokenize(raw,fix){
+ const items=[];
+ const protectedText=/`[^`\n]*`?|https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+|[a-z0-9.]*_[\w.]+|[a-zA-Z0-9]+(?:\.[a-zA-Z0-9]+)+|(?:^|\n)(?:\$ |aws (?:s3|ec2|lambda|iam|sts|dynamodb) [a-z]+-|aws s3 (?:ls|cp|sync)\b|(?:def|import|from|const|export|class) )[^\n]*/gi;
+ let pos=0;
+ function part(end){
+  for(let m of pieces(raw.slice(pos,end),fix))items.push({...m,i:m.i+pos,j:m.j+pos});
+ }
+ for(let m of raw.matchAll(protectedText)){
+  part(m.index);pos=m.index+m[0].length;
+  items.push({i:m.index,j:pos,v:m[0],raw:m[0],type:'code'})
+ }
+ part(raw.length);
+ return items;
+}
+function convert(raw,options={},choices={}){
+ if(options.raw)return {text:raw,chunks:[]};
+ let chunks=tokenize(raw,options.fix!==false),text='';
+ for(let m of chunks){
+   let vals=[m.v];
+   if(m.type==='tech'||m.type==='fix'){
+    const smaller=short(m.v);
+    if(smaller!==m.v) vals=options.short?[smaller,m.v]:[m.v,smaller];
+    if(/^(?:aws|amazon)\s*$/i.test(text.slice(-7).trim())&&smaller!==m.v)vals=[smaller];
+   }
+   if(m.type==='jp'&&m.v==='漢字')vals.push('感じ');
+   if(m.type==='jp'&&m.raw==='ha')vals.push('歯','葉');
+   vals.push(m.raw);m.vals=[...new Set(vals)];
+   m.key=m.i+'-'+m.raw;
+   const n=choices[m.key]||0;
+   m.value=m.vals[n%m.vals.length];text+=m.value;
+ }
+ return {text,chunks};
+}
+
+const $=id=>document.getElementById(id),field=$('editor');
+let left='',right='',raw='',visible='',choices={},plain=false,prior=null,timer=null,composing=false;
+const opts=()=>({raw:plain,short:$('short').checked,fix:$('fix').checked});
+function halt(){if(timer!==null){clearInterval(timer);timer=null} $('status').textContent=plain?'英字入力':'ライブ変換'}
+function reset(a='',b=''){left=a;right=b;raw='';choices={};visible=''}
+function draw(focus=false){
+ const converted=convert(raw,opts(),choices);visible=converted.text;
+ let old=field.scrollTop;
+ const str=left+visible+right;
+ if(field.value!==str)field.value=str;
+ if(focus)field.focus({preventScroll:true});
+ const cursor=left.length+visible.length;field.setSelectionRange(cursor,cursor);
+ field.scrollTop=right?old:field.scrollHeight;
+ $('raw').textContent=raw||'入力待ち';$('raw').scrollTop=$('raw').scrollHeight;
+ $('count').textContent=Array.from(str).length+' 文字';
+ $('copy').disabled=!str;$('clear').disabled=!str;
+ $('notice').textContent='';
+ $('mode').setAttribute('aria-pressed',String(plain));
+ $('picks').replaceChildren();
+ const chips=converted.chunks.filter(m=>m.vals.length>1&&['jp','fix','tech'].includes(m.type)).slice(-14);
+ for(const m of chips){
+  const btn=document.createElement('button');btn.textContent=m.value;
+  const icon=document.createElement('span');icon.textContent='↻';btn.append(icon);
+  btn.title=m.raw+' → '+m.vals.join(' / ');
+  if(m.type==='fix')btn.className='fix';
+  btn.onclick=()=>{halt();choices[m.key]=((choices[m.key]||0)+1)%m.vals.length;draw(true)};
+  $('picks').append(btn)
+ }
+ $('tip').textContent=chips.length?'語を押すと表記が切り替わります。'+(chips.some(m=>m.type==='fix')?' オレンジは誤字補正です。':''):'';
+}
+function snapshot(){return {a:field.selectionStart,b:field.selectionEnd,s:field.value}}
+function commitSnapshot(){return {a:left.length+visible.length,b:left.length+visible.length,s:left+visible+right}}
+function insert(p,chars,back=false){
+ const edge=left.length+visible.length;
+ if(p.a!==edge||p.b!==edge||p.s!==left+visible+right)reset(p.s.slice(0,p.a),p.s.slice(p.b));
+ if(back){
+  if(raw)raw=Array.from(raw).slice(0,-1).join('');
+  else if(p.a===p.b)left=Array.from(left).slice(0,-1).join('');
+ }else{
+  if(!raw&&p.a!==p.b)reset(p.s.slice(0,p.a),p.s.slice(p.b));
+  for(const part of chars.split(/(\n)/)){
+   if(part==='\n'){reset(left+convert(raw,opts(),choices).text+'\n',right);continue}
+   if(raw.length+part.length>600)reset(left+convert(raw,opts(),choices).text,right);
+   if(part.length>600){reset(left+part,right);continue}
+   raw+=part;
+  }
+ }
+ draw();
+}
+field.addEventListener('beforeinput',()=>{halt();prior=snapshot()});
+field.addEventListener('compositionstart',()=>{composing=true;halt()});
+field.addEventListener('compositionend',()=>{composing=false;const p=snapshot();reset(p.s.slice(0,p.a),p.s.slice(p.a));prior=null;draw()});
+field.addEventListener('input',e=>{
+ halt();if(composing||e.isComposing)return;
+ const p=prior||commitSnapshot(),newVal=field.value;
+ prior=null;
+ if(e.inputType==='deleteContentBackward'&&p.a===p.b){insert(p,'',true);return}
+ if((e.inputType||'').startsWith('insert')&&newVal.startsWith(p.s.slice(0,p.a))&&newVal.endsWith(p.s.slice(p.b))){
+   const typed=newVal.slice(p.a,newVal.length-(p.s.length-p.b));insert(p,typed);return;
+ }
+ const cur=field.selectionStart;reset(newVal.slice(0,cur),newVal.slice(cur));draw();
+});
+field.addEventListener('keydown',e=>{
+ halt();if(e.isComposing||composing)return;
+ if(e.key==='F10'){e.preventDefault();$('mode').click()}
+ if(e.key==='Backspace'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&raw&&field.selectionStart===field.selectionEnd&&field.selectionStart===left.length+visible.length){e.preventDefault();insert(snapshot(),'',true)}
+});
+field.addEventListener('pointerdown',halt);
+$('mode').onclick=()=>{plain=!plain;halt();draw(true)};
+for(let k of ['fix','short'])$(k).onchange=()=>{halt();choices={};draw(true)};
+$('clear').onclick=()=>{halt();reset();draw(true)};
+$('copy').onclick=async()=>{halt();try{await navigator.clipboard.writeText(field.value);$('notice').textContent='コピーしました。'}catch{field.focus();field.select();$('notice').textContent='全文を選択しました。コピー操作で取得できます。'}};
+const samples=[['AWSのサービス名','lambdadedynamodbkarade-tawoshutokusuru.'],['打ち間違いを補正','lamdbadedyanmodbwokoushinsuru.'],['日常の日本語','kyouhaiitenkidesu.'],['コードと日本語','pythondefastapiwotsukuru.']];
+for(const [title,s] of samples){
+ const b=document.createElement('button'),t=document.createElement('div'),ic=document.createElement('strong'),c=document.createElement('code');
+ ic.textContent='▶';t.append(ic,title);c.textContent=s;b.append(t,c);
+ b.onclick=()=>{
+  halt();plain=false;$('fix').checked=true;
+  reset(field.value+(field.value&&!field.value.endsWith('\n')?'\n':''));
+  draw(true);let i=0;$('status').textContent='例文を再生中';
+  timer=setInterval(()=>{insert(commitSnapshot(),s[i++]);if(i===s.length)halt()},78);
+ };
+ $('samples').append(b)
+}
+draw();
+</script></body></html>
