@@ -15,16 +15,21 @@ enum Edge<'a> {
     Prefix,
 }
 
-fn term_choices(display: &str, opts: Options) -> Vec<String> {
+fn term_choices(display: &str, raw: &str, opts: Options) -> Vec<String> {
     let shorter = short(display);
-    if shorter == display {
-        return vec![display.into()];
-    }
-    if opts.short {
+    let mut choices = if shorter == display {
+        vec![display.into()]
+    } else if opts.short
+        || (raw == shorter && !display.starts_with("AWS ") && !display.starts_with("Amazon "))
+    {
         vec![shorter.into(), display.into()]
     } else {
         vec![display.into(), shorter.into()]
+    };
+    if let Some(new_name) = crate::catalog::successor(display) {
+        choices.push(new_name.into());
     }
+    choices
 }
 
 pub(crate) fn append(
@@ -391,8 +396,8 @@ fn decode(
                     choices.extend(terms.iter().cloned());
                     (Kind::Suggestion, choices)
                 }
-                Edge::Fix(terms, _) => (Kind::Correction, term_choices(&terms[0], opts)),
-                Edge::Term(term) => (Kind::Term, term_choices(term, opts)),
+                Edge::Fix(terms, _) => (Kind::Correction, term_choices(&terms[0], raw, opts)),
+                Edge::Term(term) => (Kind::Term, term_choices(term, raw, opts)),
                 Edge::Brand(display) => (Kind::Suggestion, vec![raw.to_owned(), display.into()]),
                 Edge::Japanese(word)
                     if word.technical && protect::english_word(&lower[start..end]) =>

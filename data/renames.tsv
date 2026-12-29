@@ -1,0 +1,12 @@
+# 入力された名称	関連する新しい表記（自動置換しない）
+Amazon AppStream 2.0	Amazon WorkSpaces Applications
+Amazon QuickSight	AWS Quick Sight
+Amazon Quick Suite	AWS Quick
+Vertex AI	Gemini platform
+Gemini Enterprise Agent Platform	Gemini platform
+Cloud Functions	Cloud Run functions
+Google Cloud Functions	Cloud Run functions
+Oracle Autonomous Database	Oracle Autonomous AI Database
+Azure Active Directory	Microsoft Entra ID
+Azure AD	Microsoft Entra ID
+Azure AI Foundry	Microsoft Foundry

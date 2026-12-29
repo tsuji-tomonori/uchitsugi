@@ -1,6 +1,7 @@
 //! 打継 — an offline composer. A session owns only its uncommitted ASCII keys.
 #![forbid(unsafe_code)]
 
+mod catalog;
 mod convert;
 mod dictionary;
 mod japanese;

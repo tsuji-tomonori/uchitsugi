@@ -37,6 +37,17 @@ pub(crate) struct Trie {
 }
 
 pub(crate) fn short(name: &str) -> &str {
+    match name {
+        "Google Kubernetes Engine" => return "GKE",
+        "Compute Engine" => return "GCE",
+        "Cloud Storage" => return "GCS",
+        "Azure Kubernetes Service" => return "AKS",
+        "OCI Kubernetes Engine" => return "OKE",
+        "Azure Container Registry" => return "ACR",
+        "OCI Virtual Cloud Network" => return "VCN",
+        "Azure Virtual Network" => return "VNet",
+        _ => {}
+    }
     name.strip_prefix("Amazon ")
         .or_else(|| name.strip_prefix("AWS "))
         .unwrap_or(name)
@@ -76,9 +87,9 @@ impl Trie {
             (Some(Entry::Term(term)), Entry::Term(other)) => {
                 assert_eq!(*term, other, "辞書キーの衝突 {key}")
             }
-            (Some(Entry::Term(_)), Entry::Brand(_)) | (Some(Entry::Brand(_)), Entry::Term(_)) => {
-                panic!("ブランドの異なる表記と正式名が衝突しています")
-            }
+            // A hypothetical brand correction must never replace a real label.
+            // Both Amazon QuickSight and AWS Quick Sight occur in documents.
+            (Some(Entry::Term(_)), Entry::Brand(_)) => {}
             (Some(Entry::Term(term)), Entry::Japanese(word)) if word.choices.contains(term) => {}
             (Some(Entry::Term(_)), Entry::Japanese(_)) => panic!("用語と一般語の衝突 {key}"),
             (Some(Entry::Japanese(word)), Entry::Japanese(new)) => {
@@ -92,6 +103,21 @@ impl Trie {
                 }
             }
             (slot, new) => *slot = Some(new),
+        }
+    }
+
+    fn offer_aws_brand(&mut self, name: &str) {
+        let Some((brand @ ("Amazon" | "AWS"), service)) = name.split_once(' ') else {
+            return;
+        };
+        let other = if brand == "AWS" { "amazon" } else { "aws" };
+        for alias in [
+            service.to_ascii_lowercase(),
+            service.replace(' ', "").to_ascii_lowercase(),
+        ] {
+            for space in [" ", ""] {
+                self.add(&format!("{other}{space}{alias}"), Entry::Brand(name.into()));
+            }
         }
     }
 
@@ -286,22 +312,7 @@ pub(crate) static DICT: LazyLock<Trie> = LazyLock::new(|| {
             names.push(name.to_lowercase());
             names.push(name.replace(' ', "").to_lowercase());
         }
-        if let Some((brand, service)) = term.display.split_once(' ') {
-            if matches!(brand, "Amazon" | "AWS") {
-                let other = if brand == "AWS" { "amazon" } else { "aws" };
-                for alias in [
-                    service.to_ascii_lowercase(),
-                    service.replace(' ', "").to_ascii_lowercase(),
-                ] {
-                    for space in [" ", ""] {
-                        trie.add(
-                            &format!("{other}{space}{alias}"),
-                            Entry::Brand(term.display.clone()),
-                        );
-                    }
-                }
-            }
-        }
+        trie.offer_aws_brand(&term.display);
         for key in names {
             trie.add(&key, Entry::Term(term.display.clone()));
         }
@@ -314,6 +325,33 @@ pub(crate) static DICT: LazyLock<Trie> = LazyLock::new(|| {
         trie.add(&name.to_ascii_lowercase(), Entry::Term(name.into()));
     }
     add_terms(&mut trie, include_str!("../data/technical.tsv"));
+    let mut labels = std::collections::HashSet::new();
+    for label in crate::catalog::labels() {
+        let name = label.display;
+        assert!(labels.insert(name), "表示名の重複 {name}");
+        if label.source == "aws" {
+            trie.offer_aws_brand(name);
+        }
+        for key in label.keys() {
+            assert!(
+                key.is_ascii() && key == key.to_ascii_lowercase() && key.len() <= 128,
+                "不正なキー {key}"
+            );
+            if crate::catalog::correctable(&key) && !trie.products.iter().any(|(k, _)| k == &key) {
+                trie.products.push((key.clone(), name.into()));
+                crate::typo::variants(&key, |k| trie.add(k, Entry::Typo(vec![name.into()])));
+            }
+            trie.add(&key, Entry::Term(name.into()));
+        }
+    }
+    for name in &labels {
+        if let Some(new_name) = crate::catalog::successor(name) {
+            assert!(
+                labels.contains(new_name),
+                "変更後の表示名が未登録 {new_name}"
+            );
+        }
+    }
     #[cfg(organization_terms)]
     add_terms(&mut trie, include_str!(env!("UCHITSUGI_ORG_TERMS")));
     for line in include_str!("../data/japanese.tsv")

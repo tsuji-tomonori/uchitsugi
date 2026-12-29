@@ -72,3 +72,103 @@ fn identifiers_and_case_sensitive_terms_keep_their_spelling() {
         assert_eq!(convert(input), input, "{input}");
     }
 }
+
+#[test]
+fn cloud_spellings_acronyms_and_typographical_errors() {
+    for (input, expected) in [
+        ("gcpdebigquerywotsukau.", "Google CloudでBigQueryを使う。"),
+        (
+            "cloudrunkaracloudsqlnisetsuzokusuru.",
+            "Cloud RunからCloud SQLに接続する。",
+        ),
+        ("gcstonodejs", "Cloud StorageとNode.js"),
+        ("pubsubnikirokusuru", "Pub/Subに記録する"),
+        (
+            "azurefunctionsdecosmosdbwotsukau",
+            "Azure FunctionsでAzure Cosmos DBを使う",
+        ),
+        ("entraidnoninnshou", "Microsoft Entra IDの認証"),
+        (
+            "ociobjectstoragenifairuwohozonsuru",
+            "OCI Object Storageにファイルを保存する",
+        ),
+        ("ocideokewotsukau.", "OCIでOCI Kubernetes Engineを使う。"),
+        ("amazonquicksight", "Amazon QuickSight"),
+        ("awsquicksight", "AWS Quick Sight"),
+        ("cloudshell", "AWS CloudShell"),
+        ("googlecloudshell", "Google Cloud Shell"),
+        ("EKS", "Amazon EKS"),
+        ("ecs", "Amazon ECS"),
+        ("ecr", "Amazon ECR"),
+        ("gke", "Google Kubernetes Engine"),
+        ("aks", "Azure Kubernetes Service"),
+        ("oke", "OCI Kubernetes Engine"),
+        ("biguqery", "BigQuery"),
+        ("cloudurn", "Cloud Run"),
+        ("ocicomptue", "OCI Compute"),
+        ("azurfeunctions", "Azure Functions"),
+        ("biggukueri", "BigQuery"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+}
+
+#[test]
+fn precise_short_forms_and_former_names_remain_selectable() {
+    for (input, choice) in [
+        ("AKS", "Azure Kubernetes Service"),
+        ("GKE", "Google Kubernetes Engine"),
+        ("OKE", "OCI Kubernetes Engine"),
+        ("GCS", "Cloud Storage"),
+        ("Azure AD", "Microsoft Entra ID"),
+        ("Amazon QuickSight", "AWS Quick Sight"),
+        ("AWS CloudFront", "Amazon CloudFront"),
+        ("Cloud Functions", "Cloud Run functions"),
+        ("Amazon AppStream 2.0", "Amazon WorkSpaces Applications"),
+    ] {
+        let mut session = Session::default();
+        for key in input.chars() {
+            session.key(key);
+        }
+        assert_eq!(session.state().preedit, input);
+        assert!(
+            session
+                .state()
+                .segments
+                .iter()
+                .any(|s| s.choices.iter().any(|n| n == choice)),
+            "{input}"
+        );
+        assert_eq!(session.key("Enter").commit.unwrap(), input);
+    }
+    for name in [
+        "ECK",
+        "GKS",
+        "AKE",
+        "AKX",
+        "OCX",
+        "OKX",
+        "BigQueryClient",
+        "cloudRunServiceName",
+        "OCIObjectStorageClient",
+        "azure_functions",
+        "us-central1-a",
+        "asia-northeast1",
+        "ap-tokyo-1",
+        "gs://demo/cloudrun",
+        "ocid1.instance.oc1.ap-tokyo-1.example",
+        "gsutil cp file gs://demo",
+        "gcloud run deploy cloudrun",
+        "oci network vcn list",
+        "oci os bucket list",
+        "az aks get-credentials --name demo",
+        "az storage blob list",
+        "pub/sub/log.txt",
+        "api.example.org/v1/pub/sub",
+        "https://example.org/pub/sub",
+        "bq query 'SELECT * FROM dataset.table'",
+        "Use Cloud Run with BigQuery.",
+    ] {
+        assert_eq!(convert(name), name, "{name}");
+    }
+}

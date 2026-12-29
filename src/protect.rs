@@ -8,6 +8,8 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r"^ *(?:[$>] +)?(?:(?:import|export|def|class|const|var|let|fn|return|function|from) +",
         r"|(?:git|npm|pnpm|yarn|cargo|kubectl|docker|curl|cd|ssh|sudo|pip|brew|terraform|ls|cat|pwd|cp|mv|echo|rg|grep|make) +",
+        r"|(?:gcloud|gsutil|az|bq|oci-cli|kubectx|azcopy|helm|pulumi|tofu|ansible|packer) +",
+        r"|oci +(?:--|(?:os|iam|ce|bv|compute|network|db|fn|session|artifacts) +[a-z0-9-]+ +(?:--|list|get|put|create|delete|update|start|stop|launch|describe|upload|download|generate|invoke))",
         r"|aws +(?:--|configure(?: |$)|help(?: |$)|logs +tail(?: |$))",
         r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke)(?: |$)",
         r"|lambda +[a-z0-9_, *]*:|[a-z_][a-z_0-9.]* *=|[a-z_][a-z_0-9.]*\(",
@@ -19,15 +21,16 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
 
 static LITERAL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
-        r"`[^`]*`?",                                 // inline code, including unfinished spans
-        r"|[a-z][a-z0-9+.\-]*://[^ `]+|arn:[^ `]+",  // URLs, S3 URIs, ARNs
-        r"|[a-z0-9._%+\-]+@[a-z0-9.\-]+",            // mail
-        r"|[a-z]{2,4}-(?:[a-z]+-)+[0-9]+",           // regions
-        r"|[a-z][a-z0-9_-]*:[a-z0-9_*?\-]+",         // IAM action / condition / service:port
-        r"|[a-z0-9_.\-]+\.\*",                       // dotted wildcard
-        r"|(?:::[a-z_][a-z0-9_]*)+",                 // global C++ namespace
+        r"`[^`]*`?",                                // inline code, including unfinished spans
+        r"|[a-z][a-z0-9+.\-]*://[^ `]+|arn:[^ `]+", // URLs, S3 URIs, ARNs
+        r"|[a-z0-9._%+\-]+@[a-z0-9.\-]+",           // mail
+        r"|[a-z]{2,4}-(?:[a-z]+-)+[0-9]+",
+        r"|[a-z]+-(?:north|south|east|west|central|northeast|southeast|southwest|northwest)[0-9]+(?:-[a-z])?", // regions
+        r"|[a-z][a-z0-9_-]*:[a-z0-9_*?\-]+", // IAM action / condition / service:port
+        r"|[a-z0-9_.\-]+\.\*",               // dotted wildcard
+        r"|(?:::[a-z_][a-z0-9_]*)+",         // global C++ namespace
         r"|[a-z_][a-z0-9_]*(?:::[a-z_][a-z0-9_]*)+", // C++ and CloudFormation names
-        r"|[a-z0-9.]*_[a-z0-9_.\-]*",                // snake_case
+        r"|[a-z0-9.]*_[a-z0-9_.\-]*",        // snake_case
         r"|[a-z0-9._-]+(?:/[a-z0-9_~.-]+)+",
         r"|(?:[a-z]:\\|[.~]/|/)[^ `]+",                // paths
         r"|[a-z0-9\-]+(?:\.[a-z0-9\-]+)+(?:/[^ `]*)?", // file, domain, version
@@ -126,8 +129,15 @@ fn english(text: &str) -> bool {
 
 // A dotted dictionary spelling can straddle whitespace (OAuth 2.0).
 // Only allow an exact name or a following Japanese word, never a path or URL.
-fn dotted_term(lower: &str, range: Range<usize>) -> bool {
+fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     let matched = &lower[range.clone()];
+    if matched.contains('/') && !matched.contains([':', '@', '_', '`']) {
+        return DICT.matches(matched).any(|(len, node)| {
+            matches!(node.entry, Some(Entry::Term(_)))
+                && matched[..len].contains('/')
+                && (len == matched.len() || technical_suffix(&matched[len..]))
+        });
+    }
     if !matched.contains('.') || matched.contains(['/', ':', '@', '_', '`']) {
         return false;
     }
@@ -174,6 +184,7 @@ pub(crate) struct Span {
 // Only separate known slash/underscore tokens from an unambiguous Japanese
 // continuation. Never split a path, identifier, URL, or version at a mere prefix.
 fn technical_suffix(text: &str) -> bool {
+    let text = text.strip_suffix('.').unwrap_or(text);
     if ![
         "wo", "de", "no", "ni", "to", "ha", "ga", "kara", "desu", "made", "mo",
     ]
@@ -266,7 +277,7 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
     LITERAL
         .find_iter(lower)
         .map(|m| m.range())
-        .filter(|span| !dotted_term(lower, span.clone()))
+        .filter(|span| !punctuated_term(lower, span.clone()))
         .map(|range| literal_span(lower, range))
         .collect()
 }

@@ -1,0 +1,220 @@
+# 2026-12-29.1 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
+# 完全な表示名と空白を詰めた英字は自動登録。公式表示と略称、旧表記を混同しない。
+aws	Amazon Web Services	あまぞんうぇぶさーびす
+aws	Amazon SageMaker	sagemaker|せーじめーかー|せいじめーかー
+aws	Amazon SageMaker AI	sagemakerai|sagemaker ai|せーじめーかーえーあい
+aws	Amazon Q Developer	qdeveloper|amazon qdeveloper|あまぞんきゅーでべろっぱー
+aws	Amazon Q Business	qbusiness
+aws	Amazon MSK	msk|えむえすけー
+aws	Amazon Managed Streaming for Apache Kafka	-
+aws	Amazon Kinesis	kinesis|きねしす
+aws	Amazon QuickSight	quicksight|くいっくさいと
+aws	Amazon EMR	emr|いーえむあーる
+aws	Amazon Neptune	neptune|ねぷちゅーん
+aws	Amazon DocumentDB	documentdb|どきゅめんとでぃーびー
+aws	Amazon MemoryDB	memorydb|めもりーでぃーびー
+aws	Amazon Lightsail	lightsail|らいとせいる
+aws	Amazon AppStream 2.0	appstream2
+aws	Amazon Inspector	inspector|いんすぺくたー
+aws	Amazon Macie	macie|めいしー
+aws	Amazon Detective	-
+aws	Amazon CloudWatch Alarms	cloudwatchalarms|cloudwatch alarms
+aws	Amazon CloudWatch Logs Insights	cloudwatchlogsinsights|cloudwatch logs insights
+aws	Amazon S3 Glacier	s3glacier|s3 glacier|えすすりーぐれいしゃー
+aws	Amazon S3 Express One Zone	s3expressonezone
+aws	Amazon EKS Anywhere	eksanywhere
+aws	Amazon ECS Anywhere	ecsanywhere
+aws	Amazon VPC Lattice	vpclattice
+aws	AWS Network Firewall	networkfirewall|ねっとわーくふぁいあうぉーる
+aws	AWS Shield	えーだぶりゅーえすしーるど
+aws	AWS Security Hub	securityhub|せきゅりてぃはぶ
+aws	AWS DMS	dms|でぃーえむえす
+aws	AWS Database Migration Service	-
+aws	AWS Direct Connect	directconnect|だいれくとこねくと
+aws	AWS Transit Gateway	transitgateway|tgw|とらんじっとげーとうぇい
+aws	AWS PrivateLink	privatelink|ぷらいべーとりんく
+aws	AWS Control Tower	controltower|こんとろーるたわー
+aws	AWS Cloud Map	cloudmap
+aws	AWS CloudHSM	cloudhsm
+aws	AWS Cloud Development Kit	-
+aws	AWS SAM	-
+aws	AWS Serverless Application Model	-
+aws	AWS Amplify	amplify|あんぷりふぁい
+aws	Powertools for AWS Lambda	powertoolsforlambda
+aws	AWS Lake Formation	lakeformation
+aws	AWS DataSync	datasync
+aws	AWS Storage Gateway	storagegateway
+aws	AWS App Runner	apprunner|あっぷらんなー
+aws	Elastic Load Balancing	elb|いーえるびー
+aws	Application Load Balancer	alb|えーえるびー
+aws	Network Load Balancer	nlb|えぬえるびー
+aws	Gateway Load Balancer	gwlb
+aws	AWS STS	sts
+aws	AWS Security Token Service	-
+google	Google Cloud	ぐーぐるくらうど|じーしーぴー
+google	Google Cloud Platform	-
+google	Google Cloud CLI	gcloudcli|ぐーぐるくらうどしーえるあい
+google	Google Cloud SDK	gcloudsdk
+google	Google Kubernetes Engine	gke|ぐーぐるくばねてすえんじん|じーけーいー
+google	Compute Engine	gce|こんぴゅーとえんじん|じーしーいー
+google	App Engine	gae|あっぷえんじん
+google	Cloud Run	くらうどらん
+google	Cloud Run functions	くらうどらんふぁんくしょんず
+google	Cloud Storage	gcs|くらうどすとれーじ|じーしーえす
+google	Cloud SQL	くらうどえすきゅーえる
+google	BigQuery	びっぐくえり|びっぐくえりー
+google	BigQuery ML	-
+google	Bigtable	びっぐてーぶる
+google	Spanner	すぱなー
+google	Firestore	ふぁいあすとあ|ふぁいやーすとあ
+google	Firebase	ふぁいあべーす|ふぁいやーべーす
+google	Firebase Authentication	-
+google	Firebase Hosting	-
+google	AlloyDB for PostgreSQL	alloydb|あろいでぃーびー
+google	Memorystore	めもりすとあ
+google	Pub/Sub	pubsub|ぱぶさぶ
+google	Dataflow	でーたふろー
+google	Dataproc	でーたぷろっく
+google	Cloud Composer	くらうどこんぽーざー
+google	Cloud Tasks	くらうどたすくす
+google	Cloud Scheduler	くらうどすけじゅーら
+google	Eventarc	いべんとあーく
+google	Cloud Build	くらうどびるど
+google	Cloud Deploy	くらうどでぷろい
+google	Artifact Registry	あーてぃふぁくとれじすとり
+google	Cloud Logging	くらうどろぎんぐ
+google	Cloud Monitoring	くらうどもにたりんぐ
+google	Cloud Trace	くらうどとれーす
+google	Cloud DNS	くらうどでぃーえぬえす
+google	Cloud CDN	くらうどしーでぃーえぬ
+google	Cloud Armor	くらうどあーまー
+google	Cloud Load Balancing	-
+google	Cloud NAT	-
+google	Cloud Interconnect	-
+google	Cloud KMS	googlecloudkms
+google	Secret Manager	googlecloudsecretmanager
+google	Google Cloud Armor	-
+google	Google Cloud Storage	-
+google	Google Cloud Pub/Sub	googlecloudpubsub
+google	Google Cloud Shell	-
+google	Google Cloud Observability	-
+google	Google Cloud IAM	-
+google	Google Cloud VPC	-
+google	Google Cloud BigQuery	-
+google	Vertex AI	ばーてっくすえーあい
+google	Gemini Enterprise Agent Platform	-
+google	Gemini API	じぇみにえーぴーあい
+google	Gemini	じぇみに
+google	Cloud TPU	-
+oci	OCI	おーしーあい
+oci	Oracle Cloud	おらくるくらうど
+oci	Oracle Cloud Infrastructure	おらくるくらうどいんふらすとらくちゃ
+oci	OCI CLI	-
+oci	OCI Compute	ociこんぴゅーと|おーしーあいこんぴゅーと
+oci	OCI Kubernetes Engine	oke|おーけーいー|ociくばねてすえんじん
+oci	Oracle Cloud Infrastructure Registry	ocir|おーしーあいあーる
+oci	OCI Container Registry	-
+oci	OCI Container Instances	-
+oci	OCI Functions	ociふぁんくしょんず|おーしーあいふぁんくしょんず
+oci	OCI Object Storage	ociおぶじぇくとすとれーじ|おーしーあいおぶじぇくとすとれーじ
+oci	OCI File Storage	-
+oci	OCI Block Volume	-
+oci	OCI Archive Storage	-
+oci	OCI Virtual Cloud Network	ocivcn|vcn|ぶいしーえぬ
+oci	OCI Load Balancer	-
+oci	OCI Network Load Balancer	-
+oci	OCI FastConnect	fastconnect|ふぁすとこねくと
+oci	OCI DNS	-
+oci	OCI Service Gateway	-
+oci	OCI NAT Gateway	-
+oci	OCI Identity and Access Management	ociiam
+oci	OCI Vault	ociぼーると
+oci	OCI Bastion	-
+oci	OCI Cloud Guard	-
+oci	OCI Logging	-
+oci	OCI Monitoring	-
+oci	OCI Notifications	-
+oci	OCI Streaming	-
+oci	OCI Queue	-
+oci	OCI API Gateway	-
+oci	OCI DevOps	-
+oci	OCI Resource Manager	-
+oci	OCI Generative AI	ocigenai
+oci	OCI Data Science	-
+oci	OCI Data Integration	-
+oci	OCI Database with PostgreSQL	-
+oci	Oracle Autonomous AI Database	autonomousaidatabase
+oci	Oracle Database	おらくるでーたべーす
+oci	Oracle Exadata Database Service	exadatadatabaseservice
+oci	HeatWave MySQL	-
+oci	OCID	おーしーあいでぃー
+azure	Azure	あじゅーる|あずーる
+azure	Microsoft Azure	まいくろそふとあじゅーる
+azure	Azure CLI	あじゅーるしーえるあい
+azure	Azure SDK	-
+azure	Azure portal	-
+azure	Azure Kubernetes Service	aks|えーけーえす|あじゅーるくばねてすさーびす
+azure	Azure Functions	あじゅーるふぁんくしょんず|あじゅーるふぁんくしょん
+azure	Azure App Service	あじゅーるあっぷさーびす
+azure	Azure Container Apps	あじゅーるこんてなあぷす
+azure	Azure Container Instances	-
+azure	Azure Container Registry	acr|えーしーあーる
+azure	Azure Virtual Machines	azurevm|azurevms|あじゅーるぶいえむ
+azure	Azure Virtual Machine Scale Sets	vmss
+azure	Azure Virtual Network	vnet|azurevnet|ぶいねっと
+azure	Azure Load Balancer	-
+azure	Azure Application Gateway	-
+azure	Azure Front Door	frontdoor|あじゅーるふろんとどあ
+azure	Azure DNS	-
+azure	Azure Firewall	-
+azure	Azure Bastion	-
+azure	Azure ExpressRoute	expressroute
+azure	Azure Private Link	-
+azure	Azure Storage	あじゅーるすとれーじ
+azure	Azure Blob Storage	blobstorage|あじゅーるぶろぶすとれーじ|ぶろぶすとれーじ
+azure	Azure Files	-
+azure	Azure Queue Storage	-
+azure	Azure Table Storage	-
+azure	Azure Data Lake Storage	-
+azure	Azure SQL Database	azuresqldb|あじゅーるえすきゅーえるでーたべーす
+azure	Azure SQL Managed Instance	-
+azure	Azure Database for PostgreSQL	azurepostgresql
+azure	Azure Database for MySQL	azuremysql
+azure	Azure Cosmos DB	cosmosdb|こすもすでぃーびー|あじゅーるこすもすでぃーびー
+azure	Azure Managed Redis	-
+azure	Azure Service Bus	servicebus|あじゅーるさーびすばす
+azure	Azure Event Hubs	eventhubs
+azure	Azure Event Grid	eventgrid
+azure	Azure API Management	apim|azureapim
+azure	Azure Logic Apps	logicapps
+azure	Azure Data Factory	azureadf
+azure	Azure Synapse Analytics	-
+azure	Azure Databricks	-
+azure	Azure DevOps	あじゅーるでぶおぷす
+azure	Azure Pipelines	-
+azure	Azure Repos	-
+azure	Azure Resource Manager	azurearm
+azure	Azure Monitor	あじゅーるもにたー
+azure	Application Insights	appinsights
+azure	Azure Key Vault	keyvault|あじゅーるきーぼーると
+azure	Microsoft Entra ID	entraid|えんとらあいでぃー
+azure	Microsoft Defender for Cloud	-
+azure	Microsoft Sentinel	-
+azure	Azure Policy	-
+azure	Azure OpenAI	あじゅーるおーぷんえーあい
+azure	Azure OpenAI Service	-
+azure	Azure AI Search	-
+azure	Azure Machine Learning	azureml
+azure	Microsoft Foundry	-
+# 旧表記の明示入力も保持する。候補の関係は data/renames.tsv で管理する。
+aws	Amazon WorkSpaces Applications	workspacesapplications
+aws	AWS Quick	-
+aws	AWS Quick Sight	-
+aws	Amazon Quick Suite	-
+google	Gemini platform	-
+google	Cloud Functions	-
+google	Google Cloud Functions	-
+oci	Oracle Autonomous Database	autonomousdatabase
+azure	Azure Active Directory	-
+azure	Azure AD	-
+azure	Azure AI Foundry	-
