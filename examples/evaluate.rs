@@ -179,6 +179,77 @@ fn validation(title: &str, data: &str, total: usize, verbose: bool) {
     }
 }
 
+// A correctly spelled service is still a literal inside a variable, URI,
+// command or source line. Exercise the prose detector without a context hint.
+fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) {
+    let mut stems = BTreeSet::new();
+    for name in known.values() {
+        let short = name
+            .strip_prefix("AWS ")
+            .or_else(|| name.strip_prefix("Amazon "))
+            .unwrap_or(name);
+        for spelling in [name.as_str(), short] {
+            let stem: String = spelling
+                .chars()
+                .filter(char::is_ascii_alphanumeric)
+                .collect();
+            if !stem.is_empty() {
+                stems.insert(stem);
+            }
+        }
+    }
+    let mut rows = BTreeMap::new();
+    for stem in stems {
+        let key = stem.to_ascii_lowercase();
+        for (category, input) in [
+            (
+                "URL・メール",
+                format!("https://example.org/api/{key}/v1?service={stem}"),
+            ),
+            ("URL・メール", format!("{key}@example.com")),
+            ("パス・ファイル", format!("./infra/{key}/main.tf")),
+            ("パス・ファイル", format!("packages/{key}/README.md")),
+            ("パス・ファイル", format!("{stem}Handler.ts")),
+            ("パス・ファイル", format!("{key}-config.yaml")),
+            ("識別子", format!("{}_ENDPOINT", key.to_ascii_uppercase())),
+            ("識別子", format!("get{stem}Client")),
+            ("識別子", format!("{stem}Client")),
+            ("識別子", format!("service.{key}.name")),
+            ("コード・JSON", format!(r#"{{"name":"{stem}"}}"#)),
+            ("コード・JSON", format!(r#"const service = "{stem}";"#)),
+            ("コード・JSON", format!("new {stem}Client()")),
+            ("コマンド・引数", format!("export EXAMPLE_SERVICE={key}")),
+            ("コマンド・引数", format!("--service={key}")),
+        ] {
+            rows.insert(input, category);
+        }
+    }
+    let mut groups = BTreeMap::<&str, (usize, usize)>::new();
+    let mut changed = 0;
+    for (input, category) in &rows {
+        let mut session = Session::default();
+        type_keys(&mut session, input);
+        let result = session.key("Enter").commit.unwrap();
+        let (errors, count) = groups.entry(category).or_default();
+        *count += 1;
+        if result != *input {
+            *errors += 1;
+            changed += 1;
+            if verbose && changed <= 10 {
+                println!("  改変 {input} → {result}");
+            }
+        }
+    }
+    for (category, (errors, count)) in groups {
+        println!("  {category} 改変 {errors}/{count}");
+    }
+    println!("保護文字列の改変 {changed}/{}（文章モード）", rows.len());
+    if check {
+        assert!(rows.len() >= 13_260, "保護対象の評価件数が減少しました");
+        assert_eq!(changed, 0, "技術名を含む保護対象の文字列が変化しました");
+    }
+}
+
 fn main() {
     let verbose = std::env::args().any(|s| s == "--verbose");
     let check = std::env::args().any(|s| s == "--check");
@@ -284,6 +355,7 @@ fn main() {
             "クラウド・規格の表記が変化しました"
         );
     }
+    literal_report(&known, verbose, check);
     mutation_report("元辞書・AWS追加語", targets, &known, verbose, check);
     let mut cloud = Vec::new();
     for line in include_str!("../data/cloud-typos.tsv")

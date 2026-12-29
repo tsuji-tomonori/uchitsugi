@@ -8,6 +8,7 @@
 - `operations.tsv` は AWS の読みを先頭に置いた文20件、コード、URL・URI、識別子、コマンド各10件。全件を文章モードで評価する。変更前の `f013488` では読み2件とコード3件が不一致だった。修正後はこの60件も回帰試験とする。`guards.rs` で宣言や JSON の入力途中も確認する。
 - `japanese.tsv` は ID、打鍵、共通の読み、期待表記の4列。打継と Mozc の比較用40例。`examples/mozc_probe.rs` が読みと句読点をそろえる。打継は実際のローマ字から、Mozc は対応するかなから変換する。既存 IME 全体との打鍵比較は別途必要。
 - `glossary.rs` は4社・規格・情報工学・識別子の確定と候補を確認する。`src/catalog.rs` は表示名、別名と読みを単体・文中で照合。`src/compiler.rs` は cs-doc の全見出しと関連語について、読みのローマ字表記を展開して候補の有無と第1候補を別に検査する。読みの表記揺れは統計的に独立した文例に数えない。
+- `examples/evaluate.rs` の `literal_report` は、原辞書、追加 AWS、技術語、クラウドと規格の表示名から ASCII 英数字を取り出す。`Amazon `・`AWS ` を省いた形も含めて重複を除き、15種類の URL、識別子、ファイル名、コード、コマンドなどを生成する。文章モードで1打ずつ入力し、Enter 後に原文と完全一致するかを種類別に数える。`--check` で改変と母数の減少を検出する。
 - `composition.rs` と `editing.rs` は操作と状態遷移を検査する。`guards.rs` は誤補正、保護範囲、ローマ字の回帰試験。`cli.rs` は実プロセスのテスト。
 - `ScreenTest.java` と `terminal.py` はデモ画面、`native.cpp` は Linux での C ABI の確認用。描画、遅延、アプリ間の互換性は環境ごとに分けて記録する。
 - `native/windows/test-install.ps1` は使い捨ての Windows で導入・有効化・TSF からの RichEdit 編集・更新・無効化・削除を検査する。`windows/Editor.cs` は WPF と TSF の連携を試す。別のアプリやデスクトップ全体にはキーを送らない。設定ツールの状態読み取りは有効、無効、登録を確認できない状態を順に照合する。
