@@ -46,6 +46,7 @@ Filename: "{app}\Settings.exe"; Parameters: "--enable-quiet"; Flags: runasorigin
 Filename: "{app}\Settings.exe"; Parameters: "--disable-quiet"; Flags: waituntilterminated; RunOnceId: "DisableUchitsugi"
 
 [Icons]
+Name: "{commonprograms}\Uchitsugi\打継の登録状態"; Filename: "{app}\Settings.exe"; Parameters: "--status"
 Name: "{commonprograms}\Uchitsugi\打継の動作確認"; Filename: "{app}\try.html"
 Name: "{commonprograms}\Uchitsugi\打継を有効にする"; Filename: "{app}\Settings.exe"; Parameters: "--enable"
 Name: "{commonprograms}\Uchitsugi\打継を無効にする"; Filename: "{app}\Settings.exe"; Parameters: "--disable"

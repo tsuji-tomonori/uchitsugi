@@ -88,6 +88,24 @@ static BOOL Registered(void) {
     return NO;
 }
 
+// Show installation and TIS separately. A registered third-party source
+// can still require an explicit choice by the user in System Settings.
+static NSString *SourceStatus(NSURL *app) {
+    if (!OurApp(app)) {
+        struct stat info;
+        if (lstat(app.fileSystemRepresentation, &info) == 0)
+            return @"インストール先に別の項目があります。";
+        return @"このユーザーにはまだインストールされていません。";
+    }
+    if (!Registered())
+        return @"配置済みです。入力ソースの登録を確認できません。ログインし直してください。";
+    if (!AnySourceWith(kTISPropertyInputSourceIsEnabled))
+        return @"登録済み・無効です。使うにはキーボード設定の入力ソースから「打継」を追加します。";
+    if (AnySourceWith(kTISPropertyInputSourceIsSelected))
+        return @"打継が選択されています。";
+    return @"打継は有効です。入力メニューから選べます。";
+}
+
 static BOOL Register(NSURL *app) {
     OSStatus result = TISRegisterInputSource((__bridge CFURLRef)app);
     for (int n = 0; n < 50 && !Registered(); ++n)
@@ -207,8 +225,9 @@ int main(void) {
         [NSApp activateIgnoringOtherApps:YES];
         NSAlert *menu = [NSAlert new];
         menu.messageText = @"打継  0.2.0";
-        menu.informativeText = @"このユーザーの「ライブラリ ＞ Input Methods」に導入します。"
-            "更新・停止・削除の前に、入力中の文字を確定し、別の入力ソースを選んでください。";
+        NSURL *app = [InputFolder() URLByAppendingPathComponent:AppName isDirectory:YES];
+        menu.informativeText = [NSString stringWithFormat:@"%@\n\nこのユーザーの「ライブラリ ＞ Input Methods」に導入します。"
+            "更新・停止・削除の前に、入力中の文字を確定し、別の入力ソースを選んでください。", SourceStatus(app)];
         [menu addButtonWithTitle:@"インストール・更新"];
         [menu addButtonWithTitle:@"無効にする"];
         [menu addButtonWithTitle:@"アンインストール"];

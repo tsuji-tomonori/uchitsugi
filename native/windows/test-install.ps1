@@ -5,6 +5,17 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 }
 $folder = Join-Path $env:ProgramFiles 'Uchitsugi'
 if (Test-Path $folder) { throw 'Uchitsugi already exists' }
+function Confirm-ProfileState([int]$Expected, [string]$Tool = "$folder\Settings.exe") {
+    for ($retry = 0; $retry -lt 10; $retry++) {
+        $state = Start-Process $Tool -ArgumentList '--status-quiet' -Wait -PassThru
+        if ($state.ExitCode -eq $Expected) {
+            Write-Host "Profile status confirmed ($Expected)"
+            return
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    throw "Profile status $($state.ExitCode), expected $Expected"
+}
 function Invoke-SetupFixture([string]$File, [string]$Log) {
     $result = Start-Process -FilePath $File -Wait -PassThru -ArgumentList @(
         '/VERYSILENT', '/SUPPRESSMSGBOXES', '/SP-', '/NORESTART', "/LOG=$Log"
@@ -35,6 +46,7 @@ try {
         Get-Content "setup-$attempt.log" | Select-String -Pattern 'regserver|registering|failed'
         $activated = Start-Process "$folder\Settings.exe" -ArgumentList '--enable-quiet' -Wait -PassThru
         if ($activated.ExitCode) { throw "Profile enable failed $($activated.ExitCode)" }
+        Confirm-ProfileState 0
         & .\target\windows\smoke.exe
         if ($LASTEXITCODE) { throw "Installed profile check $LASTEXITCODE" }
         & "$folder\uchitsugi.exe" 'lambdades3nifairuwohozonsuru'
@@ -45,6 +57,7 @@ try {
         }
         $disabled = Start-Process "$folder\Settings.exe" -ArgumentList '--disable-quiet' -Wait -PassThru
         if ($disabled.ExitCode) { throw "Profile disable failed $($disabled.ExitCode)" }
+        Confirm-ProfileState 3
     }
 } finally {
     if (Test-Path "$folder\unins000.exe") {
@@ -53,6 +66,7 @@ try {
 }
 & .\target\windows\smoke.exe --removed
 if ($LASTEXITCODE -or (Test-Path $tip) -or (Test-Path $key)) { throw 'Uninstall check failed' }
+Confirm-ProfileState 4 '.\target\windows\Settings.exe'
 if (Test-Path $dll) {
     # A DLL mapped into another application may only be deleted at restart.
     $mgr = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'

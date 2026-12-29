@@ -45,6 +45,7 @@ int main(int argc, const char **argv) {
             TEST(!Apply(Remove, bundle, tmp, NO) && !OurApp(dest));
             TEST(!Apply(Remove, bundle, tmp, NO));
             TEST([manager createDirectoryAtURL:dest withIntermediateDirectories:NO attributes:nil error:NULL]);
+            TEST([SourceStatus(dest) containsString:@"別の項目"]);
             TEST(Apply(Install, bundle, tmp, NO) && Apply(Remove, bundle, tmp, NO));
             TEST([manager removeItemAtURL:dest error:NULL]);
             TEST([manager createSymbolicLinkAtURL:dest withDestinationURL:bundle error:NULL]);
@@ -61,6 +62,7 @@ int main(int argc, const char **argv) {
             NSURL *folder = InputFolder();
             NSURL *installed = [folder URLByAppendingPathComponent:AppName isDirectory:YES];
             TEST(![manager fileExistsAtPath:installed.path] && !Enabled());
+            TEST([SourceStatus(installed) containsString:@"まだインストールされていません"]);
             @try {
                 TEST(!Apply(Install, bundle, folder, YES));
                 TEST(Registered() && OurApp(installed));
@@ -73,13 +75,18 @@ int main(int argc, const char **argv) {
                 TEST(!Apply(Install, bundle, folder, YES));
                 TEST(Registered() && OurApp(installed));
                 BOOL enabled = Enabled();
-                if (enabled) TEST(SelectInstalled());
+                if (enabled) {
+                    TEST(SelectInstalled());
+                    TEST([SourceStatus(installed) containsString:@"選択されています"]);
+                }
                 else puts("User action required in System Settings. Automatic enable and selection unverified.");
                 TEST(!Apply(Stop, bundle, folder, YES));
                 TEST(!Enabled() && !AnySourceWith(kTISPropertyInputSourceIsSelected));
+                TEST([SourceStatus(installed) containsString:@"登録済み・無効"]);
                 TEST(OurApp(installed));
                 TEST(!Apply(Remove, bundle, folder, YES));
                 TEST(!Enabled() && ![manager fileExistsAtPath:installed.path]);
+                TEST([SourceStatus(installed) containsString:@"まだインストールされていません"]);
                 if (enabled) puts("TIS enable, select, switch back and disable passed");
                 puts("TIS registration, upgrade, disabled state and removal passed");
             } @finally {
