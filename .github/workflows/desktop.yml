@@ -31,6 +31,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./native/windows/test-install.ps1
+      - name: Print Windows checksum
+        if: runner.os == 'Windows'
+        run: Get-Content dist/Uchitsugi-Setup-x64.exe.sha256
       - name: Upload Windows installer and checksum
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -47,6 +50,10 @@ jobs:
       - name: Round-trip Input Sources on the ephemeral Mac
         if: runner.os == 'macOS'
         run: target/macos/check-setup "target/macos/disk/打継セットアップ.app/Contents/Helpers/Uchitsugi.app" --hosted-runner
+      - name: Check macOS digest
+        if: runner.os == 'macOS'
+        working-directory: dist
+        run: cat *.dmg.sha256 && shasum -a 256 -c *.dmg.sha256
       - name: Upload macOS disk image and checksum
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -57,3 +64,13 @@ jobs:
       - name: Exercise engine without sockets or file I/O
         if: runner.os == 'Linux'
         run: cargo run --locked --offline --release --example offline
+      - name: Rebuild from the source archive with an empty Cargo cache
+        if: runner.os == 'Linux'
+        run: python3 tools/package.py --check-git --verify
+      - name: Upload source, offline dependencies and checksum
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Uchitsugi-Source-offline
+          path: uchitsugi-ime-*-offline.zip*
+          if-no-files-found: error
