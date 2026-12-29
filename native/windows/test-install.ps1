@@ -34,6 +34,10 @@ try {
         if ($LASTEXITCODE) { throw "Installed profile check $LASTEXITCODE" }
         & "$folder\uchitsugi.exe" 'lambdades3nifairuwohozonsuru'
         if ($LASTEXITCODE) { throw "CLI check $LASTEXITCODE" }
+        if ($attempt -eq 1) {
+            & .\target\windows\Editor.exe
+            if ($LASTEXITCODE) { throw "WPF editor check $LASTEXITCODE" }
+        }
         $disabled = Start-Process "$folder\Settings.exe" -ArgumentList '--disable-quiet' -Wait -PassThru
         if ($disabled.ExitCode) { throw "Profile disable failed $($disabled.ExitCode)" }
     }

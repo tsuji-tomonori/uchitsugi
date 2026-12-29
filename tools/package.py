@@ -45,6 +45,7 @@ tests/baseline.mjs tests/browser.mjs tests/chrome.mjs tests/cases.json tests/cas
 tests/editing.rs tests/glossary.rs tests/guards.rs tests/japanese.tsv tests/native.cpp tests/offline_hosts.c
 tests/starter.sha256 tests/terminal.py tests/validation.tsv tests/workday.rs
 tests/workday.tsv
+tests/windows/Editor.cs tests/windows/build.cmd tests/windows/profile.cpp
 tools/Uchitsugi.java tools/browser.py tools/check_cs_doc.py tools/live.py tools/mozc_lexicon.py
 tools/notices.py tools/package.py tools/try.html tools/verify.py
 """.split()

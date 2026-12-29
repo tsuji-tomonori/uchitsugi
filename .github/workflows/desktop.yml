@@ -14,13 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15-intel, ubuntu-24.04]
+        os: [windows-2025, macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Record the host architecture and toolchain
+        run: rustc -Vv
       - run: cargo fetch --locked
       - run: cargo test --locked --offline --workspace --all-targets
       - name: Build TSF DLL, CLI and Inno Setup package
