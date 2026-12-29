@@ -1,12 +1,46 @@
 # 打継（うちつぎ） | Uchitsugi IME
 
-半角英数のまま打ち続けると、日本語、英語、技術用語を1打ごとに変換します。Rust の共通エンジン、キー再生 CLI、入力画面が動作します。変換は端末内で完結します。
+Windows と macOS の入力ソースとして選ぶと、半角英数の打鍵を1打ずつ日本語・英語・技術用語に変換します。変換処理と辞書は端末内で完結します。単語の区切りの空白や、変換を始める Space は不要です。
 
-**第1段階の開発版です。** Windows と macOS の入力ソースへの統合は試作中です。OS に登録して他のアプリへ入力する機能やインストーラーは、まだ利用できません。
+```text
+lambdades3nifairuwohozonsuru     → AWS LambdaでAmazon S3にファイルを保存する
+gcpdebigquerywotsukau.           → Google CloudでBigQueryを使う。
+azurefunctionsdecosmosdbwotsukau → Azure FunctionsでAzure Cosmos DBを使う
+ociobjectstoragenifairuwohozonsuru → OCI Object Storageにファイルを保存する
+chuushoukoubungiwotsukuru.       → 抽象構文木を作る。
+iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
+```
+
+## IME を入れる・使う・やめる
+
+**0.2.0 プレビュー**。GitHub にログインし、[Desktop のビルド一覧](https://github.com/tsuji-tomonori/uchitsugi/actions/workflows/desktop.yml) で対象のコミットを選び、成功したジョブの **Artifacts** からお使いの OS の ZIP をダウンロードします。ZIP を展開し、[チェックサムと導入手順](docs/native.md) を確認してください。ダウンロード後、変換にインターネット接続は不要です。
+
+| 操作 | Windows 11 x64 | macOS 13 以降、Intel・Apple Silicon |
+|---|---|---|
+| 入手 | `Uchitsugi-Windows-x64` | `Uchitsugi-macOS-universal` |
+| 導入 | 日本語を追加しておき、`Uchitsugi-Setup-x64.exe` を実行。管理者権限が必要 | `Uchitsugi-macOS-universal.dmg` 内の「打継セットアップ」を開き「インストール・更新」 |
+| 選択 | Windows + Space から「打継 (Uchitsugi)」 | 入力メニューの「打継」。必要ならシステム設定 → キーボード → テキスト入力 → 編集 → ＋ → 日本語 から追加 |
+| 一時停止 | Windows + Space で Microsoft IME などに戻す | 入力メニューで他の入力ソースに戻す |
+| 無効化 | スタート → Uchitsugi → 打継を無効にする | 同じセットアップの「無効にする」。必要なら入力ソース設定で外す |
+| 削除 | 元の IME に戻して、設定 → アプリ → インストールされているアプリ → 打継 → アンインストール | 元の入力ソースに戻して、同じセットアップの「アンインストール」 |
+
+普段の入力ソースを残し、試験用の文書で動作を確認してください。Windows の発行元署名と macOS の Developer ID 署名・公証は未実施です。OS の保護機構を無効にする手順は不要です。配布物を確認できない場合は実行を控え、[ソースからのビルド](docs/native.md#ソースから作る)を利用してください。
+
+1. 対応する通常の文章欄で `lambda` と打ち、「AWS Lambda」になることを確認します。そのまま `des3ni` を打つと「AWS LambdaでAmazon S3に」と続きます。
+2. Backspace で元の1打を戻せます。**Enter で確定、Esc で取消**。次の Enter はアプリに届き、送信や改行になる場合があります。
+3. 未確定中は F6 でカーソル左の文節の候補を順に選んで固定、F7 で解除します。F8 は誤字補正、F9 は短縮名、F10 は原文表示の切替です。Mac の設定によっては fn も押します。
+
+パスワードや秘密情報、コードを入力する前には普段の英数入力に戻してください。F10 では未確定の原文を保持します。入力欄の種別や保護状態を正しく通知しないアプリがあります。既定で一部の端末アプリを除外しています。[アプリの除外・トラブル対応・実機確認の範囲](docs/native.md) も参照してください。
+
+## 用語の範囲
+
+- AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。例えば `ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
+- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の第1〜9章から重複を除いた925見出し、関連用語607件、規格番号やプロトコルなど244表記。未登録の規格番号や版は推測しません。
+- 一般語には手作業の読み・活用に加え、[Mozc 公開辞書](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss) から選んだ32,699の読みを収録しました。[出典と更新方法](docs/vocabulary.md) と [辞書の利用条件](data/mozc/LICENSE) を参照してください。
+
+## OS に登録せずに試す
 
 ![打継の入力画面。1行目は確定済み。2行目の誤字を補正し、Amazon DynamoDBを候補から固定した状態](docs/screen.png)
-
-## 試す
 
 プロジェクト直下で実行します。Rust 1.85 以上と対象 OS のリンカーが必要です。入力画面には JDK 17 以上と日本語フォントも必要です。
 
@@ -24,7 +58,7 @@ javac -encoding UTF-8 -d target/gui tools/Uchitsugi.java
 java -cp target/gui Uchitsugi
 ```
 
-### 1文を入力する
+### 単独の試験画面で1文を入力する
 
 1. 画面の「AWS と日本語」を押すか、入力欄で `lambdades3nifairuwohozonsuru` と打ちます。空白や Space キーでの変換開始は不要です。
 2. 「AWS LambdaでAmazon S3にファイルを保存する」と表示されます。変換中に Backspace で1打戻し、打ち直してみてください。
@@ -65,11 +99,11 @@ cargo test --locked --offline -p uchitsugi --test cases -- --nocapture --test-th
 cargo run --locked --offline --release --example evaluate -- --verbose
 ```
 
-Linux x86_64 での一括確認は `python3 tools/verify.py --bench` です。Python 3.9 以上、Node.js、Rust の rustfmt と Clippy、JDK、C11 と C++17 のコンパイラーを使います。Windows GNU の Rust ターゲットと llvm-nm がある場合は `--windows-gnu` を追加できます。ベンチマークには実行環境と負荷が影響します。
+Linux x86_64 での一括確認は `python3 tools/verify.py --bench` です。Python 3.11 以上、Node.js、Rust の rustfmt と Clippy、JDK、C11 と C++17 のコンパイラーを使います。Windows GNU の Rust ターゲットと llvm-nm がある場合は `--windows-gnu` を追加できます。ベンチマークには実行環境と負荷が影響します。
 
-初期の合否判定は同梱68件、登録76語、操作 K01〜K04 のすべてを通過しました。試作の不一致7件、追加例の初回と調整後、残る誤変換、通信制限下の試験、画面の遅延、実機未検証の範囲は [検証記録](docs/report.md) にあります。
+同梱68件、登録76語、追加72例を検査し、辞書ごとの第1候補、上位候補、誤補正と遅延を別集計しています。[第1段階の記録](docs/report.md) には同梱の試作で一致しなかった7件も載せています。
 
-## 開発を続ける
+## 開発資料
 
 - [開発依頼書](UCHITSUGI.md) と [共通エンジンの設計・イベント仕様](docs/architecture.md)
 - [辞書の表記と確認先](data/aws-sources.tsv) と [試験データの扱い](tests/README.md)

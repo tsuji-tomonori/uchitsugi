@@ -1,6 +1,108 @@
-# Windows・macOS 統合の進捗
+# 打継のインストールと使い方
 
-共通エンジンと単独の入力画面までは Linux で動作を確認した。以下は第2段階の試作で、両 OS の入力ソースとしての登録、署名、配布、アプリ別の試験は未完了。開発端末の標準 IME 設定を変更する処理は含めていない。
+## 最初に確認すること
+
+[Desktop](https://github.com/tsuji-tomonori/uchitsugi/actions/workflows/desktop.yml) で目的の版のコミットとジョブの成功を確認し、画面下の Artifacts から ZIP を取得します。[GitHub へのログインと読み取り権限](https://docs.github.com/en/actions/managing-workflow-runs/downloading-workflow-artifacts) が必要です。期限切れの場合は [ローカルビルド](#ソースから作る) でも同じ形式を作成できます。試す前に文書を保存し、使い慣れた入力ソースを残してください。業務用に承認した版ではありません。
+
+ZIP を展開したフォルダーで、Windows は PowerShell、Mac はターミナルから確認できます。照合できるのはファイルの整合性です。入手先とコミットも併せて確認してください。
+
+```powershell
+$installer = "Uchitsugi-Setup-x64.exe"
+$expected = ((Get-Content "$installer.sha256" -Raw) -split '\s+')[0]
+if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) { throw "SHA-256 mismatch" }
+```
+
+```sh
+shasum -a 256 -c Uchitsugi-macOS-universal.dmg.sha256
+```
+
+Windows は Authenticode 署名前、macOS はローカル検証用のアドホック署名で、Developer ID による署名と公証は未実施です。OS や組織のポリシーが起動を拒否する場合があります。照合エラーや出所不明の警告がある場合は実行を中止してください。SmartScreen や Gatekeeper の保護設定は維持してください。
+
+## Windows 11 x64
+
+1. [言語とキーボードの設定](https://support.microsoft.com/ja-jp/windows/hardware/input-devices/manage-the-language-and-keyboard-input-layout-settings-in-windows) で日本語と、戻り先の Microsoft IME などを確認します。日本語の追加が必要な場合は OS 側であらかじめ済ませます。
+2. `Uchitsugi-Setup-x64.exe` を実行します。管理者権限で Program Files に配置し、日本語の TSF キーボードとして登録します。打継を使うユーザーで、必要ならスタート → Uchitsugi → 「打継を有効にする」を選びます。
+3. **Windows + Space** で「打継 (Uchitsugi)」を選び、対応する64ビットの文章欄で `lambda` と打ちます。入力中の表示が「AWS Lambda」になれば、Enter で確定します。
+4. 表示されない場合は日本語の「言語のオプション」→「キーボードの追加」を確認します。アプリの再起動、サインアウトと再サインインで再確認します。CLI だけ確認する場合は PowerShell で `& "$env:ProgramFiles\Uchitsugi\uchitsugi.exe" --trace lambdades3ni` が使えます。
+
+| やりたいこと | 操作 |
+|---|---|
+| 今だけ止める | 入力を確定または取消し、Windows + Space で元の入力方式に戻す |
+| 一覧から外す | 別の入力方式に戻し、スタート → Uchitsugi → 打継を無効にする |
+| 再開する | スタート → Uchitsugi → 打継を有効にする → Windows + Space |
+| 更新する | 元の入力方式に切り替え、入力に使っていたアプリを閉じ、新しいセットアップを実行する。DLL は内容に応じた別のフォルダーに配置する |
+| 削除する | 保存後に別の入力方式に切り替え、すべての編集アプリを閉じて、設定 → アプリ → インストールされているアプリ → 打継 → アンインストール。DLL の使用中は再起動後の削除になる場合がある |
+| 更新を戻す | 同様に切り替え、新版を削除して、手元に保存した旧版のセットアップを実行する。手作業で COM 登録やシステム DLL を消さない |
+
+対象は x64 のプロセスです。32ビットアプリと ARM64 ネイティブの Windows は今回のパッケージの対象外です。端末の全員に影響する登録・削除と、ユーザーごとのキーボードの有効化・無効化は分けています。
+
+## macOS 13 以降
+
+1. `Uchitsugi-macOS-universal.dmg` を開きます。「打継セットアップ」から「インストール・更新」を選びます。現在のユーザーの `~/Library/Input Methods/Uchitsugi.app` に配置し、入力ソースを登録します。
+2. メニューバーの入力メニューで「打継」を選びます。登録しても有効にならない場合、[システム設定 → キーボード → テキスト入力 → 編集](https://support.apple.com/ja-jp/guide/mac-help/mchl84525d76/mac) で「＋」を押し、日本語から「打継」を追加します。追加できない場合はログアウトしてログインし直し、同じ画面を確認します。
+3. テキストエディット等の通常欄で `lambda` を入力し、変換と Enter 確定を試します。DMG は取り出して構いません。無効化・削除用に DMG を保管します。
+
+| やりたいこと | 操作 |
+|---|---|
+| 今だけ止める | 入力を確定または取消し、入力メニューから他の入力ソースに戻す。設定によっては [Control + Space](https://support.apple.com/ja-jp/102650) も使える |
+| 一覧から外す | 別の入力ソースに戻し、同じ DMG のセットアップで「無効にする」。残る場合は入力ソースの編集で打継を選び「−」で外す |
+| 再開する | 入力ソースに再追加するか、セットアップの「インストール・更新」を選ぶ |
+| 更新・復旧する | 保存後に別の入力ソースに戻し、目的の版のセットアップで「インストール・更新」。新しいアプリを準備後に置き換える。同名の別アプリやリンクは上書きしない |
+| 削除する | 他の入力ソースに戻し、セットアップで「アンインストール」→「削除する」。終了できない場合は無効化と再ログイン後にやり直す |
+
+## 入力中のキー
+
+| 操作 | 効果 |
+|---|---|
+| Backspace / Delete | 表示に展開された文字数にかかわらず、元の1打を削除 |
+| ← / →、Home / End | 未確定の打鍵列上で移動。文節内では表示と打鍵の位置が一致しない場合がある |
+| F6 / F7 | カーソル左の直近の候補を巡回してその文節を固定 / 直近の固定を解除 |
+| F8 / F9 / F10 | 誤字補正 / 短縮表示 / 原文表示を切り替える。Mac では必要に応じて fn を併用 |
+| Enter / Esc | 未確定があるときだけ確定 / 取消。2度目の Enter はチャットを送信することがある |
+
+例えば `lambda` の後に F6 を2回押すと `AWS Lambda` → `Lambda` → `lambda` の順で変化します。そのまま `de` を続けて `lambdaで` を確認し、F7 で固定を外します。原文に戻す F10 は機密入力の処理停止にはなりません。切替後の設定は同じ入力セッションで継続するため、不要になったら同じキーでもう一度戻します。未確定のない状態でのファンクションキー、貼り付け、アプリのショートカットはアプリ側の操作です。
+
+## 変換されないとき・変換させたくないとき
+
+- 通常の文章欄で、選択を解除した状態から試します。端末、機密欄、既存の選択や他の未確定範囲、判定できない欄では処理を見送ることがあります。標準入力ソースに戻せば打継は打鍵を受けません。
+- Windows Terminal、PowerShell、コマンドプロンプト、Mac のターミナル、iTerm2 などは既定で除外します。VS Code のエディター・コメント・チャット・統合ターミナルなど、同じプロセスの欄を常に見分けられる保証はありません。シェルコマンドや秘密情報は別の入力ソースで入力してください。WSL や CLI への日本語の依頼文は、通常欄で確定してから貼り付けることもできます。貼り付けた内容を実行する前に確認してください。
+- 除外するアプリを追加する例です。設定後は対象アプリを再起動し、必要ならログインし直します。Windows は実行ファイル名、Mac は bundle ID を指定します。ここでは VS Code を例にします。削除後も自分で追加した設定は残ることがあります。
+
+```powershell
+$key = 'HKCU:\Software\Uchitsugi\ExcludedApps'
+New-Item -Path $key -Force | Out-Null
+New-ItemProperty -Path $key -Name 'Code.exe' -PropertyType DWord -Value 1 -Force
+# この指定だけを解除する
+# Remove-ItemProperty -Path $key -Name 'Code.exe'
+```
+
+```sh
+defaults write local.uchitsugi.inputmethod.Uchitsugi ExcludedApps -array-add com.microsoft.VSCode
+# 設定を確認する
+defaults read local.uchitsugi.inputmethod.Uchitsugi ExcludedApps
+# 独自の除外指定をすべて解除する場合だけ実行する
+# defaults delete local.uchitsugi.inputmethod.Uchitsugi ExcludedApps
+```
+
+## ソースから作る
+
+GitHub からの取得はビルドの準備段階に限ります。Rust 1.85 以上、Python 3.11 以上を使用します。初回は接続できる環境で `cargo fetch --locked` を実行します。依存ソース付き ZIP からのビルドでは省略できます。
+
+**Windows** では MSVC x64、C++17、Windows SDK と Inno Setup 6（日本語言語ファイルを含む）が必要です。x64 Native Tools コマンドプロンプトから実行します。通常のビルドではインストールされません。
+
+```bat
+rustup target add x86_64-pc-windows-msvc
+call native\windows\build.cmd
+```
+
+**macOS** では Xcode のコマンドラインツールと両アーキテクチャの Rust 標準ライブラリを使います。ビルド時のセットアップ試験は一時ディレクトリに限定し、ユーザーの入力ソースを変更しません。
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+sh native/macos/build.sh
+```
+
+両方とも `dist/` にセットアップ本体と `.sha256` を作ります。登録試験は使い捨ての GitHub ホスト環境に限定します。[ワークフロー](../.github/workflows/desktop.yml) と [テストデータの説明](../tests/README.md) を参照してください。
 
 ## 共通の受け渡し
 
@@ -22,33 +124,10 @@ c++ -std=c++17 -Wall -Wextra -Werror -Inative/include tests/native.cpp target/re
 target/native-test
 ```
 
-## Windows 11
+## OS 側の実装と検証範囲
 
-[TSF 試作](../native/windows/tsf.hpp) は、テキストサービスがコンテキストごとに保持する `TsfComposition` と、[同期の読み書き編集セッション](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontext-requesteditsession) を要求する `KeyEditSession` を実装する。キーを消費した場合だけ S_OK を返す想定。実際のキー処理から呼び、キー受理の事前問い合わせには使わない。
-
-[InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) を取得し、許可した通常欄だけに限定する。範囲不明、パスワード、PIN、機密指定、選択中、キャレットの予期しない移動は素通しにする。[StartComposition](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) で開始し、同じ未確定範囲の書換えと終了を扱う。入力欄を特定できない場合に変換を開始しないため、アプリによっては変換できない可能性がある。
-
-- Linux から `x86_64-pc-windows-gnu` 向けの Rust 検査、静的ライブラリ生成、COFF の5関数の存在を確認。Windows SDK 10.0.19041.0 の型定義も照合した。これは MSVC 用の DLL の動作確認を含まない。
-- この環境には対象の MinGW リンカー・ランタイム一式がなく、Windows 版 CLI の最終リンクを確認できなかった。WSL から Windows プロセスを起動できず、TSF の C++ コンパイルと実行は未確認。
-- 未実装は COM テキストサービス本体、キー通知・フォーカス・終了通知を結ぶシンク、キーボード配列に沿ったキー変換、アプリ除外設定、候補 UI、登録と解除、インストーラー。統合時は [Mozc の TSF 実装](https://github.com/google/mozc/blob/master/src/win32/tip/tip_text_service.cc) をライフサイクルの参照に使う。
-
-Windows の x64 Native Tools 開発者コマンドプロンプト用に [構文と構造体を検査するファイル](../native/windows/check.cpp) を用意した。次は実機での検証手順であり、この環境での実行結果には含めない。
-
-```bat
-cargo test --locked --offline --workspace --all-targets
-cargo build --release --locked --offline --workspace
-cl /std:c++17 /utf-8 /EHsc /W4 /Zs /Inative/include native/windows/check.cpp
-```
-
-## macOS
-
-[InputMethodKit 試作](../native/macos/Uchitsugi.m) では [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映する。入力の許可判定、修飾キー、他の未確定範囲、選択範囲、フォーカス離脱を処理する。[Secure Event Input](https://developer.apple.com/library/archive/technotes/tn2150/_index.html) と [Info.plist](../native/macos/Info.plist) の除外アプリを確認する。初期の除外例は Terminal、iTerm2、Ghostty。全アプリで機密欄を判別できる保証はない。
-
-[ビルドスクリプト](../native/macos/build.sh) は macOS SDK のある環境でローカル試験用の `target/Uchitsugi.app` を作る。Linux ではシェルの構文と plist の読み取り・コントローラ名だけを確認した。Objective-C のビルド、アプリの起動、登録、権限、署名、公証、配布、復旧は未確認。[Mozc の IMK コントローラ](https://github.com/google/mozc/blob/master/src/mac/mozc_imk_input_controller.mm) を比較対象とする。
-
-```sh
-sh native/macos/build.sh
-```
+- [Windows の COM サービス](../native/windows/service.cpp) がキー・フォーカス・終了通知を受け、[編集セッション](../native/windows/tsf.hpp) が [InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) とキャレットを確認します。普通の Win32 Edit 系の一部はパスワード指定と実フォーカスを確認した上で扱います。[TSF の未確定範囲](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) を更新します。[CI の試験](../native/windows/smoke.cpp) ではインストール済みプロファイルを選択し、専用の ITextStoreACP と RichEdit を接続して TSF に合成キーを渡します。
+- [Mac のコントローラー](../native/macos/Uchitsugi.m) は [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映します。Secure Event Input、bundle ID、除外設定を先に確認します。[AppKit の試験](../native/macos/AppTest.inc) は NSTextView に対して直接入力します。保護状態の真偽は試験で指定します。システムの保護機能は変更しません。[セットアップ試験](../native/macos/SetupTest.inc) は TIS の登録状態と有効化を別々に確認し、自動で有効にならなかった環境では選択試験が未実施であることを出力します。
 
 ## 実機試験の順序
 
