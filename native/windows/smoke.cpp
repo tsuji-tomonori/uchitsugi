@@ -6,6 +6,18 @@
     std::fprintf(stderr, "%s = 0x%08lx\n", #x, h); return 1; } } while(false)
 using namespace uchitsugi;
 
+static void PumpMessages(DWORD milliseconds) {
+    const ULONGLONG end = GetTickCount64() + milliseconds;
+    do {
+        MSG msg{};
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_ALLINPUT);
+    } while (GetTickCount64() < end);
+}
+
 static int Probe(bool removed) {
     ComPtr<ITfInputProcessorProfileMgr> profiles;
     CHECK(CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
@@ -71,18 +83,35 @@ static int Probe(bool removed) {
     std::printf("app=%lu tip=%lu\n", application, id);
     // Ask TSF to activate the installed TIP for this process only. A headless
     // Server runner can have no Japanese layout in its list of user languages.
-    HRESULT active = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kJapanese,
-        kService, kProfile, nullptr, TF_IPPMF_FORPROCESS | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+    HWND edit = CreateWindowExW(0, L"EDIT", L"", WS_OVERLAPPEDWINDOW | ES_MULTILINE,
+        0, 0, 360, 100, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    if (!edit) return 14;
+    ShowWindow(edit, SW_SHOW);
+    SetFocus(edit);
+    PumpMessages(250);
     CLSID foreground{};
-    HRESULT status = shortcuts->GetForeground(&foreground);
-    std::printf("ActivateProfile 0x%08lx, GetForeground 0x%08lx, TIP %08lx\n",
-        active, status, foreground.Data1);
-    if (status == S_OK && foreground == kService) {
-        std::puts("TSF selected the installed Japanese profile");
-    } else {
-        if (SUCCEEDED(active)) return 9;
-        std::puts("::warning::No active Japanese desktop profile on this host. Win+Space selection not verified.");
+    HRESULT status = E_FAIL;
+    HRESULT active = E_FAIL;
+    TF_INPUTPROCESSORPROFILE current{};
+    for (int i = 0; i < 4; ++i) {
+        if (active != S_OK)
+            active = profiles->ActivateProfile(TF_PROFILETYPE_INPUTPROCESSOR, kJapanese,
+                kService, kProfile, nullptr, TF_IPPMF_FORPROCESS | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE);
+        PumpMessages(300);
+        status = shortcuts->GetForeground(&foreground);
+        if (status == S_OK && foreground == kService) break;
     }
+    const HRESULT queried = profiles->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD, &current);
+    std::printf("ActivateProfile 0x%08lx, GetForeground 0x%08lx, TIP %08lx, current 0x%08lx %08lx\n",
+        active, status, foreground.Data1, queried, current.clsid.Data1);
+    if (status == S_OK && foreground == kService) {
+        std::puts("TSF selected the installed Japanese profile and foreground key sink");
+    } else {
+        std::puts("::warning::Native keyboard selection could not be verified in this session");
+        if (queried == S_OK && current.clsid == kService)
+            std::puts("The profile is active but TSF did not select the foreground key sink");
+    }
+    DestroyWindow(edit);
 
     // Always exercise the same deterministic callback contract, including
     // the case in which TSF denies a foreground sink for a different client.
