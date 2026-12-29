@@ -1,5 +1,6 @@
 #pragma once
 #include "profile.hpp"
+#include "candidates.hpp"
 #include <cwchar>
 #include <msctf.h>
 #include <InputScope.h>
@@ -24,6 +25,7 @@ class TsfComposition final {
     ComPtr<ITfRange> caret_;
     bool busy_ = false;
     bool active_ = false;
+    CandidateGuide candidates_;
 
     static bool Ordinary(ITfContext *ctx, TfEditCookie cookie, ITfRange *range) {
         // An old Win32 Edit control can omit InputScope. Only allow that
@@ -83,6 +85,7 @@ class TsfComposition final {
     }
 
     void End(TfEditCookie cookie) {
+        candidates_.Hide();
         auto comp = marked_;
         marked_.Reset();
         caret_.Reset();
@@ -90,13 +93,15 @@ class TsfComposition final {
     }
 
 public:
-    explicit TsfComposition(ITfContext *ctx) : context_(ctx) {}
+    explicit TsfComposition(ITfContext *ctx, ITfUIElementMgr *ui = nullptr, bool allowWindow = true)
+        : context_(ctx), candidates_(ui, allowWindow) {}
     TsfComposition(const TsfComposition &) = delete;
     TsfComposition &operator=(const TsfComposition &) = delete;
     ~TsfComposition() { uchi_destroy(session_); }
 
     bool Matches(ITfContext *ctx) const { return ctx == context_.Get(); }
     bool Composing() const { return marked_ != nullptr; }
+    void HideCandidates() { candidates_.Hide(); }
 
     // Invoke in a write edit session for the OLD context before detaching.
     void Detach(TfEditCookie cookie) {
@@ -107,6 +112,7 @@ public:
 
     void Terminated(ITfComposition *which) {
         if (which == marked_.Get()) {
+            candidates_.Hide();
             marked_.Reset();
             caret_.Reset();
             uchi_focus(session_, 1);
@@ -119,6 +125,7 @@ public:
         if (busy_ || !context_ || !sink) return false;
         busy_ = true;
         struct Guard { bool &flag; ~Guard() { flag = false; } } guard{busy_};
+        candidates_.Hide();
         TF_SELECTION selected{};
         ULONG fetched = 0;
         if (!prose || context_->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selected, &fetched)
@@ -153,6 +160,15 @@ public:
         std::wstring text;
         if (frame.length) text.assign(frame.text, frame.text + frame.length);
         if (text.size() > LONG_MAX) return false;
+        std::vector<std::wstring> candidates;
+        if (key == UCHI_NEXT) {
+            for (size_t index = 0;; ++index) {
+                const uint16_t *choice = nullptr;
+                const size_t length = uchi_candidate(session_, frame.ticket, index, &choice);
+                if (!length) break;
+                candidates.emplace_back(choice, choice + length);
+            }
+        }
         const bool starting = !marked_;
         if (starting) {
             ComPtr<ITfContextComposition> owner;
@@ -171,6 +187,8 @@ public:
         LONG cursor = static_cast<LONG>(frame.action == UCHI_MARK ? frame.cursor : text.size());
         if (!marked_ || !PlaceCaret(range.Get(), cookie, cursor)) Detach(cookie);
         else if (frame.action != UCHI_MARK) End(cookie);
+        else if (!candidates.empty())
+            candidates_.Present(context_.Get(), cookie, caret_, std::move(candidates));
         return true;
     }
 };

@@ -24,6 +24,34 @@ static void PumpMessages(DWORD milliseconds) {
     } while (GetTickCount64() < end);
 }
 
+static ComPtr<ITfCandidateListUIElement> ActiveCandidates(ITfThreadMgr *manager) {
+    ComPtr<ITfUIElementMgr> ui;
+    ComPtr<IEnumTfUIElements> enumerator;
+    if (manager->QueryInterface(IID_PPV_ARGS(&ui)) != S_OK ||
+        ui->EnumUIElements(&enumerator) != S_OK || !enumerator) return {};
+    ComPtr<ITfUIElement> element;
+    ULONG count = 0;
+    while (enumerator->Next(1, &element, &count) == S_OK && count && element) {
+        ComPtr<ITfCandidateListUIElement> list;
+        GUID name{};
+        if (element->GetGUID(&name) == S_OK && name == kCandidateList &&
+            element.As(&list) == S_OK) return list;
+        element.Reset();
+    }
+    return {};
+}
+
+static bool CurrentCandidate(ITfCandidateListUIElement *list, const wchar_t *expected) {
+    UINT count = 0, selected = 0, page = 1, pages = 0;
+    if (!list || list->GetCount(&count) != S_OK || count != 3 ||
+        list->GetSelection(&selected) != S_OK || selected != 0 ||
+        list->GetPageIndex(&page, 1, &pages) != S_OK || page || pages != 1) return false;
+    BSTR value = nullptr;
+    bool same = list->GetString(selected, &value) == S_OK && value && !wcscmp(value, expected);
+    SysFreeString(value);
+    return same;
+}
+
 static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *keys,
                           TfClientId editor, InputScope scope) {
     ComPtr<ITfDocumentMgr> doc;
@@ -80,9 +108,20 @@ static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *key
         if (!matches(L"AWS Lambda") || send(VK_F8, true) || !matches(L"lamdba") ||
             send(VK_F8, true) || !matches(L"AWS Lambda") || send(VK_ESCAPE, true)) return 31;
         for (const char *k = "LAMBDA"; *k; ++k) if (send(*k, true)) return 32;
-        if (send(VK_F6, true) || !matches(L"Lambda") || send(VK_F6, true) ||
-            !matches(L"lambda") || send('D', true) || send('E', true) ||
-            !matches(L"lambdaで") || send(VK_F7, true) || !matches(L"AWS Lambdaで")) return 33;
+        HWND focusedBefore = GetFocus();
+        if (ActiveCandidates(manager) || send(VK_F6, true) || !matches(L"Lambda")) return 33;
+        auto first = ActiveCandidates(manager);
+        if (!CurrentCandidate(first.Get(), L"Lambda") || GetFocus() != focusedBefore) return 37;
+        BOOL shown = FALSE;
+        CHECK(first->IsShown(&shown));
+        std::printf("TSF current candidate verified, window=%d\n", shown);
+        if (send(VK_F6, true) || !matches(L"lambda") ||
+            !CurrentCandidate(ActiveCandidates(manager).Get(), L"lambda")) return 38;
+        // Even if an editor keeps a reference, end-of-list releases its strings.
+        UINT count = 3;
+        CHECK(first->GetCount(&count));
+        if (count || send('D', true) || ActiveCandidates(manager) || send('E', true) ||
+            !matches(L"lambdaで") || send(VK_F7, true) || !matches(L"AWS Lambdaで")) return 39;
         if (send(VK_F9, true) || !matches(L"Lambdaで") || send(VK_F9, true) ||
             !matches(L"AWS Lambdaで") || send(VK_ESCAPE, true)) return 34;
         std::puts("Real TSF: mark, F6-F10, confirm once, cancel and exclusion checks in editor");

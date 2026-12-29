@@ -14,6 +14,8 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
     TfClientId id_ = TF_CLIENTID_NULL;
     ComPtr<ITfSource> source_;
     ComPtr<ITfKeystrokeMgr> keys_;
+    ComPtr<ITfUIElementMgr> ui_;
+    bool allowWindow_ = false;
     DWORD cookie_ = TF_INVALID_COOKIE;
     bool subscribed_ = false;
     bool handling_ = false;
@@ -21,6 +23,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
 
     void Detach() {
         auto old = std::move(state_);
+        if (old) old->HideCandidates();
         if (old && old->Composing())
             KeyEditSession::Request(old, id_, this, 0, false);
     }
@@ -52,7 +55,7 @@ class Service final : public ITfTextInputProcessorEx, public ITfKeyEventSink,
                 *eaten = TRUE;
                 return S_OK;
             }
-            if (!state_) state_ = std::make_shared<TsfComposition>(ctx);
+            if (!state_) state_ = std::make_shared<TsfComposition>(ctx, ui_.Get(), allowWindow_);
             auto current = state_;  // A host callback can synchronously change focus.
             *eaten = KeyEditSession::Request(current, id_, this, key, true) == S_OK;
         } catch (...) {
@@ -91,6 +94,9 @@ public:
         if (id_ != TF_CLIENTID_NULL) return E_UNEXPECTED;
         id_ = id;
         if ((flags & (TF_TMF_SECUREMODE | TF_TMF_CONSOLE)) || !AllowedProcess()) return S_OK;
+        // Candidate UI is optional. Follow UI-less clients' display policy.
+        allowWindow_ = !(flags & TF_TMF_UIELEMENTENABLEDONLY);
+        manager->QueryInterface(IID_PPV_ARGS(&ui_));
         HRESULT hr = manager->QueryInterface(IID_PPV_ARGS(&source_));
         if (SUCCEEDED(hr)) hr = manager->QueryInterface(IID_PPV_ARGS(&keys_));
         if (SUCCEEDED(hr)) hr = source_->AdviseSink(IID_ITfThreadMgrEventSink,
@@ -112,6 +118,7 @@ public:
             source_->UnadviseSink(cookie_);
             cookie_ = TF_INVALID_COOKIE;
         }
+        ui_.Reset();
         keys_.Reset();
         source_.Reset();
         id_ = TF_CLIENTID_NULL;
@@ -197,7 +204,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID) {
     return TRUE;
 }
 STDAPI DllCanUnloadNow() {
-    return uchitsugi::objects == 0 ? S_OK : S_FALSE;
+    return uchitsugi::objects == 0 && uchitsugi::candidateObjects == 0 ? S_OK : S_FALSE;
 }
 STDAPI DllGetClassObject(REFCLSID clsid, REFIID iid, void **out) {
     if (!out) return E_POINTER;

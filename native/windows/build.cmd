@@ -15,7 +15,7 @@ if not exist dist mkdir dist
 cargo build --locked --offline --release --workspace --target %TRIPLE% || exit /b 1
 python tools\notices.py || exit /b 1
 set "CFLAGS=/nologo /std:c++17 /utf-8 /EHsc /W4 /O2 /MT /guard:cf /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0A00 /Inative\include /Fo%BUILD%\\"
-set "LIBS=ole32.lib oleaut32.lib user32.lib advapi32.lib uuid.lib kernel32.lib bcrypt.lib ntdll.lib userenv.lib ws2_32.lib ncrypt.lib dbghelp.lib shell32.lib secur32.lib synchronization.lib"
+set "LIBS=ole32.lib oleaut32.lib user32.lib gdi32.lib advapi32.lib uuid.lib kernel32.lib bcrypt.lib ntdll.lib userenv.lib ws2_32.lib ncrypt.lib dbghelp.lib shell32.lib secur32.lib synchronization.lib"
 set "RUST=target\%TRIPLE%\release\uchitsugi_native.lib"
 powershell -NoProfile -File native\windows\icon.ps1 || exit /b 1
 rc /nologo /fo%BUILD%\resources.res native\windows\resources.rc || exit /b 1
