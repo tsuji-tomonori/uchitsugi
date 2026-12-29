@@ -30,7 +30,7 @@ static LITERAL: LazyLock<Regex> = LazyLock::new(|| {
         r"|[a-z0-9_.\-]+\.\*",               // dotted wildcard
         r"|(?:::[a-z_][a-z0-9_]*)+",         // global C++ namespace
         r"|[a-z_][a-z0-9_]*(?:::[a-z_][a-z0-9_]*)+", // C++ and CloudFormation names
-        r"|[a-z0-9.]*_[a-z0-9_.\-]*",        // snake_case
+        r"|[a-z0-9.\-]*_[a-z0-9_.\-]*",      // snake_case, including dotted/hyphenated prefixes
         r"|[a-z0-9._-]+(?:/[a-z0-9_~.-]+)+",
         r"|(?:[a-z]:\\|[.~]/|/)[^ `]+",                // paths
         r"|[a-z0-9\-]+(?:\.[a-z0-9\-]+)+(?:/[^ `]*)?", // file, domain, version

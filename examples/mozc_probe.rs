@@ -194,7 +194,7 @@ fn main() -> ExitCode {
     }
     if let Some(result) = result {
         let reply = s.accept_japanese(span, &result);
-        if reply.handled {
+        if reply.handled && reply.state.preedit == format!("{result}。") {
             println!("Mozc の第1候補を選択後 {}", reply.state.preedit);
             return ExitCode::SUCCESS;
         }

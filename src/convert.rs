@@ -293,6 +293,103 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
     false
 }
 
+// Only change the order of candidates for an unlocked Japanese segment.
+// The host never supplies surrounding document text. At most two prior
+// segments of the current composition and the following keys are inspected.
+fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
+    if choices.len() < 2 {
+        return;
+    }
+    let previous = before.last().map(Segment::text).unwrap_or_default();
+    let topic = match previous {
+        "を" | "に" | "が" | "は" | "で" | "より" | "も" | "の" => before
+            .iter()
+            .rev()
+            .nth(1)
+            .map(Segment::text)
+            .unwrap_or_default(),
+        _ => previous,
+    };
+    let head = choices[0].as_str();
+    let preferred = match head {
+        "誤字" if matches!(previous, "午前" | "午後") => "五時",
+        "き" if rest.starts_with("wotsuke") || rest.starts_with("wotuke") => "気",
+        "相手"
+            if matches!(
+                topic,
+                "日" | "時間"
+                    | "予定"
+                    | "席"
+                    | "会議室"
+                    | "部屋"
+                    | "明日"
+                    | "今日"
+                    | "午前"
+                    | "午後"
+                    | "週末"
+                    | "今"
+            ) || topic.ends_with("曜日") =>
+        {
+            "空いて"
+        }
+        "相手" if matches!(topic, "窓" | "ドア" | "店" | "ファイル" | "ポート") => {
+            "開いて"
+        }
+        "温かい" | "温かく"
+            if matches!(
+                topic,
+                "気候" | "天気" | "気温" | "外" | "季節" | "冬" | "春"
+            ) || (previous == "より" && matches!(topic, "昨日" | "今日" | "去年" | "先週")) =>
+        {
+            "暖"
+        }
+        "クラス"
+            if previous == "で"
+                && matches!(
+                    topic,
+                    "日本" | "東京" | "大阪" | "地方" | "海外" | "ここ" | "一人"
+                ) =>
+        {
+            "暮らす"
+        }
+        "校正"
+            if matches!(
+                topic,
+                "システム" | "ネットワーク" | "サーバー" | "クラスタ" | "クラスター" | "インフラ"
+            ) =>
+        {
+            "構成"
+        }
+        _ if head.starts_with('取')
+            && previous == "を"
+            && matches!(topic, "写真" | "動画" | "映像" | "ビデオ" | "記念写真") =>
+        {
+            "撮"
+        }
+        "て" if rest.starts_with("wofu") || rest.starts_with("woara") => "手",
+        _ if head.starts_with('降') && matches!(topic, "手" | "首" | "旗" | "番号") => "振",
+        _ if (head.starts_with("おき") || head.starts_with("起き"))
+            && previous.ends_with(['て', 'で']) =>
+        {
+            "おき"
+        }
+        _ if head.starts_with("おき")
+            && (matches!(topic, "朝" | "早く" | "毎朝") || topic.ends_with('時')) =>
+        {
+            "起き"
+        }
+        _ if (head.starts_with('お') || head.starts_with("起き"))
+            && matches!(previous, "を" | "に") =>
+        {
+            "置"
+        }
+        _ => return,
+    };
+    if let Some(pos) = choices.iter().position(|s| s.starts_with(preferred)) {
+        choices[..=pos].rotate_right(1);
+    }
+}
+
 fn decode(
     out: &mut Vec<Segment>,
     keys: &str,
@@ -309,7 +406,15 @@ fn decode(
     });
     let path = search(keys, lower, commit, continuation);
     let mut start = 0;
-    let mut japanese = false;
+    // Rendering resumes after every pinned segment. A locked conversion
+    // still gives a following period Japanese context, including when the
+    // converter returned the whole reading without its punctuation.
+    let mut japanese = out.last().is_some_and(|part| {
+        part.end == base
+            && part.locked
+            && matches!(part.kind, Kind::Japanese | Kind::Kana)
+            && !part.text().is_ascii()
+    });
     while start < keys.len() {
         let (end, edge) = path[start];
         if separator(edge, keys.as_bytes()[start]) {
@@ -472,26 +577,8 @@ fn decode(
                 Edge::Raw => (Kind::Literal, vec![]),
                 Edge::Prefix => (Kind::Partial, vec![]),
             };
-            if choices.first().is_some_and(|s| s == "誤字")
-                && out
-                    .last()
-                    .is_some_and(|s| matches!(s.text(), "午前" | "午後"))
-            {
-                if let Some(pos) = choices.iter().position(|s| s == "五時") {
-                    choices.swap(0, pos);
-                }
-            }
-            // A nearby object can distinguish otherwise homophonous verbs.
-            if kind == Kind::Japanese
-                && choices[0].starts_with('取')
-                && out.last().is_some_and(|s| s.text() == "を")
-                && out.iter().rev().nth(1).is_some_and(|s| {
-                    matches!(s.text(), "写真" | "動画" | "映像" | "ビデオ" | "記念写真")
-                })
-            {
-                if let Some(pos) = choices.iter().position(|s| s.starts_with('撮')) {
-                    choices.swap(0, pos);
-                }
+            if kind == Kind::Japanese {
+                rank_japanese(out, &mut choices, &lower[end..]);
             }
             japanese |= matches!(kind, Kind::Japanese | Kind::Kana);
             let mut segment = Segment::new(base + start, raw, kind, choices);

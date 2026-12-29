@@ -1,4 +1,4 @@
-use uchitsugi::Session;
+use uchitsugi::{Event, Session};
 
 // Keep the original target text, and make every new regression visible.
 // A later improvement can close a known miss without changing expectations.
@@ -64,6 +64,77 @@ fn rank_homophones_without_losing_the_alternative() {
                 .any(|s| s.choices.iter().any(|choice| choice == alternative)),
             "{input}"
         );
+        assert_eq!(editor.key("Enter").commit.unwrap(), expected, "{input}");
+    }
+}
+
+#[test]
+fn paired_japanese_samples_keep_both_written_forms() {
+    let mut count = 0;
+    for line in include_str!("japanese.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let fields: Vec<_> = line.split('\t').collect();
+        let mut editor = Session::default();
+        for c in fields[1].chars() {
+            editor.key(c);
+        }
+        let original = editor.state();
+        let committed = editor.clone().key("Enter").commit.unwrap();
+        let target = fields[3];
+        // Accept only the two known spelling differences, and require the
+        // exact requested spelling to remain available in one selection.
+        assert_eq!(original.preedit, committed, "{}", fields[0]);
+        if committed != target {
+            let variant = match fields[0] {
+                "JP-405" => target.replace("子供", "子ども"),
+                "WORK-409" => target.replace("一度", "いちど"),
+                _ => panic!("{} {}", fields[0], original.preedit),
+            };
+            assert_eq!(original.preedit, variant);
+            let matched = original.segments.iter().enumerate().any(|(segment, part)| {
+                (1..part.choices.len()).any(|choice| {
+                    let mut selected = editor.clone();
+                    selected
+                        .apply(Event::Choose {
+                            revision: original.revision,
+                            segment,
+                            choice,
+                        })
+                        .handled
+                        && selected.key("Enter").commit.as_deref() == Some(target)
+                })
+            });
+            assert!(matched, "{}", fields[0]);
+        } else {
+            count += 1;
+        }
+    }
+    assert!(count >= 38);
+}
+
+#[test]
+fn technical_words_do_not_interrupt_japanese_inflections() {
+    for (input, expected) in [
+        ("NOR", "NOR"),
+        ("NORge-to", "NORゲート"),
+        ("nor", "nor"),
+        ("norimasu", "乗ります"),
+        ("nomimasu", "飲みます"),
+        ("kurasuwotsukuru", "クラスを作る"),
+        ("yoyakushiteokimashita", "予約しておきました"),
+        ("asahayakuokimashita", "朝早く起きました"),
+        ("tewofutta", "手を振った"),
+        ("amegafutta", "雨が降った"),
+        ("uchiawasenoaite", "打ち合わせの相手"),
+        ("nichiyoubihaaiteimasuka", "日曜日は空いていますか"),
+        ("atarashiifairuwotsukureba", "新しいファイルを作れば"),
+    ] {
+        let mut editor = Session::default();
+        for key in input.chars() {
+            editor.key(key);
+        }
         assert_eq!(editor.key("Enter").commit.unwrap(), expected, "{input}");
     }
 }

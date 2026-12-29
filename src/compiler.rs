@@ -257,6 +257,7 @@ fn case_sensitive(name: &str) -> bool {
             | "AS"
             | "AND"
             | "NOT"
+            | "NOR"
             | "FIN"
             | "SYN"
             | "GET"

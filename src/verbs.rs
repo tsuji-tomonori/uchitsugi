@@ -43,6 +43,11 @@ pub(crate) fn dictionary() -> Surfaces {
         add(&last.to_string());
         add(te);
         add(ta);
+        add(&format!("{ta}ら"));
+        add(&format!("{ta}り"));
+        let conditional = if class == "一段" { "れ" } else { e };
+        add(&format!("{conditional}ば"));
+        add(&format!("{a}なければ"));
         for tail in ["ます", "ました", "ません", "ましょう", "たい", "ながら"] {
             add(&format!("{i}{tail}"));
         }

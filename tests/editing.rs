@@ -271,3 +271,19 @@ fn generated_edits_follow_an_independent_ascii_buffer() {
         assert_eq!(state.preedit, display);
     }
 }
+
+#[test]
+fn punctuation_survives_selected_local_conversion() {
+    for (key, suffix) in [(".", "。"), (",", "、"), ("?", "？"), ("!", "！")] {
+        let mut s = Session::default();
+        type_keys(&mut s, "kyouhaiitenkidesu");
+        s.key(key);
+        let span = s.state().readings().remove(0);
+        assert_eq!(span.kana, "きょうはいいてんきです");
+        let reply = s.accept_japanese(&span, "今日は良い天気です");
+        assert!(reply.handled);
+        let expected = format!("今日は良い天気です{suffix}");
+        assert_eq!(reply.state.preedit, expected);
+        assert_eq!(s.key("Enter").commit.unwrap(), expected);
+    }
+}
