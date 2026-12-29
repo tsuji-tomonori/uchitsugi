@@ -229,6 +229,35 @@ fn main() {
         correct.add(key, expected);
     }
     correct.report("正しい表記・別名", verbose);
+    let mut additional = Score::default();
+    for row in include_str!("../data/cloud.tsv")
+        .lines()
+        .chain(include_str!("../data/standards.tsv").lines())
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+    {
+        let mut fields = row.split('\t');
+        let name = fields.nth(1).unwrap();
+        let aliases = fields.next().unwrap();
+        for key in [
+            name.to_ascii_lowercase(),
+            name.to_ascii_lowercase().replace(' ', ""),
+        ]
+        .into_iter()
+        .chain(
+            aliases
+                .split('|')
+                .filter(|v| v.is_ascii() && *v != "-")
+                .map(str::to_owned),
+        ) {
+            if let Some(previous) = known.get(&key) {
+                assert_eq!(previous, name, "別名の衝突 {key}");
+            } else {
+                additional.add(&key, name);
+                known.insert(key, name.to_owned());
+            }
+        }
+    }
+    additional.report("追加クラウドと規格の英字・別名", verbose);
     println!("1打変異の対象 {}語", targets.len());
     let mut groups = BTreeMap::<&str, Score>::new();
     let mut correct_collisions = BTreeSet::new();

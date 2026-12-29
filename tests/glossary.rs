@@ -217,3 +217,30 @@ fn standards_identifiers_have_explicit_editions_and_literal_boundaries() {
         assert_eq!(convert(input), input, "{input}");
     }
 }
+
+#[test]
+fn service_names_are_never_each_others_typos() {
+    for (input, expected) in [
+        ("secretmanager", "Secret Manager"),
+        ("secretsmanager", "AWS Secrets Manager"),
+        ("secretsmanagerwotsukau", "AWS Secrets Managerを使う"),
+        ("secretmanagerwotsukau", "Secret Managerを使う"),
+        ("cloudshell", "AWS CloudShell"),
+        ("googlecloudshell", "Google Cloud Shell"),
+        ("docker compose", "Docker Compose"),
+        ("docker composewotsukau", "Docker Composeを使う"),
+        ("docker compose up -d", "docker compose up -d"),
+        ("docker compose ps", "docker compose ps"),
+        ("azuremaSHinLearningClient", "azuremaSHinLearningClient"),
+        ("a-ruefushi-9110woyomu", "RFC 9110を読む"),
+        ("eichithi-thi-pi-2desu.", "HTTP/2です。"),
+        ("aiesuo-aii-shi-27001wotsukau", "ISO/IEC 27001を使う"),
+        ("ocirote-shon_123", "ocirote-shon_123"),
+        ("o-shi-aifairusutore-ji", "OCI File Storage"),
+        ("ajyu-rumashinra-ningu", "Azure Machine Learning"),
+        ("amazonkyu-bijinesu", "Amazon Q Business"),
+        ("gu-gurukuraudosheru", "Google Cloud Shell"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+}

@@ -1,245 +1,245 @@
-# 2026-12-29.1. 出典ID	規格番号・表記	明示的な別名・読み（|区切り）。数字・版を推測しない。
+# 2026-12-29.2 出典ID	規格番号・表記	明示的な別名・読み（|区切り）。数字・版を推測しない。
 iso	ISO	あいえすおー
 iso	IEC	あいいーしー
-iso	ISO/IEC	isoiec
-iso	ISO/IEC/IEEE	isoiecieee
-iso	ISO 639	iso-639
-iso	ISO 639-1	iso6391
-iso	ISO 3166	iso-3166
-iso	ISO 3166-1	iso31661
-iso	ISO 4217	iso-4217
-iso	ISO 8601	iso-8601
-iso	ISO 8601-1	-
-iso	ISO 8601-2	-
-iso	ISO 9000	iso-9000
-iso	ISO 9001	iso-9001
-iso	ISO 9001:2015	-
-iso	ISO 14001	iso-14001
-iso	ISO 15924	-
-iso	ISO 22301	-
-iso	ISO 31000	-
-iso	ISO 32000-2	-
-iso	ISO/IEC 646	isoiec646
-iso	ISO/IEC 7498-1	isoiec7498-1|iso7498-1
-iso	ISO/IEC 8859-1	isoiec8859-1|iso8859-1
-iso	ISO/IEC 9075	isoiec9075|iso9075
-iso	ISO/IEC 9899	isoiec9899|iso9899
-iso	ISO/IEC 10646	isoiec10646|iso10646
-iso	ISO/IEC 14882	isoiec14882|iso14882
-iso	ISO/IEC 15408	isoiec15408|iso15408
-iso	ISO/IEC 20000-1	isoiec20000-1|iso20000-1
-iso	ISO/IEC 25010	isoiec25010|iso25010
-iso	ISO/IEC 27000	isoiec27000|iso27000
-iso	ISO/IEC 27001	isoiec27001|iso27001|iso-27001|iso 27001
-iso	ISO/IEC 27001:2013	isoiec27001:2013|iso27001:2013
-iso	ISO/IEC 27001:2022	isoiec27001:2022|iso27001:2022
-iso	ISO/IEC 27002	isoiec27002|iso27002
-iso	ISO/IEC 27005	isoiec27005|iso27005
-iso	ISO/IEC 27017	isoiec27017|iso27017
-iso	ISO/IEC 27018	isoiec27018|iso27018
-iso	ISO/IEC 27701	isoiec27701|iso27701
-iso	ISO/IEC 42001	isoiec42001|iso42001
-iso	ISO/IEC 42001:2023	isoiec42001:2023|iso42001:2023
-iso	ISO/IEC/IEEE 12207	isoiecieee12207|iso12207
-iso	ISO/IEC/IEEE 15288	isoiecieee15288|iso15288
-iso	ISO/IEC/IEEE 29119	isoiecieee29119|iso29119
-iso	IEC 61508	-
-iso	IEC 62443	-
+iso	ISO/IEC	isoiec|あいえすおーあいいーしー
+iso	ISO/IEC/IEEE	isoiecieee|あいえすおーあいいーしーあいとりぷるいー
+iso	ISO 639	iso-639|あいえすおー639
+iso	ISO 639-1	iso6391|あいえすおー639の1
+iso	ISO 3166	iso-3166|あいえすおー3166
+iso	ISO 3166-1	iso31661|あいえすおー3166の1
+iso	ISO 4217	iso-4217|あいえすおー4217
+iso	ISO 8601	iso-8601|あいえすおー8601
+iso	ISO 8601-1	あいえすおー8601の1
+iso	ISO 8601-2	あいえすおー8601の2
+iso	ISO 9000	iso-9000|あいえすおー9000
+iso	ISO 9001	iso-9001|あいえすおー9001
+iso	ISO 9001:2015	あいえすおー9001の2015ねんばん
+iso	ISO 14001	iso-14001|あいえすおー14001
+iso	ISO 15924	あいえすおー15924
+iso	ISO 22301	あいえすおー22301
+iso	ISO 31000	あいえすおー31000
+iso	ISO 32000-2	あいえすおー32000の2
+iso	ISO/IEC 646	isoiec646|あいえすおーあいいーしー646|あいえすおー646
+iso	ISO/IEC 7498-1	isoiec7498-1|iso7498-1|あいえすおーあいいーしー7498の1|あいえすおー7498の1
+iso	ISO/IEC 8859-1	isoiec8859-1|iso8859-1|あいえすおーあいいーしー8859の1|あいえすおー8859の1
+iso	ISO/IEC 9075	isoiec9075|iso9075|あいえすおーあいいーしー9075|あいえすおー9075
+iso	ISO/IEC 9899	isoiec9899|iso9899|あいえすおーあいいーしー9899|あいえすおー9899
+iso	ISO/IEC 10646	isoiec10646|iso10646|あいえすおーあいいーしー10646|あいえすおー10646
+iso	ISO/IEC 14882	isoiec14882|iso14882|あいえすおーあいいーしー14882|あいえすおー14882
+iso	ISO/IEC 15408	isoiec15408|iso15408|あいえすおーあいいーしー15408|あいえすおー15408
+iso	ISO/IEC 20000-1	isoiec20000-1|iso20000-1|あいえすおーあいいーしー20000の1|あいえすおー20000の1
+iso	ISO/IEC 25010	isoiec25010|iso25010|あいえすおーあいいーしー25010|あいえすおー25010
+iso	ISO/IEC 27000	isoiec27000|iso27000|あいえすおーあいいーしー27000|あいえすおー27000
+iso	ISO/IEC 27001	isoiec27001|iso27001|iso-27001|iso 27001|あいえすおーあいいーしー27001|あいえすおー27001
+iso	ISO/IEC 27001:2013	isoiec27001:2013|iso27001:2013|あいえすおーあいいーしー27001の2013ねんばん|あいえすおー27001の2013ねんばん
+iso	ISO/IEC 27001:2022	isoiec27001:2022|iso27001:2022|あいえすおーあいいーしー27001の2022ねんばん|あいえすおー27001の2022ねんばん
+iso	ISO/IEC 27002	isoiec27002|iso27002|あいえすおーあいいーしー27002|あいえすおー27002
+iso	ISO/IEC 27005	isoiec27005|iso27005|あいえすおーあいいーしー27005|あいえすおー27005
+iso	ISO/IEC 27017	isoiec27017|iso27017|あいえすおーあいいーしー27017|あいえすおー27017
+iso	ISO/IEC 27018	isoiec27018|iso27018|あいえすおーあいいーしー27018|あいえすおー27018
+iso	ISO/IEC 27701	isoiec27701|iso27701|あいえすおーあいいーしー27701|あいえすおー27701
+iso	ISO/IEC 42001	isoiec42001|iso42001|あいえすおーあいいーしー42001|あいえすおー42001
+iso	ISO/IEC 42001:2023	isoiec42001:2023|iso42001:2023|あいえすおーあいいーしー42001の2023ねんばん|あいえすおー42001の2023ねんばん
+iso	ISO/IEC/IEEE 12207	isoiecieee12207|iso12207|あいえすおーあいいーしーあいとりぷるいー12207|あいえすおー12207
+iso	ISO/IEC/IEEE 15288	isoiecieee15288|iso15288|あいえすおーあいいーしーあいとりぷるいー15288|あいえすおー15288
+iso	ISO/IEC/IEEE 29119	isoiecieee29119|iso29119|あいえすおーあいいーしーあいとりぷるいー29119|あいえすおー29119
+iso	IEC 61508	あいいーしー61508
+iso	IEC 62443	あいいーしー62443
 ieee	IEEE	あいとりぷるいー
-ieee	IEEE 754	ieee-754
-ieee	IEEE 754-2019	-
-ieee	IEEE 802.1Q	ieee8021q
-ieee	IEEE 802.1X	ieee8021x
-ieee	IEEE 802.3	ieee8023
-ieee	IEEE 802.11	ieee80211
-ieee	IEEE 802.11ax	ieee80211ax
-ieee	IEEE 802.11be	ieee80211be
-ieee	IEEE 1003.1	-
+ieee	IEEE 754	ieee-754|あいとりぷるいー754
+ieee	IEEE 754-2019	あいとりぷるいー754の2019ねんばん
+ieee	IEEE 802.1Q	ieee8021q|あいとりぷるいー8021q
+ieee	IEEE 802.1X	ieee8021x|あいとりぷるいー8021x
+ieee	IEEE 802.3	ieee8023|あいとりぷるいー8023
+ieee	IEEE 802.11	ieee80211|あいとりぷるいー80211
+ieee	IEEE 802.11ax	ieee80211ax|あいとりぷるいー80211ax
+ieee	IEEE 802.11be	ieee80211be|あいとりぷるいー80211be
+ieee	IEEE 1003.1	あいとりぷるいー10031
 ieee	POSIX	ぽじっくす
 jis	JIS	じす
-jis	JIS X 0201	jis0201
-jis	JIS X 0208	jis0208
-jis	JIS X 0213	jis0213
-jis	JIS Q 27001	jis27001
-unicode	Unicode	-
-unicode	UTF-8	utf8
-unicode	UTF-16	utf16
-unicode	UTF-16BE	utf16be
-unicode	UTF-16LE	utf16le
-unicode	UTF-32	utf32
-unicode	UTF-32BE	utf32be
-unicode	UTF-32LE	utf32le
-unicode	NFC	-
-unicode	NFD	-
-unicode	NFKC	-
-unicode	NFKD	-
-unicode	BOM	-
-unicode	UAX #15	uax15
-unicode	UAX #29	uax29
+jis	JIS X 0201	jis0201|じすえっくす0201
+jis	JIS X 0208	jis0208|じすえっくす0208
+jis	JIS X 0213	jis0213|じすえっくす0213
+jis	JIS Q 27001	jis27001|じすきゅー27001
+unicode	Unicode	ゆにこーど
+unicode	UTF-8	utf8|ゆーてぃーえふ8|ゆーてぃーえふえいと
+unicode	UTF-16	utf16|ゆーてぃーえふ16
+unicode	UTF-16BE	utf16be|ゆーてぃーえふ16びーいー
+unicode	UTF-16LE	utf16le|ゆーてぃーえふ16えるいー
+unicode	UTF-32	utf32|ゆーてぃーえふ32
+unicode	UTF-32BE	utf32be|ゆーてぃーえふ32びーいー
+unicode	UTF-32LE	utf32le|ゆーてぃーえふ32えるいー
+unicode	NFC	えぬえふしー
+unicode	NFD	えぬえふでぃー
+unicode	NFKC	えぬえふけーしー
+unicode	NFKD	えぬえふけーでぃー
+unicode	BOM	ぼむ|びーおーえむ
+unicode	UAX #15	uax15|ゆーえーえっくす15
+unicode	UAX #29	uax29|ゆーえーえっくす29
 iana	Shift_JIS	shiftjis|shift-jis|sjis|しふとじす
-iana	EUC-JP	eucjp
-iana	ISO-2022-JP	iso2022jp
-iana	US-ASCII	-
-iana	IANA	-
-iana	ICANN	-
+iana	EUC-JP	eucjp|いーゆーしーじぇーぴー
+iana	ISO-2022-JP	iso2022jp|あいえすおー2022じぇーぴー
+iana	US-ASCII	ゆーえすあすきー
+iana	IANA	あいあな
+iana	ICANN	あいきゃん
 ietf	IETF	あいいーてぃーえふ
 ietf	RFC	あーるえふしー
-ietf	BCP 47	-
+ietf	BCP 47	びーしーぴー47
 ietf	TCP/IP	tcpip|てぃーしーぴーあいぴー
-ietf	IPv4	-
-ietf	IPv6	-
-ietf	HTTP/1.0	http10|http1.0
-ietf	HTTP/1.1	http11|http1.1
-ietf	HTTP/2	http2
-ietf	HTTP/3	http3
-ietf	TLS 1.2	tls12
-ietf	TLS 1.3	tls13
-ietf	QUIC	-
-ietf	HTTP/3 over QUIC	http3overquic
-ietf	DNSSEC	-
-ietf	DNS over HTTPS	doh
-ietf	DNS over TLS	-
-ietf	SMTP	-
-ietf	IMAP	-
-ietf	POP3	-
-ietf	FTP	-
-ietf	ICMP	-
-ietf	ICMPv6	-
-ietf	DHCP	-
-ietf	SNMP	-
-ietf	NTP	-
-ietf	OSPF	-
-ietf	SIP	-
+ietf	IPv4	あいぴーぶい4
+ietf	IPv6	あいぴーぶい6
+ietf	HTTP/1.0	http10|http1.0|えいちてぃーてぃーぴー1てん0
+ietf	HTTP/1.1	http11|http1.1|えいちてぃーてぃーぴー1てん1
+ietf	HTTP/2	http2|えいちてぃーてぃーぴー2
+ietf	HTTP/3	http3|えいちてぃーてぃーぴー3
+ietf	TLS 1.2	tls12|てぃーえるえす1てん2
+ietf	TLS 1.3	tls13|てぃーえるえす1てん3
+ietf	QUIC	くいっく
+ietf	HTTP/3 over QUIC	http3overquic|えいちてぃーてぃーぴーすりーおーばーくいっく
+ietf	DNSSEC	でぃーえぬえすせっく
+ietf	DNS over HTTPS	doh|でぃーえぬえすおーばーえいちてぃーてぃーぴーえす
+ietf	DNS over TLS	でぃーえぬえすおーばーてぃーえるえす
+ietf	SMTP	えすえむてぃーぴー
+ietf	IMAP	あいまっぷ
+ietf	POP3	ぽっぷすりー
+ietf	FTP	えふてぃーぴー
+ietf	ICMP	あいしーえむぴー
+ietf	ICMPv6	あいしーえむぴーぶい6
+ietf	DHCP	でぃーえいちしーぴー
+ietf	SNMP	えすえぬえむぴー
+ietf	NTP	えぬてぃーぴー
+ietf	OSPF	おーえすぴーえふ
+ietf	SIP	しっぷぷろとこる|えすあいぴー
 ietf	UUID	ゆーゆーあいでぃー
-ietf	UUIDv4	-
-ietf	UUIDv7	-
-ietf	MIME	-
-ietf	Base64	-
-ietf	JSON Pointer	-
-ietf	JSON Patch	-
-ietf	JSON Web Token	-
-ietf	JSON Web Signature	-
-ietf	JSON Web Key	-
-ietf	JWS	-
-ietf	JWK	-
-ietf	JWKS	-
-ietf	HSTS	-
+ietf	UUIDv4	ゆーゆーあいでぃーぶい4
+ietf	UUIDv7	ゆーゆーあいでぃーぶい7
+ietf	MIME	まいむ
+ietf	Base64	べーす64|べーすろくじゅうよん
+ietf	JSON Pointer	じぇいそんぽいんたー
+ietf	JSON Patch	じぇいそんぱっち
+ietf	JSON Web Token	じぇいそんうぇぶとーくん
+ietf	JSON Web Signature	じぇいそんうぇぶしぐねちゃー
+ietf	JSON Web Key	じぇいそんうぇぶきー
+ietf	JWS	じぇーだぶりゅーえす
+ietf	JWK	じぇーだぶりゅーけー
+ietf	JWKS	じぇーだぶりゅーけーえす
+ietf	HSTS	えいちえすてぃーえす
 w3c	W3C	だぶりゅーすりーしー
-w3c	WCAG	-
-w3c	WCAG 2.0	wcag20
-w3c	WCAG 2.1	wcag21
-w3c	WCAG 2.2	wcag22
-w3c	WAI-ARIA	waiaria
-w3c	WebAuthn	-
-w3c	WebRTC	-
-w3c	SVG	-
-w3c	RDF	-
-w3c	SPARQL	-
-w3c	XML Schema	-
-w3c	JSON-LD	jsonld
-w3c	Content Security Policy	csp
-whatwg	WHATWG	-
-whatwg	HTML Living Standard	-
-whatwg	CORS	-
+w3c	WCAG	だぶりゅーきゃぐ
+w3c	WCAG 2.0	wcag20|だぶりゅーきゃぐ2てん0
+w3c	WCAG 2.1	wcag21|だぶりゅーきゃぐ2てん1
+w3c	WCAG 2.2	wcag22|だぶりゅーきゃぐ2てん2
+w3c	WAI-ARIA	waiaria|うぇいありあ|わいありあ
+w3c	WebAuthn	うぇぶおーすん|うぇぶおーせんてぃけーしょん
+w3c	WebRTC	うぇぶあーるてぃーしー
+w3c	SVG	えすぶいじー
+w3c	RDF	あーるでぃーえふ
+w3c	SPARQL	すぱーくる
+w3c	XML Schema	えっくすえむえるすきーま
+w3c	JSON-LD	jsonld|じぇいそんえるでぃー
+w3c	Content Security Policy	csp|こんてんとせきゅりてぃぽりしー
+whatwg	WHATWG	わっとだぶりゅーじー
+whatwg	HTML Living Standard	えいちてぃーえむえるりびんぐすたんだーど
+whatwg	CORS	こーす|しーおーあーるえす
 ecma	ECMAScript	えくますくりぷと
-ecma	ECMA-262	ecma262
-ecma	ECMA-402	ecma402
-oasis	SAML 2.0	saml2|saml20
+ecma	ECMA-262	ecma262|えくま262
+ecma	ECMA-402	ecma402|えくま402
+oasis	SAML 2.0	saml2|saml20|さむるにてんぜろ|さむる2
 oasis	SAML	さむる
-oasis	MQTT	-
-oasis	AMQP	-
-oidf	OpenID Connect 1.0	oidc1.0
-openapi	OpenAPI Specification	-
-openapi	OpenAPI 3.0	-
-openapi	OpenAPI 3.1	-
-openapi	OpenAPI 3.2	-
-itu	ITU-T	itut
-itu	X.509	x509
-itu	ASN.1	asn1
-itu	H.264	h264
-itu	H.265	h265
-ietf	RFC 20	rfc-20
-ietf	RFC 768	rfc-768
-ietf	RFC 791	rfc-791
-ietf	RFC 792	rfc-792
-ietf	RFC 793	rfc-793
-ietf	RFC 821	rfc-821
-ietf	RFC 822	rfc-822
-ietf	RFC 826	rfc-826
-ietf	RFC 959	rfc-959
-ietf	RFC 1034	rfc-1034
-ietf	RFC 1035	rfc-1035
-ietf	RFC 1122	rfc-1122
-ietf	RFC 1918	rfc-1918
-ietf	RFC 2045	rfc-2045
-ietf	RFC 2068	rfc-2068
-ietf	RFC 2119	rfc-2119
-ietf	RFC 2131	rfc-2131
-ietf	RFC 2328	rfc-2328
-ietf	RFC 2460	rfc-2460
-ietf	RFC 2616	rfc-2616
-ietf	RFC 2821	rfc-2821
-ietf	RFC 2822	rfc-2822
-ietf	RFC 3174	rfc-3174
-ietf	RFC 3339	rfc-3339
-ietf	RFC 3492	rfc-3492
-ietf	RFC 3629	rfc-3629
-ietf	RFC 3986	rfc-3986
-ietf	RFC 4122	rfc-4122
-ietf	RFC 4180	rfc-4180
-ietf	RFC 4234	rfc-4234
-ietf	RFC 4271	rfc-4271
-ietf	RFC 4648	rfc-4648
-ietf	RFC 5234	rfc-5234
-ietf	RFC 5280	rfc-5280
-ietf	RFC 5321	rfc-5321
-ietf	RFC 5322	rfc-5322
-ietf	RFC 5424	rfc-5424
-ietf	RFC 5646	rfc-5646
-ietf	RFC 5789	rfc-5789
-ietf	RFC 5952	rfc-5952
-ietf	RFC 6265	rfc-6265
-ietf	RFC 6455	rfc-6455
-ietf	RFC 6585	rfc-6585
-ietf	RFC 6749	rfc-6749
-ietf	RFC 6750	rfc-6750
-ietf	RFC 6901	rfc-6901
-ietf	RFC 6902	rfc-6902
-ietf	RFC 7159	rfc-7159
-ietf	RFC 7230	rfc-7230
-ietf	RFC 7231	rfc-7231
-ietf	RFC 7232	rfc-7232
-ietf	RFC 7233	rfc-7233
-ietf	RFC 7234	rfc-7234
-ietf	RFC 7235	rfc-7235
-ietf	RFC 7515	rfc-7515
-ietf	RFC 7516	rfc-7516
-ietf	RFC 7517	rfc-7517
-ietf	RFC 7518	rfc-7518
-ietf	RFC 7519	rfc-7519
-ietf	RFC 7540	rfc-7540
-ietf	RFC 7636	rfc-7636
-ietf	RFC 7807	rfc-7807
-ietf	RFC 8174	rfc-8174
-ietf	RFC 8200	rfc-8200
-ietf	RFC 8259	rfc-8259
-ietf	RFC 8288	rfc-8288
-ietf	RFC 8446	rfc-8446
-ietf	RFC 8484	rfc-8484
-ietf	RFC 8725	rfc-8725
-ietf	RFC 8785	rfc-8785
-ietf	RFC 8949	rfc-8949
-ietf	RFC 9000	rfc-9000
-ietf	RFC 9001	rfc-9001
-ietf	RFC 9002	rfc-9002
-ietf	RFC 9110	rfc-9110
-ietf	RFC 9111	rfc-9111
-ietf	RFC 9112	rfc-9112
-ietf	RFC 9113	rfc-9113
-ietf	RFC 9114	rfc-9114
-ietf	RFC 9204	rfc-9204
-ietf	RFC 9293	rfc-9293
-ietf	RFC 9457	rfc-9457
-ietf	RFC 9460	rfc-9460
-ietf	RFC 9562	rfc-9562
-ietf	RFC 9700	rfc-9700
+oasis	MQTT	えむきゅーてぃーてぃー
+oasis	AMQP	えーえむきゅーぴー
+oidf	OpenID Connect 1.0	oidc1.0|おーぷんあいでぃーこねくといってんぜろ
+openapi	OpenAPI Specification	おーぷんえーぴーあいすぺしふぃけーしょん
+openapi	OpenAPI 3.0	おーぷんえーぴーあい3てん0
+openapi	OpenAPI 3.1	おーぷんえーぴーあい3てん1
+openapi	OpenAPI 3.2	おーぷんえーぴーあい3てん2
+itu	ITU-T	itut|あいてぃーゆーてぃー
+itu	X.509	x509|えっくす509
+itu	ASN.1	asn1|えーえすえぬ1
+itu	H.264	h264|えいち264
+itu	H.265	h265|えいち265
+ietf	RFC 20	rfc-20|あーるえふしー20
+ietf	RFC 768	rfc-768|あーるえふしー768
+ietf	RFC 791	rfc-791|あーるえふしー791
+ietf	RFC 792	rfc-792|あーるえふしー792
+ietf	RFC 793	rfc-793|あーるえふしー793
+ietf	RFC 821	rfc-821|あーるえふしー821
+ietf	RFC 822	rfc-822|あーるえふしー822
+ietf	RFC 826	rfc-826|あーるえふしー826
+ietf	RFC 959	rfc-959|あーるえふしー959
+ietf	RFC 1034	rfc-1034|あーるえふしー1034
+ietf	RFC 1035	rfc-1035|あーるえふしー1035
+ietf	RFC 1122	rfc-1122|あーるえふしー1122
+ietf	RFC 1918	rfc-1918|あーるえふしー1918
+ietf	RFC 2045	rfc-2045|あーるえふしー2045
+ietf	RFC 2068	rfc-2068|あーるえふしー2068
+ietf	RFC 2119	rfc-2119|あーるえふしー2119
+ietf	RFC 2131	rfc-2131|あーるえふしー2131
+ietf	RFC 2328	rfc-2328|あーるえふしー2328
+ietf	RFC 2460	rfc-2460|あーるえふしー2460
+ietf	RFC 2616	rfc-2616|あーるえふしー2616
+ietf	RFC 2821	rfc-2821|あーるえふしー2821
+ietf	RFC 2822	rfc-2822|あーるえふしー2822
+ietf	RFC 3174	rfc-3174|あーるえふしー3174
+ietf	RFC 3339	rfc-3339|あーるえふしー3339
+ietf	RFC 3492	rfc-3492|あーるえふしー3492
+ietf	RFC 3629	rfc-3629|あーるえふしー3629
+ietf	RFC 3986	rfc-3986|あーるえふしー3986
+ietf	RFC 4122	rfc-4122|あーるえふしー4122
+ietf	RFC 4180	rfc-4180|あーるえふしー4180
+ietf	RFC 4234	rfc-4234|あーるえふしー4234
+ietf	RFC 4271	rfc-4271|あーるえふしー4271
+ietf	RFC 4648	rfc-4648|あーるえふしー4648
+ietf	RFC 5234	rfc-5234|あーるえふしー5234
+ietf	RFC 5280	rfc-5280|あーるえふしー5280
+ietf	RFC 5321	rfc-5321|あーるえふしー5321
+ietf	RFC 5322	rfc-5322|あーるえふしー5322
+ietf	RFC 5424	rfc-5424|あーるえふしー5424
+ietf	RFC 5646	rfc-5646|あーるえふしー5646
+ietf	RFC 5789	rfc-5789|あーるえふしー5789
+ietf	RFC 5952	rfc-5952|あーるえふしー5952
+ietf	RFC 6265	rfc-6265|あーるえふしー6265
+ietf	RFC 6455	rfc-6455|あーるえふしー6455
+ietf	RFC 6585	rfc-6585|あーるえふしー6585
+ietf	RFC 6749	rfc-6749|あーるえふしー6749
+ietf	RFC 6750	rfc-6750|あーるえふしー6750
+ietf	RFC 6901	rfc-6901|あーるえふしー6901
+ietf	RFC 6902	rfc-6902|あーるえふしー6902
+ietf	RFC 7159	rfc-7159|あーるえふしー7159
+ietf	RFC 7230	rfc-7230|あーるえふしー7230
+ietf	RFC 7231	rfc-7231|あーるえふしー7231
+ietf	RFC 7232	rfc-7232|あーるえふしー7232
+ietf	RFC 7233	rfc-7233|あーるえふしー7233
+ietf	RFC 7234	rfc-7234|あーるえふしー7234
+ietf	RFC 7235	rfc-7235|あーるえふしー7235
+ietf	RFC 7515	rfc-7515|あーるえふしー7515
+ietf	RFC 7516	rfc-7516|あーるえふしー7516
+ietf	RFC 7517	rfc-7517|あーるえふしー7517
+ietf	RFC 7518	rfc-7518|あーるえふしー7518
+ietf	RFC 7519	rfc-7519|あーるえふしー7519
+ietf	RFC 7540	rfc-7540|あーるえふしー7540
+ietf	RFC 7636	rfc-7636|あーるえふしー7636
+ietf	RFC 7807	rfc-7807|あーるえふしー7807
+ietf	RFC 8174	rfc-8174|あーるえふしー8174
+ietf	RFC 8200	rfc-8200|あーるえふしー8200
+ietf	RFC 8259	rfc-8259|あーるえふしー8259
+ietf	RFC 8288	rfc-8288|あーるえふしー8288
+ietf	RFC 8446	rfc-8446|あーるえふしー8446
+ietf	RFC 8484	rfc-8484|あーるえふしー8484
+ietf	RFC 8725	rfc-8725|あーるえふしー8725
+ietf	RFC 8785	rfc-8785|あーるえふしー8785
+ietf	RFC 8949	rfc-8949|あーるえふしー8949
+ietf	RFC 9000	rfc-9000|あーるえふしー9000
+ietf	RFC 9001	rfc-9001|あーるえふしー9001
+ietf	RFC 9002	rfc-9002|あーるえふしー9002
+ietf	RFC 9110	rfc-9110|あーるえふしー9110
+ietf	RFC 9111	rfc-9111|あーるえふしー9111
+ietf	RFC 9112	rfc-9112|あーるえふしー9112
+ietf	RFC 9113	rfc-9113|あーるえふしー9113
+ietf	RFC 9114	rfc-9114|あーるえふしー9114
+ietf	RFC 9204	rfc-9204|あーるえふしー9204
+ietf	RFC 9293	rfc-9293|あーるえふしー9293
+ietf	RFC 9457	rfc-9457|あーるえふしー9457
+ietf	RFC 9460	rfc-9460|あーるえふしー9460
+ietf	RFC 9562	rfc-9562|あーるえふしー9562
+ietf	RFC 9700	rfc-9700|あーるえふしー9700

@@ -131,6 +131,29 @@ fn english(text: &str) -> bool {
 // Only allow an exact name or a following Japanese word, never a path or URL.
 fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     let matched = &lower[range.clone()];
+    // Long vowel marks in an initialism can look like a region when a
+    // number follows (eichi-thi-thi-pi-2). Only a fully registered term
+    // spanning the entire match can override that particular shape.
+    if matched.ends_with(|c: char| c.is_ascii_digit())
+        && matched
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+        && matched.matches('-').count() >= 2
+    {
+        return (range.start.saturating_sub(128)..=range.start)
+            .rev()
+            .any(|at| {
+                DICT.matches(&lower[at..]).any(|(n, node)| {
+                    at + n >= range.end
+                        && matches!(node.entry, Some(Entry::Term(_)))
+                        && (at + n == lower.len()
+                            || matches!(lower.as_bytes()[at + n], b' ' | b',' | b'.' | b'?' | b'!')
+                            || DICT.matches(&lower[at + n..]).any(|(_, following)| {
+                                matches!(following.entry, Some(Entry::Japanese(_)))
+                            }))
+                })
+            });
+    }
     // Only a complete catalog identifier can make a colon or underscore
     // part of a display name. Never open up a service:action, port, or path.
     if (matched.starts_with("iso") && matched.contains(':')) || matched.starts_with("shift_jis") {
@@ -263,12 +286,6 @@ fn literal_span(lower: &str, mut range: Range<usize>) -> Span {
 }
 
 pub(crate) fn spans(lower: &str) -> Vec<Span> {
-    if CODE.is_match(lower) {
-        return vec![Span {
-            range: 0..lower.len(),
-            display: None,
-        }];
-    }
     // English articles and conjunctions can be part of an official name.
     let explicit_name = DICT.matches(lower).any(|(len, n)| {
         matches!(n.entry, Some(Entry::Term(_) | Entry::Brand(_)))
@@ -277,7 +294,9 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
                     .matches(&lower[len..])
                     .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))))
     });
-    if !explicit_name && english(lower) {
+    // "Docker Compose" is a product label in prose. A command with
+    // arguments still remains opaque, as do all keys in a shell context.
+    if !explicit_name && (CODE.is_match(lower) || english(lower)) {
         return vec![Span {
             range: 0..lower.len(),
             display: None,

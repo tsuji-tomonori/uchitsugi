@@ -41,6 +41,11 @@ mod tests {
         let mut counts = BTreeMap::new();
         let mut checked = 0;
         for label in labels() {
+            assert!(
+                !label.aliases.is_ascii(),
+                "読みがない見出し {}",
+                label.display
+            );
             *counts.entry(label.source).or_insert(0) += 1;
             let keys: HashSet<_> = label.keys().chain([label.display.to_owned()]).collect();
             for key in keys {
