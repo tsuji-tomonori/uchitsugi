@@ -179,7 +179,9 @@ fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     }
     // Only a complete catalog identifier can make a colon or underscore
     // part of a display name. Never open up a service:action, port, or path.
-    if (matched.starts_with("iso") && matched.contains(':')) || matched.starts_with("shift_jis") {
+    if ((matched.starts_with("iso") || matched.starts_with("iec")) && matched.contains(':'))
+        || matched.starts_with("shift_jis")
+    {
         return DICT.matches(matched).any(|(len, node)| {
             matches!(node.entry, Some(Entry::Term(_)))
                 && matched[..len].contains([':', '_'])
@@ -239,6 +241,10 @@ pub(crate) struct Span {
 // Only separate known slash/underscore tokens from an unambiguous Japanese
 // continuation. Never split a path, identifier, URL, or version at a mere prefix.
 fn technical_suffix(text: &str) -> bool {
+    clause_after_term(text, false)
+}
+
+fn clause_after_term(text: &str, allow_terms: bool) -> bool {
     let text = text.strip_suffix('.').unwrap_or(text);
     if ![
         "wo", "de", "no", "ni", "to", "ha", "ga", "kara", "desu", "made", "mo",
@@ -249,11 +255,20 @@ fn technical_suffix(text: &str) -> bool {
     {
         return false;
     }
+    known_clause(text, allow_terms)
+}
+
+fn known_clause(text: &str, allow_terms: bool) -> bool {
     let mut rest = text;
     while !rest.is_empty() {
         let Some((used, _)) = DICT
             .matches(rest)
-            .filter(|(_, n)| matches!(n.entry, Some(Entry::Japanese(_))))
+            .filter(|(len, n)| {
+                matches!(n.entry, Some(Entry::Japanese(_)))
+                    || (allow_terms
+                        && matches!(n.entry, Some(Entry::Term(_)))
+                        && rest[..*len].bytes().all(|b| b.is_ascii_alphanumeric()))
+            })
             .last()
         else {
             return false;
@@ -261,6 +276,46 @@ fn technical_suffix(text: &str) -> bool {
         rest = &rest[used..];
     }
     true
+}
+
+// Unit symbols are case sensitive. Use the lowercase copy only to locate
+// a boundary, and retain the original digits, spacing and case verbatim.
+static QUANTITY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"[0-9]+(?:\.[0-9]+)? ?(?:[kmgtpe]i?(?:bits?|bytes?|b)(?:/s|ps)?",
+        r"|[kmgt]?hz|[munp]s|bps|bit/s|b/s)"
+    ))
+    .unwrap()
+});
+
+// Accept only simple clauses of known words, terms and quantities.
+// A possible unit in a path, version or identifier is not a
+// reason to break the protection of the surrounding literal.
+fn quantities(lower: &str) -> Option<Vec<Span>> {
+    let mut found = Vec::new();
+    let mut end = 0;
+    for item in QUANTITY.find_iter(lower) {
+        let before = &lower[end..item.start()];
+        let valid = if end == 0 {
+            before.is_empty()
+                || (["wo", "no", "ni", "ha", "ga", "de", "wa"]
+                    .iter()
+                    .any(|particle| before.ends_with(particle))
+                    && known_clause(before, true))
+        } else {
+            matches!(before, "kara" | "to" | "ha" | "ni" | "de") || clause_after_term(before, true)
+        };
+        if !valid {
+            return None;
+        }
+        end = item.end();
+        found.push(Span {
+            range: item.range(),
+            display: None,
+        });
+    }
+    let tail = &lower[end..];
+    (end > 0 && (tail.is_empty() || clause_after_term(tail, true))).then_some(found)
 }
 
 fn literal_span(lower: &str, mut range: Range<usize>) -> Span {
@@ -325,6 +380,11 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
             display: None,
         }];
     }
+    if lower.bytes().any(|c| c.is_ascii_digit()) {
+        if let Some(measures) = quantities(lower) {
+            return measures;
+        }
+    }
     LITERAL
         .find_iter(lower)
         .map(|m| m.range())
@@ -334,6 +394,7 @@ pub(crate) fn spans(lower: &str) -> Vec<Span> {
 }
 
 pub(crate) fn warm_up() {
+    LazyLock::force(&QUANTITY);
     LazyLock::force(&VERSION);
     LazyLock::force(&CODE);
     LazyLock::force(&REFERENCE);

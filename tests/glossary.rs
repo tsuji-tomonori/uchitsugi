@@ -116,6 +116,27 @@ fn developer_terms_and_context() {
             "AWS Identity and Access Management",
         ),
         ("awscdkv2", "AWS CDK v2"),
+        ("awscliv2", "AWS CLI v2"),
+        ("awscli2deawswotsukau.", "AWS CLI v2でAWSを使う。"),
+        ("awspowershell", "AWS Tools for PowerShell"),
+        ("cloud9", "AWS Cloud9"),
+        ("s3standardianoryoukin", "S3 Standard-IAの料金"),
+        (
+            "s3intelligenttieringwotsukau.",
+            "S3 Intelligent-Tieringを使う。",
+        ),
+        (
+            "s3glacierflexibleretrieval",
+            "S3 Glacier Flexible Retrieval",
+        ),
+        ("Amazon S3 Standard", "Amazon S3 Standard"),
+        ("S3_STANDARD_IA", "S3_STANDARD_IA"),
+        ("GLACIER_IR", "GLACIER_IR"),
+        ("main", "main"),
+        ("Main", "Main"),
+        ("mainburanchinima-jisuru.", "mainブランチにマージする。"),
+        ("mainichiko-dowokaku.", "毎日コードを書く。"),
+        ("mainasunoatai", "マイナスの値"),
         ("awssdkforjavascript", "AWS SDK for JavaScript"),
         ("awssdkforpython", "AWS SDK for Python"),
         ("rdspostgres", "Amazon RDS for PostgreSQL"),
@@ -458,5 +479,63 @@ fn english_vocabulary_does_not_activate_cloud_spelling_correction() {
             other => other,
         };
         assert_eq!(convert(word), expected, "{word}");
+    }
+}
+
+#[test]
+fn quantity_symbols_keep_their_case_space_and_value() {
+    for (input, expected) in [
+        ("iec80000-13:2025", "IEC 80000-13:2025"),
+        ("iec80000-13woyomu", "IEC 80000-13を読む"),
+        ("1GiBto1GBnochigai", "1GiBと1GBの違い"),
+        ("1GiBha1024MiBdesu.", "1GiBは1024MiBです。"),
+        ("1KBto1kBnochigai", "1KBと1kBの違い"),
+        ("10GiBnosutore-ji", "10GiBのストレージ"),
+        ("10 GBnomemori", "10 GBのメモリ"),
+        (
+            "memoriwo8GBkara16GBnifuyasu.",
+            "メモリを8GBから16GBに増やす。",
+        ),
+        ("8GiBnomemorinihenkousuru.", "8GiBのメモリに変更する。"),
+        ("1TBnoSSD", "1TBのSSD"),
+        ("3.5GHznoCPU", "3.5GHzのCPU"),
+        ("cpuha2.5GHzdesu.", "CPUは2.5GHzです。"),
+        ("1Gbpsnokaisen", "1Gbpsの回線"),
+        ("10Gbit/snokaisen", "10Gbit/sの回線"),
+        ("1000Mbpsnotaiikihaba", "1000Mbpsの帯域幅"),
+        ("512MiBwoherasu", "512MiBを減らす"),
+        ("500msdematsu", "500msで待つ"),
+        (
+            "1kibibaitoha1024baitodesu.",
+            "1キビバイトは1024バイトです。",
+        ),
+        (
+            "1kirobaitoha1000baitodesu.",
+            "1キロバイトは1000バイトです。",
+        ),
+        ("gibibaito", "ギビバイト"),
+        ("gigabaito", "ギガバイト"),
+        ("koreha8bittodesu.", "これは8ビットです。"),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+    for input in [
+        "iec80000-13:2030",
+        "1GB",
+        "1Gb",
+        "1kb",
+        "2.5GHz",
+        "1KiB",
+        "noCPU",
+        "report1.5GiB.csv",
+        "8Gbps-series",
+        "8GB_SECRET",
+        "foo1GBnoCPU",
+        "https://example.org/1Gibnomemori",
+        "1KiBnosutore-ji.tar.gz",
+        "git switch main",
+        "aws s3 cp s3://demo/1GB ./1GB",
+    ] {
+        assert_eq!(convert(input), input, "{input}");
     }
 }

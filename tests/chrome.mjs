@@ -100,6 +100,27 @@ try {
   assert.equal(await js(result), 'AWS Lambdaで');
   await press('Escape',27);
   assert.equal(await js('document.querySelector("#raw").value'), '');
+  // Exercise every example through the actual picker and the editable
+  // field, including long cloud names and case-sensitive measurements.
+  await call('Emulation.setDeviceMetricsOverride', {width:360,height:800,deviceScaleFactor:1,mobile:false});
+  const count = await js('document.querySelector("#example").options.length');
+  assert.equal(count, 20);
+  for (let i = count - 1; i >= 0; --i) {
+    const {keys, text} = await js(`(() => {
+      const picker = document.querySelector('#example');
+      picker.selectedIndex = ${i};
+      picker.dispatchEvent(new Event('change'));
+      document.querySelector('#raw').focus();
+      return {...picker.selectedOptions[0].dataset};
+    })()`);
+    await call('Input.insertText', {text:keys});
+    assert.equal(await js('document.querySelector("#raw").value'), keys);
+    assert.equal(await js('document.documentElement.scrollWidth <= window.innerWidth'), true, keys);
+    await press('Enter',13);
+    assert.equal(await js(result), text, keys);
+    assert.match(await js('document.querySelector("#result").textContent'), /確定結果が例と一致/);
+  }
+  console.log('Chrome offline: verified', count, 'examples with the picker at 360px');
   // The verification tab listens for browser-generated composition events.
   // Chrome supplies the synthetic composition, independently of Uchitsugi.
   await js('document.querySelector("#imeTab").click(); document.querySelector("#editor").focus()');

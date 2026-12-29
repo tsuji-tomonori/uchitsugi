@@ -6,17 +6,18 @@
 
 同梱の [76語](../reference/terms.json) と [AWS の追加語](../data/aws.json) のうち AWS 関連の61表示には、[個別の確認先と長い名称](../data/aws-sources.tsv) を付けています。例えば [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) と長い名称 Amazon Simple Storage Service を保持し、`s3:GetObject` や `s3://demo/path` は原文のままにします。追加のカタカナ読みは [readings.tsv](../data/readings.tsv) にあります。
 
-[cloud.tsv](../data/cloud.tsv) には次の292表記を収録しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
+[cloud.tsv](../data/cloud.tsv) には次の306表記を収録しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
 
 | 出典 ID | 表記数 | 主な確認先 | 入力例 |
 |---|---:|---|---|
-| aws | 104 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)、[AWS Management Console](https://aws.amazon.com/console/) | `sagemakerai` → Amazon SageMaker AI |
+| aws | 118 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)、[AWS Management Console](https://aws.amazon.com/console/) | `sagemakerai` → Amazon SageMaker AI |
 | google | 69 | [Google Cloud 製品](https://cloud.google.com/products)、[Compute Engine](https://cloud.google.com/compute)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
 | oci | 51 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
 | azure | 68 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
 
 - AWS の長い名称17件は、空白なしの英字でも入力できます。`awsidentityandaccessmanagement` は [AWS Identity and Access Management](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) です。`AWS IAM` は長い名称を、旧称 [AWS Single Sign-On](https://aws.amazon.com/blogs/security/introducing-aws-single-sign-on/) や `AWS SSO` は AWS IAM Identity Center を候補に出します。
 - [AWS SDK の言語別名称](https://docs.aws.amazon.com/sdkref/latest/guide/overview.html) は、例えば `awssdkpython` で [AWS SDK for Python](https://aws.amazon.com/sdk-for-python/)、`awssdkjsv3` で [AWS SDK for JavaScript v3](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/welcome.html) と入力できます。`rdspostgres` は [Amazon RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/)、`rdsdb2` は [Amazon RDS for Db2](https://aws.amazon.com/rds/db2/) です。`boto3.client('s3')` や [CDK コマンド](https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd.html) の `cdk diff` は原文を保ちます。
+- [S3 のストレージクラス](https://aws.amazon.com/s3/storage-classes/) では `s3standardia` → S3 Standard-IA、`s3intelligenttiering` → S3 Intelligent-Tiering と入力できます。`GLACIER_IR` 等の識別子は保持します。[AWS CLI v2](https://aws.amazon.com/blogs/developer/aws-cli-v2-is-now-generally-available/)、[AWS CLI version 2](https://docs.aws.amazon.com/cli/latest/userguide/cliv2-migration.html)、[AWS Tools for PowerShell](https://aws.amazon.com/powershell/)、[AWS Cloud9](https://aws.amazon.com/cloud9/) も含みます。
 - 追加したクラウド・規格の全表記に読みを付けています。`ajyu-rumashinra-ningu` は Azure Machine Learning、`o-shi-aifairusutore-ji` は OCI File Storage です。
 - `ECS`、`EKS`、`ECR` は初期仕様どおり、それぞれに対応する Amazon 表記へ展開します。大文字の `GKE`、`AKS`、`OKE` などはそのままにして正式名を候補に残します。短い略称には誤打での置換を適用しません。
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
@@ -39,7 +40,7 @@
 
 ## 情報工学
 
-[cs-doc の固定版](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) から序章・第1〜9章・付録の本文と用語ファイル、計23ファイルにある用語の見出しを採用しました。重複を除いた [958見出しと章番号・読み](../data/cs-doc.tsv) を収録しています。見出し指定のない本文中の全単語は対象外です。[関連用語661件](../data/related.tsv) は分野別に独自に追加した表記と読みで、章番号は参照分野です。文や説明の転記はありません。
+[cs-doc の固定版](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) から序章・第1〜9章・付録の本文と用語ファイル、計23ファイルにある用語の見出しを採用しました。重複を除いた [958見出しと章番号・読み](../data/cs-doc.tsv) を収録しています。見出し指定のない本文中の全単語は対象外です。[関連用語700件](../data/related.tsv) は分野別に独自に追加した表記と読みで、章番号は参照分野です。文や説明の転記はありません。
 
 | 打鍵 | 候補・表示 |
 |---|---|
@@ -57,10 +58,11 @@
 
 ## 国際規格・通信規約・文字コード
 
-[standards.tsv](../data/standards.tsv) は情報工学で参照する規格・仕様・プロトコル・文書番号・関連指針・慣用表記の260件を扱います。各仕様の原文、法令の全文、国際条約の解釈や適合性の判定は扱いません。RFC には旧文書や標準以外の文書も含まれます。[RFC Editor の索引](https://www.rfc-editor.org/rfc-index/) で個別の状態を確認できます。
+[standards.tsv](../data/standards.tsv) は情報工学で参照する規格・仕様・プロトコル・文書番号・関連指針・慣用表記の262件を扱います。各仕様の原文、法令の全文、国際条約の解釈や適合性の判定は扱いません。RFC には旧文書や標準以外の文書も含まれます。[RFC Editor の索引](https://www.rfc-editor.org/rfc-index/) で個別の状態を確認できます。
 
 | 出典 ID | 確認先と対象例 |
 |---|---|
+| iec | [IEC 80000-13:2025](https://webstore.iec.ch/en/publication/87379) の文書番号。情報科学と技術で用いる量と単位 |
 | iso | [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)、[ISO/IEC 27001](https://www.iso.org/standard/27001)、[ISO/IEC 42001](https://www.iso.org/standard/42001)、[ISO 3166](https://www.iso.org/iso-3166-country-codes.html) など |
 | ieee、itu | [IEEE 754](https://standards.ieee.org/ieee/754/6210/)、[IEEE 802.11](https://www.ieee802.org/11/)、[ITU-T 勧告](https://www.itu.int/rec/T-REC/en) |
 | ietf | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)、[RFC 8259](https://www.rfc-editor.org/info/rfc8259/)、[RFC 8446](https://www.rfc-editor.org/info/rfc8446/) など |
@@ -70,6 +72,20 @@
 | nist、pci | [NIST CSF](https://www.nist.gov/cyberframework)、[NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)、[FIPS 180-4 の表記](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)、[PCI DSS v4.0.1](https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1) など。米国の指針や業界規格も関連語として扱います |
 
 `iso27001` → ISO/IEC 27001、`iso27001:2013` → ISO/IEC 27001:2013、`rfc9110woyomu` → RFC 9110を読む、`ieee80211ax` → IEEE 802.11ax。`aiesuo-aii-shi-27001wotsukau` で「ISO/IEC 27001を使う」、`a-ruefushi-9110woyomu` で「RFC 9110を読む」にも変換できます。`iso 27002:2022` は [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html)、`sha256` は SHA-256 です。未登録の `iso27001:2099`、`rfc999999`、ファイルパス `HTTP/3/test` は保持します。
+
+### 入力した単位を維持する
+
+[SI 接頭語](https://www.bipm.org/en/measurement-units/si-prefixes/) と [2進接頭語](https://physics.nist.gov/cuu/Units/binary.html) に対応する読みを区別します。例えば `kirobaito` → キロバイト、`kibibaito` → キビバイトです。1 kB は1,000バイト、1 KiB は1,024バイトです。
+
+数値に付く単位は元の数字、空白、大文字と小文字を保持します。単位の換算や規格適合性の判定は行いません。日常的な表記や慣用表記も対象にしています。
+
+| 入力 | 確定 |
+|---|---|
+| `1GiBto1GBnochigai` | 1GiBと1GBの違い |
+| `10 GBnomemori` | 10 GBのメモリ |
+| `memoriwo8GBkara16GBnifuyasu.` | メモリを8GBから16GBに増やす。 |
+| `3.5GHznoCPU` | 3.5GHzのCPU |
+| `10Gbit/snokaisen` | 10Gbit/sの回線 |
 
 ## 一般語
 

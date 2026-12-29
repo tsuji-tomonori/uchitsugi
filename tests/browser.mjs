@@ -42,7 +42,7 @@ const cases = JSON.parse(read('tests/cases.json'));
 const samples = Array.from(html.matchAll(/data-keys="([^"]+)" data-text="([^"]+)"/g),
   ([, keys, expected]) => ({id:keys, keys, expected}));
 assert.equal(cases.length, 68);
-assert.ok(samples.length >= 14);
+assert.equal(samples.length, 20);
 for (const row of [...cases,...samples]) test(row);
 send({op:'focus',context:'protected'});
 assert.equal(send({op:'key',key:'x'}).raw, '');

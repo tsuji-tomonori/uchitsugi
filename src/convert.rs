@@ -549,7 +549,8 @@ fn decode(
             || out
                 .last()
                 .is_some_and(|p| p.end == base + start && p.kind == Kind::Suggestion))
-            && matches!(&keys[start..limit], "no" | "to");
+            && matches!(&keys[start..end], "no" | "to")
+            && (end == limit || (path[end].0 == limit && matches!(path[end].1, Edge::Term(_))));
         if !attached && keep_word(keys, lower, &path, start..limit, commit) {
             out.push(Segment::new(
                 base + start,

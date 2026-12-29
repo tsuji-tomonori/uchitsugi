@@ -1,4 +1,4 @@
-# 2026-12-30.2 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
+# 2026-12-30.3 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
 # 完全な表示名と空白を詰めた英字は自動登録。公式表示と略称、旧表記を混同しない。
 aws	Amazon Web Services	あまぞんうぇぶさーびす
 aws	Amazon SageMaker	sagemaker|せーじめーかー|せいじめーかー
@@ -22,6 +22,16 @@ aws	Amazon CloudWatch Alarms	cloudwatchalarms|くらうどうぉっちあらー�
 aws	Amazon CloudWatch Logs Insights	cloudwatchlogsinsights|cloudwatch logs insights|くらうどうぉっちろぐすいんさいつ
 aws	Amazon S3 Glacier	s3glacier|s3 glacier|えすすりーぐれいしゃー
 aws	Amazon S3 Express One Zone	s3expressonezone|えすすりーえくすぷれすわんぞーん
+aws	S3 Standard	s3すたんだーど|えすすりーすたんだーど
+aws	S3 Standard-IA	s3standardia|えすすりーすたんだーどあいえー
+aws	S3 One Zone-IA	s3onezoneia|えすすりーわんぞーんあいえー
+aws	S3 Intelligent-Tiering	s3intelligenttiering|えすすりーいんてりじぇんとてぃありんぐ
+aws	S3 Glacier Instant Retrieval	s3ぐれいしゃーいんすたんとりとりーばる
+aws	S3 Glacier Flexible Retrieval	s3ぐれいしゃーふれきしぶるりとりーばる
+aws	S3 Glacier Deep Archive	s3ぐれいしゃーでぃーぷあーかいぶ
+aws	Amazon S3 Standard	あまぞんえすすりーすたんだーど
+aws	Amazon S3 Intelligent-Tiering	amazons3intelligenttiering|あまぞんえすすりーいんてりじぇんとてぃありんぐ
+aws	Amazon S3 Glacier Deep Archive	あまぞんえすすりーぐれいしゃーでぃーぷあーかいぶ
 aws	Amazon EKS Anywhere	eksanywhere|いーけーえすえにうぇあ
 aws	Amazon ECS Anywhere	ecsanywhere|いーしーえすえにうぇあ
 aws	Amazon VPC Lattice	vpclattice|ぶいぴーしーらてぃす
@@ -79,6 +89,10 @@ aws	AWS SSO	えーだぶりゅーえすえすえすおー
 aws	AWS Single Sign-On	awssinglesignon|えーだぶりゅーえすしんぐるさいんおん
 aws	AWS CDK v2	cdkv2|えーだぶりゅーえすしーでぃーけーぶいつー
 aws	AWS CDK CLI	cdkcli|しーでぃーけーしーえるあい
+aws	AWS CLI v2	awscli2|えーだぶりゅーえすしーえるあいぶいつー
+aws	AWS CLI version 2	えーだぶりゅーえすしーえるあいばーじょんつー
+aws	AWS Tools for PowerShell	awspowershell|えーだぶりゅーえすつーるずふぉーぱわーしぇる
+aws	AWS Cloud9	cloud9|くらうどないん
 aws	AWS Toolkit for Visual Studio Code	awstoolkitforvscode|えーだぶりゅーえすつーるきっとふぉーぶいえすこーど
 aws	AWS SDK	えーだぶりゅーえすえすでぃーけー|awsえすでぃーけー
 aws	AWS SDK for Python	awssdkpython|awsえすでぃーけーふぉーぱいそん
