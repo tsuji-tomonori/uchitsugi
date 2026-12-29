@@ -64,6 +64,10 @@ int main(int argc, const char **argv) {
             @try {
                 TEST(!Apply(Install, bundle, folder, YES));
                 TEST(Registered() && OurApp(installed));
+                NSString *bom = @"Contents/Resources/NOTICES/uchitsugi.cdx.json";
+                NSData *expected = [NSData dataWithContentsOfURL:[bundle URLByAppendingPathComponent:bom]];
+                NSData *actual = [NSData dataWithContentsOfURL:[installed URLByAppendingPathComponent:bom]];
+                TEST(expected.length && [expected isEqualToData:actual]);
                 TEST(ServerStarts(installed));
                 puts("Installed InputMethodKit server started");
                 TEST(!Apply(Install, bundle, folder, YES));

@@ -33,7 +33,11 @@ Source: "..\..\target\windows\Uchitsugi.dll"; DestDir: "{app}\versions\{#UchiIma
 Source: "..\..\target\x86_64-pc-windows-msvc\release\uchitsugi.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\tools\try.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "windows.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\target\notices\*"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+Source: "..\..\target\notices\THIRD-PARTY.txt"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+Source: "..\..\target\notices\Mozc-LICENSE.txt"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+Source: "..\..\target\notices\dependencies.json"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+Source: "..\..\target\notices\uchitsugi.cdx.json"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+Source: "..\..\target\notices\COPYRIGHT-library.html"; DestDir: "{app}\NOTICES"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Run]
 Filename: "{app}\Settings.exe"; Parameters: "--enable-quiet"; Flags: runasoriginaluser waituntilterminated skipifsilent

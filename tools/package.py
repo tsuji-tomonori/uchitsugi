@@ -11,6 +11,8 @@ import tempfile
 import tomllib
 import zipfile
 
+import sbom
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 NAME = f"uchitsugi-ime-{VERSION}-offline.zip"
@@ -43,11 +45,11 @@ src/lexicon.rs src/lib.rs src/main.rs src/protect.rs src/session.rs src/typo.rs 
 tests/README.md tests/ScreenLatency.java tests/ScreenTest.java tests/additional.tsv
 tests/baseline.mjs tests/browser.mjs tests/chrome.mjs tests/cases.json tests/cases.rs tests/cli.rs tests/composition.rs
 tests/editing.rs tests/engineering.tsv tests/glossary.rs tests/guards.rs tests/japanese.tsv tests/native.cpp tests/offline_hosts.c
-tests/starter.sha256 tests/terminal.py tests/validation.tsv tests/workday.rs
+tests/sbom.py tests/starter.sha256 tests/terminal.py tests/validation.tsv tests/workday.rs
 tests/workday.tsv
 tests/windows/Editor.cs tests/windows/build.cmd tests/windows/profile.cpp
 tools/Uchitsugi.java tools/browser.py tools/check_cs_doc.py tools/live.py tools/mozc_lexicon.py
-tools/notices.py tools/package.py tools/try.html tools/verify.py
+tools/notices.py tools/package.py tools/sbom.py tools/try.html tools/verify.py
 """.split()
 CONFIG = b"""[net]
 offline = true
@@ -83,6 +85,9 @@ def verify(archive):
             if not Path(crate["manifest_path"]).resolve().is_relative_to(expected.resolve()):
                 raise ValueError(f"Unexpected build input: {crate['name']}")
         subprocess.run([sys.executable, "tools/notices.py"], cwd=source, env=env, check=True)
+        subprocess.run([sys.executable, "tests/sbom.py"], cwd=source, env=env, check=True)
+        if (source / sbom.FILENAME).read_bytes() != (source / "target/notices" / sbom.FILENAME).read_bytes():
+            raise ValueError("SBOM differs after rebuilding from vendored sources")
         subprocess.run(["cargo", "test", "--workspace", "--all-targets", "--offline", "--locked"],
                        cwd=source, env=env, check=True)
 
@@ -99,6 +104,7 @@ def main():
         tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")[:-1])
         if tracked != set(FILES):
             raise ValueError(f"Review archive allowlist: {sorted(tracked ^ set(FILES))}")
+    subprocess.run([sys.executable, "tools/notices.py"], check=True)
     Path("target").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir="target") as work:
         vendor = Path(work, "vendor")
@@ -113,6 +119,7 @@ def main():
                     raise ValueError(name)
                 add(archive, name, src.read_bytes(), 0o755 if name.endswith((".py", ".sh")) else 0o644)
             add(archive, ".cargo/config.toml", CONFIG)
+            add(archive, sbom.FILENAME, (ROOT / "target/notices" / sbom.FILENAME).read_bytes())
             for file in sorted(vendor.rglob("*")):
                 if file.is_symlink():
                     raise ValueError(file)

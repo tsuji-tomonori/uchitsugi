@@ -20,6 +20,11 @@ try {
         if ((Get-FileHash "$folder\try.html").Hash -ne (Get-FileHash '.\tools\try.html').Hash) {
             throw 'Missing or incorrect IME verification page'
         }
+        foreach ($name in 'uchitsugi.cdx.json', 'dependencies.json', 'Mozc-LICENSE.txt', 'THIRD-PARTY.txt') {
+            if ((Get-FileHash "$folder\NOTICES\$name").Hash -ne (Get-FileHash "target\notices\$name").Hash) {
+                throw "Unexpected notice or SBOM $name"
+            }
+        }
         $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{2820F649-3156-420A-809D-0367E522BAFF}'
         if (!(Test-Path $tip)) { throw 'Missing TSF profile' }
         $key = 'HKLM:\SOFTWARE\Classes\CLSID\{2820F649-3156-420A-809D-0367E522BAFF}\InprocServer32'

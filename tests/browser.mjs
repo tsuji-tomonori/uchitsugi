@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const read = file => readFileSync(file, 'utf8');
+assert.equal(read('dist/web/NOTICES/uchitsugi.cdx.json'), read('target/notices/uchitsugi.cdx.json'));
 const html = read('dist/web/Uchitsugi.html');
 const script = html.split('<script>')[1].split('</script>')[0];
 const sha = createHash('sha256').update(script).digest('base64');

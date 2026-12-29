@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+import sbom
+
 ROOT = Path(__file__).resolve().parents[1]
 TRIPLE = "wasm32-unknown-unknown"
 OUT = ROOT / "dist" / "web"
@@ -41,7 +43,7 @@ def main():
     (OUT / (trial.name + ".sha256")).write_bytes((checksum + "\n").encode("ascii"))
     notices = OUT / "NOTICES"
     notices.mkdir(exist_ok=True)
-    for name in ["THIRD-PARTY.txt", "Mozc-LICENSE.txt", "dependencies.json", "COPYRIGHT-library.html"]:
+    for name in [sbom.FILENAME, "THIRD-PARTY.txt", "Mozc-LICENSE.txt", "dependencies.json", "COPYRIGHT-library.html"]:
         source = Path("target/notices", name)
         if source.is_file():
             shutil.copyfile(source, notices / name)

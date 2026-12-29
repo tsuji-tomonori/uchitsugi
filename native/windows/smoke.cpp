@@ -94,6 +94,7 @@ static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *key
             return 24;
         }
         if (send(VK_BACK, true) || send('E', true) || send(VK_F10, true) ||
+            store->text != L"🙂lambdade後" || send(VK_F6, true) || send(VK_F7, true) ||
             store->text != L"🙂lambdade後" || send(VK_F10, true)) return 25;
         if (send(VK_RETURN, true) || send(VK_RETURN, false) || store->ended != 1) return 26;
         if (send('X', true) || send(VK_ESCAPE, true) || store->ended != 2) return 27;
@@ -108,6 +109,8 @@ static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *key
         if (!matches(L"AWS Lambda") || send(VK_F8, true) || !matches(L"lamdba") ||
             send(VK_F8, true) || !matches(L"AWS Lambda") || send(VK_ESCAPE, true)) return 31;
         for (const char *k = "LAMBDA"; *k; ++k) if (send(*k, true)) return 32;
+        const auto previousEdits = store->edits;
+        if (send(VK_F7, true) || previousEdits != store->edits || !matches(L"AWS Lambda")) return 40;
         HWND focusedBefore = GetFocus();
         if (ActiveCandidates(manager) || send(VK_F6, true) || !matches(L"Lambda")) return 33;
         auto first = ActiveCandidates(manager);

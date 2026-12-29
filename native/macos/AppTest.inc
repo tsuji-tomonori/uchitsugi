@@ -90,12 +90,15 @@ static int TestComposition(void) {
     engine.simulatedSecure = NO;
     VERIFY(!Type(engine, view, 'v', NSEventModifierFlagCommand));
     VERIFY(!Type(engine, view, 13, 0));
+    VERIFY(!Type(engine, view, NSF6FunctionKey, 0) && !Type(engine, view, NSF7FunctionKey, 0));
     for (const char *key = "lamdba"; *key; ++key) VERIFY(Type(engine, view, *key, 0));
     VERIFY([view.string isEqualToString:@"🙂AWS Lambda後"]);
     VERIFY(Type(engine, view, NSF8FunctionKey, 0) && [view.string isEqualToString:@"🙂lamdba後"]);
     VERIFY(Type(engine, view, NSF8FunctionKey, 0) && [view.string isEqualToString:@"🙂AWS Lambda後"]);
     VERIFY(Type(engine, view, 27, 0));
     for (const char *key = "lambda"; *key; ++key) VERIFY(Type(engine, view, *key, 0));
+    VERIFY(Type(engine, view, NSF7FunctionKey, 0) && ![engine candidatePanel]);
+    VERIFY(view.hasMarkedText && [view.string isEqualToString:@"🙂AWS Lambda後"]);
     VERIFY(Type(engine, view, NSF6FunctionKey, 0) && [view.string isEqualToString:@"🙂Lambda後"]);
     @autoreleasepool {
         NSPanel *panel = [engine candidatePanel];

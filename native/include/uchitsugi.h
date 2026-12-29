@@ -30,6 +30,7 @@ void uchi_destroy(UchiSession *s);
    Do not call prepare with a protected key, shortcut, or pasted text. */
 void uchi_focus(UchiSession *s, uint32_t allow_prose);
 /* Printable ASCII 32..126 or UchiKey. 0 = do not consume the key.
+   UCHI_NONE means consume without changing text (e.g. F7 with no lock).
    On success, the UTF-16 buffer is borrowed until resolve/focus/destroy.
    Copy it before invoking reentrant OS APIs. */
 uint32_t uchi_prepare(UchiSession *s, uint32_t key, UchiFrame *frame);

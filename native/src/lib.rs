@@ -88,34 +88,43 @@ impl UchiSession {
         if !self.enabled || self.pending.is_some() {
             return None;
         }
-        let command = event(&self.live, key)?;
+        let command = event(&self.live, key);
         // Only an explicit candidate key can request a menu. The key offset
         // stays stable when pinning a segment changes its neighbours.
         let selected = match &command {
-            Event::Choose { segment, .. } => Some(self.live.state().segments[*segment].start),
+            Some(Event::Choose { segment, .. }) => Some(self.live.state().segments[*segment].start),
             _ => None,
         };
         let mut next = self.live.clone();
-        let Reply {
-            handled,
-            commit,
-            cancelled,
-            state,
-        } = next.apply(command);
-        if !handled {
-            return None;
-        }
-        let (action, value) = if let Some(text) = commit.as_ref() {
-            (2, text.as_str())
-        } else if cancelled {
-            (3, "")
-        } else if !state.raw.is_empty() {
-            (1, state.preedit.as_str())
+        let (action, text) = if let Some(command) = command {
+            let Reply {
+                handled,
+                commit,
+                cancelled,
+                state,
+            } = next.apply(command);
+            if !handled {
+                return None;
+            }
+            if let Some(value) = commit {
+                (2, value.encode_utf16().collect::<Vec<u16>>())
+            } else if cancelled {
+                (3, Vec::new())
+            } else if !state.raw.is_empty() {
+                (1, state.preedit.encode_utf16().collect())
+            } else {
+                (0, Vec::new())
+            }
+        } else if matches!(key, 137 | 138) && !self.live.state().raw.is_empty() {
+            // During composition the OS has already routed F6/F7 to us.
+            // If there is no eligible segment, do not move browser focus
+            // or trigger an editor shortcut. Leave the host mark untouched.
+            (0, Vec::new())
         } else {
-            (0, "")
+            return None;
         };
+        let state = next.state();
         let [anchor, cursor] = state.selection;
-        let text: Vec<u16> = value.encode_utf16().collect();
         self.ticket = self.ticket.checked_add(1)?;
         let frame = UchiFrame {
             ticket: self.ticket,

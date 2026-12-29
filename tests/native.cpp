@@ -15,7 +15,7 @@ static std::u16string apply(UchiSession *session, uint32_t key, UchiAction actio
     const uint16_t *candidate = nullptr;
     assert(!uchi_candidate(session, frame.ticket + 1, 0, &candidate) && !candidate);
     assert(!uchi_candidate(session, frame.ticket, SIZE_MAX, &candidate) && !candidate);
-    if (key == UCHI_NEXT) {
+    if (key == UCHI_NEXT && action == UCHI_MARK) {
         size_t length = uchi_candidate(session, frame.ticket, 0, &candidate);
         assert(length && std::u16string(candidate, candidate + length) == text);
         length = uchi_candidate(session, frame.ticket, 1, &candidate);
@@ -35,7 +35,12 @@ int main() {
     UchiFrame frame{};
     assert(!uchi_prepare(s, 'l', &frame));
     uchi_focus(s, 1);
-    for (auto key : std::string("lambd")) apply(s, key, UCHI_MARK);
+    assert(!uchi_prepare(s, UCHI_NEXT, &frame));
+    assert(!uchi_prepare(s, UCHI_UNLOCK, &frame));
+    assert(apply(s, 'l', UCHI_MARK) == u"l");
+    apply(s, UCHI_NEXT, UCHI_NONE);
+    apply(s, UCHI_UNLOCK, UCHI_NONE);
+    for (auto key : std::string("ambd")) apply(s, key, UCHI_MARK);
     assert(apply(s, 'a', UCHI_MARK, false) == u"AWS Lambda");
     assert(apply(s, 'a', UCHI_MARK) == u"AWS Lambda");
     assert(apply(s, UCHI_NEXT, UCHI_MARK, false) == u"Lambda");
@@ -45,6 +50,8 @@ int main() {
     apply(s, 'd', UCHI_MARK);
     assert(apply(s, 'e', UCHI_MARK) == u"AWS Lambdaで");
     assert(apply(s, UCHI_RAW, UCHI_MARK) == u"lambdade");
+    apply(s, UCHI_NEXT, UCHI_NONE);
+    apply(s, UCHI_UNLOCK, UCHI_NONE);
     apply(s, UCHI_RAW, UCHI_MARK);
     apply(s, UCHI_BACKSPACE, UCHI_MARK);
     apply(s, 'e', UCHI_MARK);

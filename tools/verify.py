@@ -79,6 +79,7 @@ def main():
     if args.mozc_source:
         run(sys.executable, "tools/mozc_lexicon.py", str(args.mozc_source))
     run(sys.executable, "tools/notices.py")
+    run(sys.executable, "tests/sbom.py")
     run("node", "tests/baseline.mjs")
     run("cargo", "fmt", "--all", "--", "--check")
     cargo("clippy", "--workspace", "--all-targets", "--", "-D", "warnings")

@@ -6,6 +6,8 @@ import json
 import subprocess
 import tomllib
 
+import sbom
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "target" / "notices"
 
@@ -16,9 +18,10 @@ def main():
     versions = {(dep["name"], dep["version"]): dep for dep in packages}
     metadata = subprocess.check_output(
         ["cargo", "metadata", "--format-version=1", "--offline", "--locked"], cwd=ROOT)
+    metadata = json.loads(metadata)
     notices = ["Uchitsugi IME | Rust dependencies (including build and test dependencies)"]
     manifest = []
-    for crate in sorted(json.loads(metadata)["packages"], key=lambda c: c["id"]):
+    for crate in sorted(metadata["packages"], key=lambda c: c["id"]):
         if crate["source"] is None:
             continue
         name, version = crate["name"], crate["version"]
@@ -48,7 +51,7 @@ def main():
     lexicon = ROOT / "data/mozc"
     dictionary = {
         "name": "Mozc open source dictionary (selected word forms)",
-        "source": "https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss",
+        "source": sbom.SOURCES["data/mozc/general.tsv"],
         "sha256": hashlib.sha256((lexicon / "general.tsv").read_bytes()).hexdigest(),
         "license_file": "Mozc-LICENSE.txt",
     }
@@ -59,7 +62,9 @@ def main():
     (OUT / "dependencies.json").write_text(
         json.dumps(inventory, indent=2) + "\n", encoding="utf-8")
     (OUT / "THIRD-PARTY.txt").write_text("\n\n".join(notices), encoding="utf-8")
-    print(f"Collected notices for {len(manifest)} crates")
+    (OUT / sbom.FILENAME).write_bytes(sbom.build(metadata, versions))
+    print(f"Collected notices for {len(manifest)} crates and a CycloneDX SBOM with "
+          f"{len(sbom.DICTIONARIES)} public dictionary inputs")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,14 @@ for bundle in "$app" "$setup"; do
     plutil -lint "$bundle/Contents/Info.plist"
     cp "$out/Uchitsugi.icns" "$bundle/Contents/Resources/"
 done
-cp -R target/notices "$app/Contents/Resources/NOTICES"
+notices="$app/Contents/Resources/NOTICES"
+mkdir -p "$notices"
+for name in THIRD-PARTY.txt Mozc-LICENSE.txt dependencies.json uchitsugi.cdx.json; do
+    cp "target/notices/$name" "$notices"
+done
+if test -f target/notices/COPYRIGHT-library.html; then
+    cp target/notices/COPYRIGHT-library.html "$notices"
+fi
 cp tools/try.html "$disk/打継の動作確認.html"
 cp native/macos/macOS.txt "$disk/使い方.txt"
 compile() {
