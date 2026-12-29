@@ -318,8 +318,25 @@ fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
         _ => previous,
     };
     let head = choices[0].as_str();
+    // A product or standard followed by の strongly favors a noun.
+    // Leave volitional しよう and proofreading 校正 alone elsewhere.
+    let term_noun = previous == "の"
+        && before
+            .iter()
+            .rev()
+            .nth(1)
+            .is_some_and(|s| matches!(s.kind, Kind::Term | Kind::Correction));
     let preferred = match head {
         "誤字" if matches!(previous, "午前" | "午後") => "五時",
+        "しよう" if term_noun => "仕様",
+        // A missing n in gennin is plausible in an incident report.
+        // Never replace an isolated genin (げにん) automatically.
+        "げにん"
+            if previous == "の"
+                && matches!(topic, "障害" | "エラー" | "不具合" | "事故" | "失敗") =>
+        {
+            "原因"
+        }
         "き" if rest.starts_with("wotsuke") || rest.starts_with("wotuke") => "気",
         "相手"
             if matches!(
@@ -360,10 +377,16 @@ fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
             "暮らす"
         }
         "校正"
-            if matches!(
-                topic,
-                "システム" | "ネットワーク" | "サーバー" | "クラスタ" | "クラスター" | "インフラ"
-            ) =>
+            if term_noun
+                || matches!(
+                    topic,
+                    "システム"
+                        | "ネットワーク"
+                        | "サーバー"
+                        | "クラスタ"
+                        | "クラスター"
+                        | "インフラ"
+                ) =>
         {
             "構成"
         }

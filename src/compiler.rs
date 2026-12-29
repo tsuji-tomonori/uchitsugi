@@ -689,7 +689,7 @@ mod tests {
         let course = labels(include_str!("../data/cs-doc.tsv"));
         let related = labels(include_str!("../data/related.tsv"));
         assert!(course.is_disjoint(&related), "関連語と見出しの重複");
-        glossary_coverage("関連用語", include_str!("../data/related.tsv"), 607);
+        glossary_coverage("関連用語", include_str!("../data/related.tsv"), 661);
     }
 
     fn glossary_coverage(label: &str, source: &str, count: usize) {

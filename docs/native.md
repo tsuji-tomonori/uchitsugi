@@ -16,6 +16,8 @@ if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) { throw "SHA
 shasum -a 256 -c Uchitsugi-macOS-universal.dmg.sha256
 ```
 
+ブラウザ体験版は Windows なら上の `$installer` を `"Uchitsugi.html"` に替えて、Mac なら `shasum -a 256 -c Uchitsugi.html.sha256` で確認します。ソース版も内側の ZIP と同名の `.sha256` を使います。Windows 用 EXE、Mac 用 DMG、ブラウザ体験版のどれも利用時に Rust や Python を別途インストールする必要はありません。
+
 Windows は Authenticode 署名前、macOS はローカル検証用のアドホック署名で、Developer ID による署名と公証は未実施です。OS や組織のポリシーが起動を拒否する場合があります。照合エラーや出所不明の警告がある場合は実行を中止してください。SmartScreen や Gatekeeper の保護設定は維持してください。
 
 ## Windows 11 x64
@@ -39,7 +41,7 @@ Windows は Authenticode 署名前、macOS はローカル検証用のアドホ�
 ## macOS 13 以降
 
 1. `Uchitsugi-macOS-universal.dmg` を開きます。「打継セットアップ」から「インストール・更新」を選びます。現在のユーザーの `~/Library/Input Methods/Uchitsugi.app` に配置し、入力ソースを登録します。
-2. メニューバーの入力メニューで「打継」を選びます。登録しても有効にならない場合、[システム設定 → キーボード → テキスト入力 → 編集](https://support.apple.com/ja-jp/guide/mac-help/mchl84525d76/mac) で「＋」を押し、日本語から「打継」を追加します。追加できない場合はログアウトしてログインし直し、同じ画面を確認します。
+2. [システム設定 → キーボード → テキスト入力 → 編集](https://support.apple.com/ja-jp/guide/mac-help/mchl84525d76/mac) を開きます。「打継」がなければ「＋」を押し、日本語から「打継」を追加します。候補にない場合はログアウトしてログインし直し、同じ画面を確認します。メニューバーの入力メニューで「打継」を選びます。
 3. テキストエディット等の通常欄で `lambda` を入力し、変換と Enter 確定を試します。DMG は取り出して構いません。無効化・削除用に DMG を保管します。
 
 | やりたいこと | 操作 |
@@ -49,6 +51,15 @@ Windows は Authenticode 署名前、macOS はローカル検証用のアドホ�
 | 再開する | 入力ソースに再追加するか、セットアップの「インストール・更新」を選ぶ |
 | 更新・復旧する | 保存後に別の入力ソースに戻し、目的の版のセットアップで「インストール・更新」。新しいアプリを準備後に置き換える。同名の別アプリやリンクは上書きしない |
 | 削除する | 他の入力ソースに戻し、セットアップで「アンインストール」→「削除する」。終了できない場合は無効化と再ログイン後にやり直す |
+
+## 導入後に 1 分で確認する
+
+1. Windows は「スタート → Uchitsugi → 打継の動作確認」、Mac は DMG 内の「打継の動作確認.html」を開きます。体験版 `Uchitsugi.html` を開いた場合は「導入したIMEを確認」を選びます。この欄にはページ側の変換エンジンが介入しません。
+2. 「AWS と助詞」を選び、**実際のIMEで入力** 欄にフォーカスを置きます。打継に切り替えてから `lambdade` を手で打ちます。未確定の「AWS Lambdaで」が見え、Enter を1回押して一致を確認できれば、この欄での変換と確定は成功です。
+3. 「クリア」後に「AWS と誤字補正」も試します。`lamdba` の `d` と `b` が逆でも「AWS Lambda」と表示されます。Esc で取消して、確定済みの文が書き換わらないことを確認します。
+4. **Windows + Space** または Mac の **入力メニュー** で英数入力に戻します。`lambdade` が英字のままなら切替は完了です。ページを閉じて終了します。
+
+入力イベントの通知方法はブラウザによって変わります。貼り付けや体験版の再生ボタンでは OS 連携を確認できません。未確定の表示、確定回数、確定結果の順に確認してください。練習には架空の例文を使ってください。
 
 ## 入力中のキー
 
@@ -60,7 +71,7 @@ Windows は Authenticode 署名前、macOS はローカル検証用のアドホ�
 | F8 / F9 / F10 | 誤字補正 / 短縮表示 / 原文表示を切り替える。Mac では必要に応じて fn を併用 |
 | Enter / Esc | 未確定があるときだけ確定 / 取消。2度目の Enter はチャットを送信することがある |
 
-例えば `lambda` の後に F6 を2回押すと `AWS Lambda` → `Lambda` → `lambda` の順で変化します。そのまま `de` を続けて `lambdaで` を確認し、F7 で固定を外します。原文に戻す F10 は機密入力の処理停止にはなりません。切替後の設定は同じ入力セッションで継続するため、不要になったら同じキーでもう一度戻します。未確定のない状態でのファンクションキー、貼り付け、アプリのショートカットはアプリ側の操作です。
+例えば `lambda` の後に F6 を2回押すと `AWS Lambda` → `Lambda` → `lambda` の順で変化します。そのまま `de` を続けて `lambdaで` を確認し、F7 で固定を外します。F6 の候補表示は選択中の候補から最大5件です。入力位置を取得できないアプリや、アプリが候補表示を管理する場合は、本文中の未確定表示で選択結果を確認してください。原文に戻す F10 は機密入力の処理停止にはなりません。切替後の設定は同じ入力セッションで継続するため、不要になったら同じキーでもう一度戻します。未確定のない状態でのファンクションキー、貼り付け、アプリのショートカットはアプリ側の操作です。
 
 ## 変換されないとき・変換させたくないとき
 
@@ -114,7 +125,7 @@ sh native/macos/build.sh
 4. `uchi_resolve` に同じチケットと反映の成否を渡す。失敗時はエンジンの直前の状態を保つ。過去のチケット、二重応答、保留中の追加要求を拒否する。文書に書き込んだ後のキャレット移動失敗など、ホスト側の部分的な変更はこの仕組みだけでは戻せない。
 5. `uchi_destroy` で解放する。確定済みの文書、クリップボード、アプリ間の本文移送は扱わない。
 
-F6 はカーソル左側にある候補の次の表記、F7 は固定解除、F8 は補正切替、F9 は短縮名切替、F10 は原文切替の試験用割り当て。候補ウインドウと OS ごとのキー設定は今後の作業となる。
+F6 の `UCHI_NEXT` で `uchi_prepare` に成功した場合、反映前に `uchi_candidate(s, frame.ticket, index, &ptr)` を呼べます。添字0が今回選んだ表記で、以降は次の候補です。戻り値は UTF-16 コード単位数です。範囲外・古いチケット・対象外の操作では長さ0と NULL を返します。借用中のデータは OS 呼び出しの前にコピーします。`uchi_resolve`、`uchi_focus`、`uchi_destroy` 後は参照できません。
 
 Linux では [C++ の連携試験](../tests/native.cpp) で、反映拒否後の再入力、候補固定、解除、表示切替、訂正、二重確定、古いチケット、未完成語の確定、取消を確認した。
 
@@ -126,10 +137,12 @@ target/native-test
 
 ## OS 側の実装と検証範囲
 
-- [Windows の COM サービス](../native/windows/service.cpp) がキー・フォーカス・終了通知を受け、[編集セッション](../native/windows/tsf.hpp) が [InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) とキャレットを確認します。普通の Win32 Edit 系の一部はパスワード指定と実フォーカスを確認した上で扱います。[TSF の未確定範囲](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) を更新します。[CI の試験](../native/windows/smoke.cpp) ではインストール済みプロファイルを選択し、専用の ITextStoreACP と RichEdit を接続して TSF に合成キーを渡します。
-- [Mac のコントローラー](../native/macos/Uchitsugi.m) は [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映します。Secure Event Input、bundle ID、除外設定を先に確認します。[AppKit の試験](../native/macos/AppTest.inc) は NSTextView に対して直接入力します。保護状態の真偽は試験で指定します。システムの保護機能は変更しません。[セットアップ試験](../native/macos/SetupTest.inc) は TIS の登録状態と有効化を別々に確認し、自動で有効にならなかった環境では選択試験が未実施であることを出力します。
+- [Windows の COM サービス](../native/windows/service.cpp) がキー・フォーカス・終了通知を受け、[編集セッション](../native/windows/tsf.hpp) が [InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) とキャレットを確認します。普通の Win32 Edit 系の一部はパスワード指定と実フォーカスを確認した上で扱います。[TSF の未確定範囲](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) を更新します。[CI の試験](../native/windows/smoke.cpp) ではインストール済みプロファイルを選択し、専用の ITextStoreACP と RichEdit を接続して TSF に合成キーを渡します。[WPF の試験](../tests/windows/Editor.cs) は標準の TextBox と PasswordBox を使います。[候補一覧](../native/windows/candidates.hpp) は [BeginUIElement](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfuielementmgr-beginuielement) の表示許可と [GetTextExt](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextview-gettextext) の位置に従います。
+- [Mac のコントローラー](../native/macos/Uchitsugi.m) は [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映します。Secure Event Input、bundle ID、除外設定を先に確認します。[AppKit の試験](../native/macos/AppTest.inc) は NSTextView に対して直接入力します。保護状態の真偽は試験で指定します。システムの保護機能は変更しません。候補はクライアントの `attributesForCharacterIndex:lineHeightRectangle:` から位置が得られた場合に、フォーカスを奪わない NSPanel に表示します。[セットアップ試験](../native/macos/SetupTest.inc) は TIS の登録状態と有効化を別々に確認し、自動で有効にならなかった環境では選択試験が未実施であることを出力します。
 
 ## 実機試験の順序
+
+以下は対話ログインした利用者の環境での確認項目です。ホストされた CI の合成入力やブラウザ体験版は別に集計します。Mac の TIS では入力ソース登録後の有効化要求が成功を返しても、有効状態がオフのままの場合がありました。手動の追加と選択を含めて確認してください。
 
 両 OS で、テスト用ユーザーに限定して標準 IME へ戻せることを先に確認する。インストール、入力ソース選択、K01〜K08、無効化、標準 IME 復帰、アンインストール、再起動後の残存確認までを一組として記録する。アプリ名・版、OS・配列、欄の判別結果、未確定の位置、確定回数、画面到達時間、通信・ファイル操作の概要を合成入力で検証する。
 

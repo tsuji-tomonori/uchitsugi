@@ -1,0 +1,81 @@
+# 合成入力。第1候補は完全一致のみを集計。= は入力を一切変えない。
+AWS-501	s3karalambdawokidousuru.	Amazon S3からAWS Lambdaを起動する。
+AWS-502	ecsnosa-bisuwokoushinsuru.	Amazon ECSのサービスを更新する。
+AWS-503	eksnoapiniakusesusuru.	Amazon EKSのAPIにアクセスする。
+AWS-504	ecrniime-jiwopussyu.	Amazon ECRにイメージをプッシュ。
+AWS-505	bedrockagentcorenoryoukinwokakuninsuru.	Amazon Bedrock AgentCoreの料金を確認する。
+AWS-506	cloudfronttokuraudowocchinochigai	Amazon CloudFrontとAmazon CloudWatchの違い
+AWS-507	dyanmodbnopuraimari-ki-	Amazon DynamoDBのプライマリーキー
+AWS-508	iamro-runokengenwominaosu.	IAMロールの権限を見直す。
+AWS-509	secretsmanagerniatarashiikagiwohozonsuru.	AWS Secrets Managerに新しい鍵を保存する。
+AWS-510	cloudformationnosutakkuwosakujosuru.	AWS CloudFormationのスタックを削除する。
+GCP-501	cloudrunnohinndowoageru.	Cloud Runの頻度を上げる。
+GCP-502	bigquerydekensakusuru.	BigQueryで検索する。
+GCP-503	cloudstoragenigazouwohozonsuru.	Cloud Storageに画像を保存する。
+GCP-504	gkenokurasuta-wotsukuru.	Google Kubernetes Engineのクラスターを作る。
+GCP-505	pubsubkaramesse-jiwouketoru.	Pub/Subからメッセージを受け取る。
+GCP-506	secretmanagerdeninnshoujyouhouwokanrisuru.	Secret Managerで認証情報を管理する。
+GCP-507	bigtabletonosql	BigtableとNoSQL
+GCP-508	cloudsqlnosetsuzokusaki	Cloud SQLの接続先
+GCP-509	cloudbuildderiri-susuru.	Cloud Buildでリリースする。
+GCP-510	GoogleClouddeBigQuerywotsukau.	Google CloudでBigQueryを使う。
+OCI-501	ocicomputenokouseiwokakuninsuru.	OCI Computeの構成を確認する。
+OCI-502	ociobjectstoragenobaketto	OCI Object Storageのバケット
+OCI-503	okenokurasuta-wosakuseisuru.	OCI Kubernetes Engineのクラスターを作成する。
+OCI-504	ocivaultdekagiwokanrisuru.	OCI Vaultで鍵を管理する。
+OCI-505	ocifunctionswoyobidasu.	OCI Functionsを呼び出す。
+OCI-506	ocidwokopi-suru.	OCIDをコピーする。
+OCI-507	oraclecloudnofairu	Oracle Cloudのファイル
+OCI-508	ocivcnnoru-tote-buru	OCI Virtual Cloud Networkのルートテーブル
+OCI-509	ociloggingderoguwoshutokusuru.	OCI Loggingでログを取得する。
+OCI-510	ocimonitoringnokeikoku	OCI Monitoringの警告
+AZ-501	azurenokasoumashin	Azureの仮想マシン
+AZ-502	aksdekontena-wougokasu.	Azure Kubernetes Serviceでコンテナーを動かす。
+AZ-503	azurefunctionsnokansuu	Azure Functionsの関数
+AZ-504	azureblobstoragekarayomikomu.	Azure Blob Storageから読み込む。
+AZ-505	azurecosmosdbnoryoukin	Azure Cosmos DBの料金
+AZ-506	microsoftentraidtoninnka	Microsoft Entra IDと認可
+AZ-507	azuredevopsnopaipurain	Azure DevOpsのパイプライン
+AZ-508	azurekeyvaultnishoumeishowohozonsuru.	Azure Key Vaultに証明書を保存する。
+AZ-509	azuremonitorwodounyuusuru.	Azure Monitorを導入する。
+AZ-510	AzureOpenAIdechatto	Azure OpenAIでチャット
+CS-501	nibuntansakunokeisanryou	二分探索の計算量
+CS-502	sutakkutokyu-	スタックとキュー
+CS-503	doutekikeikakuhou	動的計画法
+CS-504	hairetunosoeji	配列の添字
+CS-505	koubunnkaiseki	構文解析
+CS-506	hakushokuzatsuon	白色雑音
+CS-507	keiroseigyo	経路制御
+CS-508	masutade-ta	マスタデータ
+CS-509	tansoupa-seputoron	単層パーセプトロン
+CS-510	kakunoukeishiki	格納形式
+STD-501	iso27001toiso27002	ISO/IEC 27001とISO/IEC 27002
+STD-502	iso8601dehidukewoarawasu.	ISO 8601で日付を表す。
+STD-503	ieee754nosiyou	IEEE 754の仕様
+STD-504	rfc9110torfc9111woyomu.	RFC 9110とRFC 9111を読む。
+STD-505	utf8dehozonsuru.	UTF-8で保存する。
+STD-506	http3toudp	HTTP/3とUDP
+STD-507	tls13woyuukounisuru.	TLS 1.3を有効にする。
+STD-508	wcag22notasseikijun	WCAG 2.2の達成基準
+STD-509	nistcsf20noyouken	NIST CSF 2.0の要件
+STD-510	pcidssnoninnshou	PCI DSSの認証
+EN-501	Please migrate the database to Cloud SQL.	=
+EN-502	Use Cloud Run and Secret Manager.	=
+EN-503	Azure Monitor alerts are enabled.	=
+EN-504	The lambda function is pure.	=
+EN-505	Compare Amazon ECS with Amazon EKS.	=
+EN-506	Sign in to Oracle Cloud Infrastructure.	=
+EN-507	Can I use TLS 1.3 with HTTP/2?	=
+EN-508	AWS Secrets Manager vs Secret Manager	=
+EN-509	CloudFront distribution ID	=
+EN-510	Writing portable software takes time.	=
+CMD-501	aws s3api list-buckets --output json	=
+CMD-502	aws ecs describe-services --cluster demo --services web	=
+CMD-503	gcloud run deploy demo --region asia-northeast1	=
+CMD-504	bq show project:dataset.table	=
+CMD-505	oci os ns get	=
+CMD-506	oci iam region list	=
+CMD-507	az aks list --output table	=
+CMD-508	az storage account list --query '[].name'	=
+CMD-509	kubectl get pods -n default	=
+CMD-510	git switch -c feature/cloud-run	=

@@ -4,7 +4,13 @@
 - `cases.rs` が新エンジンに印字可能な ASCII を1打ずつ送り、途中での原文・カーソル・確定の有無と最後の確定文字列を検査する。独立したケースの失敗は ID とともに出す。
 - `additional.tsv` は追加の合成例。3列は ID、打鍵列、期待値。期待値の `=` は原文の維持を表す。全件を文章モードで試す。初回測定後に開発へ使ったため、汎用精度の推定には用いない。
 - `validation.tsv` は追加の60件。初回測定とその後の改善を分け、`examples/evaluate.rs` で不一致 ID とともに報告する。実行時の辞書に取り込まない。
+- `workday.tsv` は生活・業務・混在文の60件、`engineering.tsv` は各社10件ずつと情報工学・規格・英文・コマンド各10件の80件。`workday.rs` が1打ずつ確定まで再生する。英文・コマンドの `=` では空白や大文字小文字も比較する。追加後に調整へ使用したデータは回帰試験として扱う。
+- `japanese.tsv` は ID、打鍵、共通の読み、期待表記の4列。打継と Mozc の比較用40例。`examples/mozc_probe.rs` が読みと句読点をそろえる。打継は実際のローマ字から、Mozc は対応するかなから変換する。既存 IME 全体との打鍵比較は別途必要。
+- `glossary.rs` は4社・規格・情報工学・識別子の確定と候補を確認する。`src/catalog.rs` は表示名、別名と読みを単体・文中で照合。`src/compiler.rs` は cs-doc の全見出しと関連語について、読みのローマ字表記を展開して候補の有無と第1候補を別に検査する。読みの表記揺れは統計的に独立した文例に数えない。
 - `composition.rs` と `editing.rs` は操作と状態遷移を検査する。`guards.rs` は誤補正、保護範囲、ローマ字の回帰試験。`cli.rs` は実プロセスのテスト。
 - `ScreenTest.java` と `terminal.py` はデモ画面、`native.cpp` は Linux での C ABI の確認用。描画、遅延、アプリ間の互換性は環境ごとに分けて記録する。
+- `native/windows/test-install.ps1` は使い捨ての Windows で導入・有効化・TSF からの RichEdit 編集・更新・無効化・削除を検査する。`windows/Editor.cs` は WPF と TSF の連携を試す。別のアプリやデスクトップ全体にはキーを送らない。
+- `native/macos/AppTest.inc` は AppKit での未確定処理・候補の配置・除外を調べる。`native/macos/SetupTest.inc` はファイルの衝突・上書き防止に加え、GitHub の使い捨て環境のみで TIS 登録と有効化の成否を確認する。手動での追加を要する場合は選択試験を未実施とする。
+- `node tests/browser.mjs` は生成した `dist/web/Uchitsugi.html` の埋め込みモジュール、元の68例、体験用14例を確認。`node tests/chrome.mjs` は Linux の Google Chrome を一時プロファイルと通信パイプで起動し、オフラインで操作・選択・取消・画面幅・外部リクエストを確認する。合成した変換イベントでは実際の OS の IME は起動しない。
 
 追試はプロジェクト直下で `cargo test --locked --offline --workspace --all-targets`。画面試験を含めた手順は [README](../README.md) を参照。

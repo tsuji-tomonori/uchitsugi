@@ -2,7 +2,7 @@ use uchitsugi::{Event, Session};
 
 // Keep the original target text, and make every new regression visible.
 // A later improvement can close a known miss without changing expectations.
-fn verify(data: &str, known: &[&str]) {
+fn verify(data: &str, total: usize, known: &[&str]) {
     let mut failed = Vec::new();
     let mut count = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -24,7 +24,7 @@ fn verify(data: &str, known: &[&str]) {
         }
         count += 1;
     }
-    assert_eq!(count, 60);
+    assert_eq!(count, total);
     println!("第1候補 {}/{count}", count - failed.len());
     assert!(failed.iter().all(|id| known.contains(id)), "{failed:?}");
 }
@@ -33,13 +33,19 @@ fn verify(data: &str, known: &[&str]) {
 fn independent_regressions() {
     verify(
         include_str!("validation.tsv"),
+        60,
         &["JP-208", "TYPO-203", "TYPO-209"],
     );
 }
 
 #[test]
 fn everyday_office_and_technical_samples() {
-    verify(include_str!("workday.tsv"), &["WORK-308"]);
+    verify(include_str!("workday.tsv"), 60, &[]);
+}
+
+#[test]
+fn cloud_engineering_and_english_samples() {
+    verify(include_str!("engineering.tsv"), 80, &[]);
 }
 
 #[test]
@@ -49,6 +55,13 @@ fn rank_homophones_without_losing_the_alternative() {
         ("kirokuwotoru", "記録を取る", "撮る"),
         ("gogogoji", "午後五時", "誤字"),
         ("goji", "誤字", "五時"),
+        ("shiyou", "しよう", "仕様"),
+        ("shigotoshiyou.", "仕事しよう。", "仕様"),
+        ("awscdknoshiyou", "AWS CDKの仕様", "しよう"),
+        ("gkenokousei", "Google Kubernetes Engineの構成", "校正"),
+        ("kousei", "校正", "構成"),
+        ("genin", "げにん", "下人"),
+        ("shougainogenin", "障害の原因", "げにん"),
         ("jitensha", "自転車", "じてんしゃ"),
         ("shashinwo", "写真を", "しゃしん"),
     ] {

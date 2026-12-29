@@ -11,6 +11,14 @@ chuushoukoubungiwotsukuru.       → 抽象構文木を作る。
 iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 ```
 
+## インストールなしで試す
+
+1. GitHub にログインし、[Desktop のビルド一覧](https://github.com/tsuji-tomonori/uchitsugi/actions/workflows/desktop.yml) で目的の版の成功した実行を選びます。**Artifacts** の **Uchitsugi-Browser-offline** をダウンロードします。
+2. ZIP を展開し、[チェックサム](docs/native.md#最初に確認すること) を確認します。ネットワークを切っても使えます。`Uchitsugi.html` を WebAssembly 対応のブラウザで開きます。
+3. 「ブラウザ内で体験」で「AWS と助詞」を選び、「1打ずつ再生」を押すと `lambdade` が「AWS Lambdaで」に変わります。Enter で確定します。英数入力にして自分で打つことも、文節と候補をクリックして固定することもできます。4社のクラウド、情報工学、規格、誤字補正など14例を収録しています。
+
+この画面の中だけで共通の Rust エンジンが動きます。終了はタブを閉じるだけです。入力ソースの設定は変わりません。ほかのアプリで使うには次の手順で IME を導入します。
+
 ## IME を入れる・使う・やめる
 
 **0.2.0 プレビュー**。GitHub にログインし、[Desktop のビルド一覧](https://github.com/tsuji-tomonori/uchitsugi/actions/workflows/desktop.yml) で対象のコミットを選び、成功したジョブの **Artifacts** からお使いの OS の ZIP をダウンロードします。ZIP を展開し、[チェックサムと導入手順](docs/native.md) を確認してください。ダウンロード後、変換にインターネット接続は不要です。
@@ -28,17 +36,19 @@ iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 
 1. 対応する通常の文章欄で `lambda` と打ち、「AWS Lambda」になることを確認します。そのまま `des3ni` を打つと「AWS LambdaでAmazon S3に」と続きます。
 2. Backspace で元の1打を戻せます。**Enter で確定、Esc で取消**。次の Enter はアプリに届き、送信や改行になる場合があります。
-3. 未確定中は F6 でカーソル左の文節の候補を順に選んで固定、F7 で解除します。F8 は誤字補正、F9 は短縮名、F10 は原文表示の切替です。Mac の設定によっては fn も押します。
+3. 未確定中は F6 でカーソル左の文節の候補を順に選んで固定、F7 で解除します。候補の表示位置を取得できる場合は、F6 を押すと選んだ表記と次の候補も表示します。F8 は誤字補正、F9 は短縮名、F10 は原文表示の切替です。Mac の設定によっては fn も押します。
+
+導入後は Windows の「スタート → Uchitsugi → 打継の動作確認」、Mac の DMG 内の「打継の動作確認.html」でも確定結果を照合できます。元の入力方式に戻すときは、先に Enter または Esc で未確定の入力を終えてください。
 
 パスワードや秘密情報、コードを入力する前には普段の英数入力に戻してください。F10 では未確定の原文を保持します。入力欄の種別や保護状態を正しく通知しないアプリがあります。既定で一部の端末アプリを除外しています。[アプリの除外・トラブル対応・実機確認の範囲](docs/native.md) も参照してください。
 
 ## 用語の範囲
 
 - AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。例えば `ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
-- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語607件、規格番号やプロトコルなど244表記。未登録の規格番号や版は推測しません。
+- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語661件、規格番号やプロトコル・指針など260表記。未登録の規格番号や版は推測しません。
 - 一般語には手作業の読み・活用に加え、[Mozc 公開辞書](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss) から選んだ32,699の読みを収録しました。[出典と更新方法](docs/vocabulary.md) と [辞書の利用条件](data/mozc/LICENSE) を参照してください。
 
-## OS に登録せずに試す
+## 開発環境で入力画面と CLI を使う
 
 ![打継の入力画面。1行目は確定済み。2行目の誤字を補正し、Amazon DynamoDBを候補から固定した状態](docs/screen.png)
 
@@ -49,7 +59,7 @@ cargo build --release --locked --offline
 java tools/Uchitsugi.java
 ```
 
-オフライン版 ZIP には Cargo の依存ソースと設定を同梱しています。Rust、リンカー、JDK は各端末に用意してください。通常のソースツリーで Cargo のキャッシュが空の場合は、接続できる開発端末で一度 `cargo fetch --locked` を実行します。実行時にダウンロードする機能はありません。
+上記の Artifacts の **Uchitsugi-Source-offline** を展開し、さらに `uchitsugi-ime-0.2.0-offline.zip` を展開すると、Cargo の依存ソースと設定が入ったプロジェクトが得られます。Rust、リンカー、JDK は各端末に用意してください。通常のソースツリーで Cargo のキャッシュが空の場合は、接続できる開発端末で一度 `cargo fetch --locked` を実行します。実行時にダウンロードする機能はありません。
 
 Windows で Java の既定の文字コードが UTF-8 以外の場合は、上の2行目を次の2行に置き換えます。
 
@@ -57,6 +67,8 @@ Windows で Java の既定の文字コードが UTF-8 以外の場合は、上�
 javac -encoding UTF-8 -d target/gui tools/Uchitsugi.java
 java -cp target/gui Uchitsugi
 ```
+
+WebAssembly 版を手元で作るには、ビルドの準備時に `rustup target add wasm32-unknown-unknown` を実行します。Python 3.11 以上で `python3 tools/browser.py` を実行すると `dist/web/Uchitsugi.html` ができます。生成後は単体で動作します。再配布する場合は `NOTICES` も一緒に保管してください。
 
 ### 単独の試験画面で1文を入力する
 
@@ -106,7 +118,7 @@ Linux x86_64 での一括確認は `python3 tools/verify.py --bench` です。Py
 ## 開発資料
 
 - [開発依頼書](UCHITSUGI.md) と [共通エンジンの設計・イベント仕様](docs/architecture.md)
-- [辞書の表記と確認先](data/aws-sources.tsv) と [試験データの扱い](tests/README.md)
+- [4社のクラウド・情報工学・規格の出典と更新方法](docs/vocabulary.md) と [試験データの扱い](tests/README.md)
 - [Windows・macOS の統合状況と実機での試験手順](docs/native.md)
 - [元のブラウザ試作](reference/TechIME-Live.html) と [同梱の期待値](tests/cases.json)
 

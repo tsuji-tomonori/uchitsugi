@@ -12,14 +12,18 @@
 
 原文は ASCII の打鍵位置、画面は UTF-16 コード単位で、いずれも 0 始まりの半開区間。原文と表示は文節単位の対応を持つ。文節内の位置は近似し、サロゲートペアや結合文字の途中を表示カーソルにしない。確定、取消、フォーカス変更で原文と候補を手放す。最初の Enter は未確定があれば確定だけを行う。次の Enter はホストに委ねる。
 
-## 実装の順序
+## ビルドと実行の分離
 
-最初に一文を打鍵・訂正・確定まで通す。次に固有名詞とコードの保護、誤字補正、一般語とかなの拡張、独立した操作試験を進める。実行経路にネットワーク、履歴、学習、ファイルへの本文ログを設けない。辞書と評価例は分離し、試作用 HTML と期待値を変更しない。OS 連携はこの状態機械の外で検証する。
+[build.rs](../build.rs) が [辞書コンパイラー](../src/compiler.rs) で用語・別名・読み・活用・1打誤りを展開し、衝突を検査して `letters.bin`、`states.bin`、`terms.rs` を生成する。[検索側](../src/dictionary.rs) は幅優先に並べた接頭辞トライの枝範囲と値の添字をたどる。小さい枝集合は順に走査し、大きい集合は二分探索する。辞書はコンパイル時に実行ファイルへ埋め込み、OS ごとに別の辞書更新サービスを常駐させる必要がない。
+
+[一般語の補助辞書](../src/lexicon.rs) は Mozc の公開辞書から抽出済みの32,699読み・37,232候補を使う。かな先頭2文字から対象行を絞る索引と UTF-8 の行オフセットもビルド時に生成する。打鍵時にはローマ字をかなに分解し、同じ読みで始まる範囲を狭めながら照合する。入力の途中でファイルやネットワークへ問い合わせない。読みの境界、コスト、候補順位は打継の規則で決まる。
+
+Windows は TSF の編集セッション、macOS は InputMethodKit の未確定範囲を持つ。どちらも [同じ C ABI](native.md#共通の受け渡し) で変換結果を準備し、ホストの編集が成功したときだけセッションの変更を採用する。候補の表示位置とフォーカスはホスト側で管理する。ローカル HTML 体験版は [WebAssembly の窓口](../examples/browser.rs) 経由で共通エンジンを使う。外部関数のインポートはゼロ。各入力画面と CLI は入力を利用者の操作に応じて表示するが、変換エンジンに履歴、学習、本文ログは設けない。
 
 ## 変換の経路
 
 ```text
-  Swing / 端末 / OS の入力サービス
+  TSF / InputMethodKit / ブラウザ体験版 / Swing / 端末
         │  許可した欄の打鍵・編集イベント
         ▼
   Session  ──  原文、文中位置、固定範囲、設定、更新番号
@@ -39,17 +43,17 @@
 
 [保護判定](../src/protect.rs) は文脈指定を優先し、文章モードでコマンド・英文らしい列や、URL、パス、引用コード、メール、ARN、リージョン、IAM アクション、名前空間などを検出する。ドットを含む登録語や、バージョンに続く日本語の助詞は境界を再確認する。正規表現に渡すのは ASCII 小文字のコピーで、返す保護区間には元の大小文字と記号を使う。アプリや入力欄の用途をこの推測だけで決めない。
 
-[経路探索](../src/convert.rs) は打鍵位置ごとに可能な辞書の接頭辞を列挙し、後続区間と合わせた得点で分割を決める。現行の得点は打鍵数を中心とする手調整値。長い正式名に有利なように文節数に小さい減点を置き、同じ長さなら正しい表記を誤字候補より優先する。曖昧な区間では原文を第1候補にする。機械学習の確率や文法解析の結果としては扱わない。
+[経路探索](../src/convert.rs) は打鍵位置ごとに可能な辞書の接頭辞を列挙し、後続区間と合わせた得点で分割を決める。現行の得点は打鍵数を中心とする手調整値。長い正式名に有利なように文節数に小さい減点を置き、同じ長さなら正しい表記を誤字候補より優先する。未登録の英字が語の途中に残ったときは、`ociobjectstorageclient` 内の `cli` のような部分一致を採用せず、単語全体を原文で残す。末尾で入力中の子音は保留し、`lambdad` から `lambdade` まで連続入力できる。機械学習の確率や文法解析の結果としては扱わない。
 
 - [ローマ字表](../data/romaji.txt) から、拗音、促音、撥音、長音、訓令式とヘボン式の一部の揺れを展開する。1読みにつき最大64表記。`n` は後続の母音や確定操作によって再解釈する。
-- [一般語](../data/japanese.tsv) は読みごとに候補を持つ。[動詞](../data/verbs.tsv) は五段・一段・「行く」の活用を [規則](../src/verbs.rs) で展開する。同音の表記は既存の候補を優先し、可能形を後に置く。例として「かえる」は「帰る」「変える」「買える」が残る。文脈を考慮した同音語の順位付けは今後の課題。
+- [一般語](../data/japanese.tsv) は読みごとに候補を持つ。[動詞](../data/verbs.tsv) は五段・一段・「行く」の活用を [規則](../src/verbs.rs) で展開する。同音の表記は既存の候補を優先し、可能形を後に置く。例として「かえる」は「帰る」「変える」「買える」が残る。一部の同音語は未確定の直前2文節までと後続の打鍵を手がかりに候補順を変える。例として「雪が降る」「手を振る」を区別する。確定済みの周辺文脈は利用しない。
 - [誤打](../src/typo.rs) は原則6文字以上の製品名から1編集だけを列挙する。隣り合う2文字の交換、脱字、重複、QWERTY の隣接打鍵を扱う。短い略称に近似一致を使わない。余分な1文字や遠いキーの置換は候補に留める。5文字の頭文字だけが大文字の製品名も、余分な1打の場合は候補にできる。
 - `DynamoD` は正しい表記の途中でもあるため、入力中は補正を待ち、確定時に再評価する。`AWS CloudFront` のように利用者が異なるブランドを明示した場合は自動変更しない。候補を選んだ区間は固定し、区間内を編集すると解除する。前方への挿入や削除では固定位置をずらす。
 - 未確定が長いと、文全体に対する仕事量は打鍵数に対しておおむね二次的に増える。現状は編集の正しさを優先し、長い文の再分割範囲の限定や差分通知を今後の改善対象にする。
 
 ## イベントと返り値
 
-Rust からは `Session::new`、`Session::key`、`Session::apply`、`Session::state` を使う。常駐する入力画面は最初の1打を受ける前に `warm_up()` で辞書と正規表現を初期化する。CLI の `--json` は1行1イベントで同じ型を使う。次の入力を順に与えると、最後の Enter にだけ「AWS Lambda」の確定が返る。
+Rust からは `Session::new`、`Session::key`、`Session::apply`、`Session::state` を使う。常駐する入力画面は最初の1打を受ける前に `warm_up()` で正規表現やかな表などを初期化できる。CLI の `--json` は1行1イベントで同じ型を使う。次の入力を順に与えると、最後の Enter にだけ「AWS Lambda」の確定が返る。
 
 ```jsonl
 {"op":"focus","context":"prose"}
@@ -78,10 +82,11 @@ Rust からは `Session::new`、`Session::key`、`Session::apply`、`Session::st
 ## 辞書の更新と分離
 
 - [元の76語](../reference/terms.json) は固定する。追加する AWS 語は [aws.json](../data/aws.json)、追加の読みは [readings.tsv](../data/readings.tsv)、他の技術語は [technical.tsv](../data/technical.tsv) に置く。入力の期待値は辞書に取り込まない。
-- [確認先の一覧](../data/aws-sources.tsv) は版、表示名、公式 URL、入力された場合に保持する長い正式名を管理する。更新時に表示名集合・重複・出典・再入力を照合する。公式サイトの変更検出は人が行い、変換中のウェブ照会は行わない。短縮形は先頭の `AWS ` または `Amazon ` を外して作る。
+- [確認先の一覧](../data/aws-sources.tsv) は版、表示名、公式 URL、入力された場合に保持する長い正式名を管理する。更新時に表示名集合・重複・出典・再入力を照合する。公式サイトの変更検出は人が行い、変換中のウェブ照会は行わない。短縮形は先頭の `AWS ` または `Amazon ` を外したもの、あるいは [GKE、AKS、OKE などの短縮名](../src/catalog.rs) を使う。
+- 4社の表示名、規格、略称、旧称、cs-doc の見出しと読みは [辞書の範囲と手入れ](vocabulary.md) を参照。旧称や事業者名を明記した表記は `renames.tsv` に対応先があれば追加候補を表示する。
 - サービス表示名と API の識別子は別に扱う。[Amazon S3 の公式解説](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) の長い名称も維持し、`s3:GetObject` は設定用の文字列として保護する。[CodeDeploy の製品ページ](https://aws.amazon.com/codedeploy/) と [ユーザーガイド](https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html) のブランド表記に差があるため、ここでは同梱表記とユーザーガイドに合わせて AWS CodeDeploy を採用した。X-Ray は [開発者ガイド](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html) を参照した。
 - 社内用語は UTF-8 の別 TSV に分ける。1列目は表示名、2列目以降は打鍵の別名。日本語表示には最低1個の ASCII 別名を付ける。1行の例は `打継開発部`、タブ、`utidev`。先頭が `#` の行はコメント。個別の正確な綴りだけを登録し、誤打辞書には加えない。
-- 絶対パスの環境変数 `UCHITSUGI_ORG_TERMS` を明示したビルドだけがこの辞書を埋め込む。辞書の検査は初期化とテスト時に行う。既存の別の用語と同じキーを持つと初期化時にエラーになる。追加後は必ずテストする。実行時のファイル読み込みや入力学習はない。
+- 絶対パスの環境変数 `UCHITSUGI_ORG_TERMS` を明示したビルドだけがこの辞書を埋め込む。辞書の検査はビルドとテスト時に行う。既存の別の用語に同じキーが割り当てられているとビルドが失敗する。追加後は必ずテストする。実行時のファイル読み込みや入力学習はない。
 
 ```sh
 export UCHITSUGI_ORG_TERMS="$PWD/private/terms.tsv"
@@ -97,15 +102,19 @@ unset UCHITSUGI_ORG_TERMS CARGO_TARGET_DIR
 
 [日本語変換器のインターフェース](../src/japanese.rs) は、連続する未固定の日本語読みだけを返す。読みが技術用語、保護区間、固定語をまたぐことはない。変換器を使えないときも内蔵辞書の表示を維持する。変換器の提案を利用者が選んだときは `accept_japanese` が更新番号と現在の読み範囲を照合する。
 
-[1文の接続試験](../examples/mozc_probe.rs) は `kyouhaiitenkidesu.` から `きょうはいいてんきです` を抽出する。[Mozc の converter_main](https://github.com/google/mozc/blob/master/src/converter/converter_main.cc) の標準入力に `startconversion` で渡し、返った各文節の読みが元の読みと一致した場合だけ第1候補を連結する。一時プロファイルを使う合成例専用コマンドで、通常の変換では起動しない。
+[1文の接続試験](../examples/mozc_probe.rs) は `kyouhaiitenkidesu.` から `きょうはいいてんきです` を抽出する。[Mozc の converter_main](https://github.com/google/mozc/blob/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/converter/converter_main.cc) の標準入力に `startconversion` で渡し、返った各文節の読みが元の読みと一致した場合だけ第1候補を連結する。一時プロファイルを使う合成例専用コマンドで、通常の変換では起動しない。
 
-[Mozc のビルド手順](https://github.com/google/mozc/blob/master/docs/build_mozc_for_linux.md) に従ってソース、サブモジュール、Bazelisk、ビルド依存を開発端末に用意する。[ビルド定義](https://github.com/google/mozc/blob/master/src/converter/BUILD.bazel) 上で該当ターゲットはテスト用。Mozc の src でのビルド例と打継側での試験例は次のとおり。
+[Mozc のビルド手順](https://github.com/google/mozc/blob/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/docs/build_mozc_for_linux.md) に従って[固定版ソース](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb)、Bazelisk、ビルド依存を接続できる開発端末に用意する。[ビルド定義](https://github.com/google/mozc/blob/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/converter/BUILD.bazel) 上で該当ターゲットはテスト用。Mozc の src でのビルド例と打継側での試験例は次のとおり。
 
 ```sh
 # Mozc の src ディレクトリで実行
-bazelisk build --config release_build //converter:converter_main
+bazelisk build --config release_build --jobs=4 //converter:converter_main
 # 打継のプロジェクト直下で実行
 cargo run --locked --offline --example mozc_probe -- /path/to/mozc/src/bazel-bin/converter/converter_main
+# 打継のみで40例を測定
+cargo run --locked --offline --example mozc_probe -- --compare
+# 同じ40例の共通の読みに対して Mozc の第1候補と比較
+cargo run --locked --offline --example mozc_probe -- --compare /path/to/mozc/src/bazel-bin/converter/converter_main
 ```
 
-OSS の実行用データ `data_manager/oss/mozc.data` と品詞の `data/dictionary_oss/id.def` を含む runfiles を維持する。第2引数にエンジンデータのパスも指定できる。配布版では [ConverterInterface の StartConversion](https://github.com/google/mozc/blob/master/src/converter/converter_interface.h) を呼ぶ薄い接続層を検討する。デバッグ用標準出力の形式への依存、変換ごとのプロセス起動、履歴・学習の副作用を避けるため、サービスに組み込む前に実装と設定を検証する。
+OSS の実行用データ `data_manager/oss/mozc.data` と品詞の `data/dictionary_oss/id.def` を含む runfiles を維持する。[別の検証ジョブ](../.github/workflows/dictionaries.yml) のように Mozc の src を作業ディレクトリとして実行し、実行ファイルの次に `bazel-bin/data_manager/oss/mozc.data` の絶対パスを指定することもできる。変換エンジン本体は Mozc を起動しない。将来サービスへ組み込む場合は [ConverterInterface の StartConversion](https://github.com/google/mozc/blob/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/converter/converter_interface.h) を呼ぶ薄い接続層を検討する。デバッグ用標準出力の形式への依存、変換ごとのプロセス起動、履歴・学習の副作用を避けるため、サービスに組み込む前に実装と設定を検証する。

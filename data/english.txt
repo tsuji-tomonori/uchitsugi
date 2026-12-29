@@ -45,3 +45,8 @@ values verify version via view visit vs wait want we
 web welcome well what which while why will with without
 work workflow working works world worse worst would write yesterday
 yet you your zero zsh
+accounting accounts agents availability buckets cluster compute connection connector credentials
+deployments directories distribution distributions environment health identifier images ingress limits
+messages monthly permission permissions pricing provider providers quota quotas region
+regions registry reliability repositories repository resource roles routing secret secrets
+subscription tenant visibility workload workloads

@@ -150,7 +150,7 @@ fn mutations(word: &str) -> BTreeSet<(&'static str, String)> {
     out
 }
 
-fn validation(title: &str, data: &str, verbose: bool) {
+fn validation(title: &str, data: &str, total: usize, verbose: bool) {
     let mut groups = BTreeMap::<&str, Score>::new();
     let mut ids = BTreeSet::new();
     println!("{title}（文章モード）");
@@ -169,7 +169,7 @@ fn validation(title: &str, data: &str, verbose: bool) {
             println!("  未一致 {id}");
         }
     }
-    assert_eq!(ids.len(), 60);
+    assert_eq!(ids.len(), total);
     for (group, score) in groups {
         score.report(group, verbose);
     }
@@ -181,11 +181,19 @@ fn main() {
     validation(
         "別集計の合成例",
         include_str!("../tests/validation.tsv"),
+        60,
         verbose,
     );
     validation(
         "日常・業務の追加例",
         include_str!("../tests/workday.tsv"),
+        60,
+        verbose,
+    );
+    validation(
+        "4社のクラウド・情報工学・規格・英文・コマンド",
+        include_str!("../tests/engineering.tsv"),
+        80,
         verbose,
     );
     let mut terms: Vec<Term> =
