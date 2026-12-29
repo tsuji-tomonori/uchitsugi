@@ -9,7 +9,7 @@ FILENAME = "uchitsugi.cdx.json"
 # Do not walk data/, target/ or the user's organization dictionary. Only
 # record public inputs used by the compiler and the shipped engine.
 DICTIONARIES = """
-reference/terms.json data/aws-sources.tsv data/aws.json data/cloud.tsv
+reference/terms.json data/aws-sources.tsv data/aws.json data/cloud.tsv data/cloud-typos.tsv
 data/cs-doc.tsv data/english.txt data/japanese.tsv data/mozc/general.tsv
 data/readings.tsv data/related.tsv data/renames.tsv data/romaji.txt
 data/standards.tsv data/technical.tsv data/verbs.tsv

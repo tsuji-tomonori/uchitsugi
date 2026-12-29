@@ -66,6 +66,9 @@ jobs:
       - name: Exercise engine without sockets or file I/O
         if: runner.os == 'Linux'
         run: cargo run --locked --offline --release --example offline
+      - name: Measure correct spellings and single-edit recovery across all four clouds
+        if: runner.os == 'Linux'
+        run: cargo run --locked --offline --release --example evaluate -- --check --verbose
       - name: Rebuild from the source archive with an empty Cargo cache
         if: runner.os == 'Linux'
         run: python3 tools/package.py --check-git --verify

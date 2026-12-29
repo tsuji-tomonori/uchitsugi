@@ -18,16 +18,21 @@ pub(crate) fn short(name: &str) -> &str {
         .unwrap_or(name)
 }
 
-pub fn successor(name: &str) -> Option<&'static str> {
-    static RENAMED: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| {
-        include_str!("../data/renames.tsv")
-            .lines()
-            .filter(|s| !s.is_empty() && !s.starts_with('#'))
-            .map(|line| line.split_once('\t').unwrap())
-            .collect()
-    });
-    RENAMED.get(name).copied()
-}
+pub(crate) static RELATED: LazyLock<HashMap<&str, &str>> = LazyLock::new(|| {
+    let mut entries = HashMap::new();
+    for line in include_str!("../data/renames.tsv")
+        .lines()
+        .filter(|s| !s.is_empty() && !s.starts_with('#'))
+    {
+        let (given, alternative) = line.split_once('\t').unwrap();
+        assert_ne!(given, alternative, "関連表記が同じです {given}");
+        assert!(
+            entries.insert(given, alternative).is_none(),
+            "関連表記の重複 {given}"
+        );
+    }
+    entries
+});
 
 #[cfg(test)]
 mod tests {

@@ -28,7 +28,7 @@ fn term_choices(display: &str, raw: &str, opts: Options) -> Vec<String> {
     } else {
         vec![display.into(), shorter.into()]
     };
-    if let Some(new_name) = crate::catalog::successor(display) {
+    if let Some(&new_name) = crate::catalog::RELATED.get(display) {
         choices.push(new_name.into());
     }
     choices

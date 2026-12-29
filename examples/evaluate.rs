@@ -120,7 +120,11 @@ fn mutations(word: &str) -> BTreeSet<(&'static str, String)> {
         key.insert(i, c as char);
         out.insert(("重複", key));
         let mut key = word.to_owned();
-        let extra = if c == b'x' { 'z' } else { 'x' };
+        // Inserting next to the same letter is already measured as duplication.
+        let extra = ['x', 'z', 'q']
+            .into_iter()
+            .find(|&x| x as u8 != c && (i == 0 || bytes[i - 1] != x as u8))
+            .unwrap();
         key.insert(i, extra);
         out.insert(("余分な1打", key));
         let mut key = bytes.to_vec();
@@ -177,6 +181,7 @@ fn validation(title: &str, data: &str, total: usize, verbose: bool) {
 
 fn main() {
     let verbose = std::env::args().any(|s| s == "--verbose");
+    let check = std::env::args().any(|s| s == "--check");
     latency();
     validation(
         "別集計の合成例",
@@ -220,7 +225,7 @@ fn main() {
         }
         let key = short.to_ascii_lowercase().replace(' ', "");
         if key.len() >= 6 && key.bytes().all(|c| c.is_ascii_lowercase()) {
-            targets.push((key, name));
+            targets.push((key, name.as_str()));
         }
     }
     for line in include_str!("../data/technical.tsv")
@@ -266,7 +271,36 @@ fn main() {
         }
     }
     additional.report("追加クラウドと規格の英字・別名", verbose);
-    println!("1打変異の対象 {}語", targets.len());
+    if check {
+        assert_eq!(correct.exact, correct.total, "正しい技術語が変化しました");
+        assert_eq!(
+            additional.exact, additional.total,
+            "クラウド・規格の表記が変化しました"
+        );
+    }
+    mutation_report("元辞書・AWS追加語", targets, &known, verbose, check);
+    let mut cloud = Vec::new();
+    for line in include_str!("../data/cloud-typos.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+    {
+        let mut fields = line.split('\t');
+        let key = fields.nth(1).unwrap();
+        let display = fields.next().unwrap();
+        assert_eq!(known.get(key).map(String::as_str), Some(display));
+        cloud.push((key.to_owned(), display));
+    }
+    mutation_report("4社の追加英字キー", cloud, &known, verbose, check);
+}
+
+fn mutation_report(
+    title: &str,
+    targets: Vec<(String, &str)>,
+    known: &BTreeMap<String, String>,
+    verbose: bool,
+    check: bool,
+) {
+    println!("{title} 1打変異の対象 {}語", targets.len());
     let mut groups = BTreeMap::<&str, Score>::new();
     let mut correct_collisions = BTreeSet::new();
     for (word, name) in targets {
@@ -285,5 +319,11 @@ fn main() {
     );
     for (label, score) in groups {
         score.report(label, verbose);
+        if check {
+            assert!(
+                score.total > 0 && score.top3 * 100 >= score.total * 98,
+                "{title} {label} の上位3候補が98%未満です"
+            );
+        }
     }
 }

@@ -1,4 +1,4 @@
-use uchitsugi::Session;
+use uchitsugi::{Event, Options, Session};
 
 fn convert(input: &str) -> String {
     let mut session = Session::default();
@@ -317,5 +317,85 @@ fn service_names_are_never_each_others_typos() {
         ("gu-gurukuraudosheru", "Google Cloud Shell"),
     ] {
         assert_eq!(convert(input), expected, "{input}");
+    }
+}
+
+#[test]
+fn ambiguous_cloud_typo_stays_raw_until_the_user_selects_a_service() {
+    let mut session = Session::default();
+    for key in "esanywhere".chars() {
+        session.key(key);
+    }
+    assert_eq!(session.state().preedit, "esanywhere");
+    assert_eq!(session.clone().key("Enter").commit.unwrap(), "esanywhere");
+    for service in ["Amazon ECS Anywhere", "Amazon EKS Anywhere"] {
+        let choice = session.state().segments[0]
+            .choices
+            .iter()
+            .take(3)
+            .position(|s| s == service)
+            .unwrap();
+        let mut selected = session.clone();
+        assert!(
+            selected
+                .apply(Event::Choose {
+                    revision: session.state().revision,
+                    segment: 0,
+                    choice,
+                })
+                .handled
+        );
+        for key in "wotsukau".chars() {
+            selected.key(key);
+        }
+        assert_eq!(
+            selected.key("Enter").commit.unwrap(),
+            format!("{service}を使う")
+        );
+    }
+}
+
+#[test]
+fn cloud_typo_policy_has_a_live_exact_spelling_and_respects_the_off_switch() {
+    let mut checked = 0;
+    for row in include_str!("../data/cloud-typos.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let mut fields = row.split('\t');
+        let key = fields.nth(1).unwrap();
+        let target = fields.next().unwrap();
+        assert_eq!(convert(key), target);
+        let mut typo = key.as_bytes().to_vec();
+        let pos = typo.windows(2).position(|w| w[0] != w[1]).unwrap();
+        typo.swap(pos, pos + 1);
+        let typo = String::from_utf8(typo).unwrap();
+        let mut session = Session::default();
+        session.apply(Event::Options {
+            options: Options {
+                fix: false,
+                ..Options::default()
+            },
+        });
+        for c in typo.chars() {
+            session.key(c);
+        }
+        assert_eq!(session.key("Enter").commit.unwrap(), typo);
+        checked += 1;
+    }
+    assert!(checked >= 103);
+}
+
+#[test]
+fn english_vocabulary_does_not_activate_cloud_spelling_correction() {
+    for word in include_str!("../data/english.txt").split_ascii_whitespace() {
+        let expected = match word {
+            "amazon" => "Amazon",
+            "bash" => "Bash",
+            "config" => "AWS Config",
+            "issue" => "Issue",
+            other => other,
+        };
+        assert_eq!(convert(word), expected, "{word}");
     }
 }

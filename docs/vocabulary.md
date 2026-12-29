@@ -20,6 +20,14 @@
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
 - [改称・関連表記](../data/renames.tsv) は入力した旧名を残し、別の表記も候補に加えます。対応は [Amazon WorkSpaces Applications](https://aws.amazon.com/workspaces/applications/)、[AWS Quick Sight](https://aws.amazon.com/quick/quicksight/)、[AWS Quick の変更履歴](https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html)、[Google の名称変更](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en)、[Cloud Run functions](https://cloud.google.com/functions/docs/concepts/version-comparison)、[Oracle Autonomous AI Database](https://www.oracle.com/autonomous-database/)、[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/new-name) を参照しています。機能・世代・契約が同じという判断は行いません。
 
+### 誤字補正を許可する範囲
+
+[追加の英字キー103件](../data/cloud-typos.tsv) は AWS 30件、Google Cloud 30件、OCI 17件、Azure 26件です。サービス数と入力キー数は別に集計します。打ち間違いを自動補正してよい綴りに絞り、事業者・表示名・英字キーが辞書と一致することをビルド時に確認します。追加の読みや規格番号には適用しません。
+
+- `eksanywhere` は Amazon EKS Anywhere、`ecsanywhere` は Amazon ECS Anywhere です。`esanywhere` は両方の脱字に該当するため入力を残します。F6 で候補を選び、そのまま `wotsukau` と続けられます。
+- `biguqery` を BigQuery、`ocicomptue` を OCI Compute、`azurfeunctions` を Azure Functions に戻せます。未確定中に F8 で補正のオン・オフを切り替えられます。
+- 英単語、技術用語、略称や識別子に勝手に修正を加える危険があるため、余分な1打やキーボード上で離れたキーの置換は候補に限ります。すべての未登録語やコマンドを認識できるわけではありません。
+
 ### 事業者名と関連表記の例
 
 - AWS の `bedrockagentcore` は [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/)、`ssmparameterstore` は [AWS Systems Manager Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html) です。[Amazon FSx のファイルシステム](https://aws.amazon.com/fsx/)、[Amazon WorkSpaces](https://aws.amazon.com/workspaces/desktop-as-a-service/faqs/)、[コスト関連の名称](https://aws.amazon.com/aws-cost-management/aws-cost-explorer/) も収録しました。`Amazon Connect` は保持し、[Amazon Connect Customer](https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html) も提示します。英語の `connect` は展開しません。

@@ -377,43 +377,26 @@ pub fn labels() -> impl Iterator<Item = Label> {
 
 // Limit automatic spelling fixes to distinctive, unambiguous product spellings.
 // Acronyms, shorthand and phonetic aliases are exact matches only.
-pub fn correctable(key: &str) -> bool {
-    matches!(
-        key,
-        "sagemaker"
-            | "quicksight"
-            | "kinesis"
-            | "documentdb"
-            | "memorydb"
-            | "lightsail"
-            | "directconnect"
-            | "transitgateway"
-            | "privatelink"
-            | "datasync"
-            | "bigquery"
-            | "bigtable"
-            | "cloudrun"
-            | "cloudstorage"
-            | "cloudsql"
-            | "firestore"
-            | "firebase"
-            | "cloudbuild"
-            | "cloudlogging"
-            | "computeengine"
-            | "vertexai"
-            | "azurefunctions"
-            | "cosmosdb"
-            | "azurecosmosdb"
-            | "azureblobstorage"
-            | "azuredevops"
-            | "azuremonitor"
-            | "azurekeyvault"
-            | "ocicompute"
-            | "ocifunctions"
-            | "ociobjectstorage"
-            | "fastconnect"
-            | "oracledatabase"
-    )
+fn correction_targets() -> std::collections::BTreeMap<&'static str, (&'static str, &'static str)> {
+    let mut keys = std::collections::BTreeMap::new();
+    for line in include_str!("../data/cloud-typos.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+    {
+        let mut fields = line.split('\t');
+        let provider = fields.next().unwrap();
+        let key = fields.next().unwrap();
+        let display = fields.next().unwrap();
+        assert!(
+            fields.next().is_none()
+                && matches!(provider, "aws" | "google" | "oci" | "azure")
+                && (6..=31).contains(&key.len())
+                && key.bytes().all(|b| b.is_ascii_lowercase())
+                && keys.insert(key, (provider, display)).is_none(),
+            "誤打補正の対象を確認してください {line}"
+        );
+    }
+    keys
 }
 
 fn registered_terms() -> Vec<Term> {
@@ -482,6 +465,7 @@ fn collect(organization: Option<&str>) -> Trie {
     }
     add_terms(&mut trie, include_str!("../data/technical.tsv"));
     let mut names = std::collections::HashSet::new();
+    let mut corrections = correction_targets();
     for label in labels() {
         let name = label.display;
         assert!(names.insert(name), "表示名の重複 {name}");
@@ -493,20 +477,33 @@ fn collect(organization: Option<&str>) -> Trie {
                 key.is_ascii() && key == key.to_ascii_lowercase() && key.len() <= 128,
                 "不正なキー {key}"
             );
-            if correctable(&key) && !trie.products.iter().any(|(k, _)| k == &key) {
+            if let Some(expected) = corrections.remove(key.as_str()) {
+                assert_eq!(expected, (label.source, name), "誤打補正の対象が変化 {key}");
+                assert!(
+                    name.replace(' ', "").eq_ignore_ascii_case(&key)
+                        || label.aliases.split('|').any(|a| a == key),
+                    "誤打補正にかな読みを使えません {key}"
+                );
+                assert!(
+                    !trie.products.iter().any(|(k, _)| k == &key),
+                    "補正の重複 {key}"
+                );
                 trie.products.push((key.clone(), name.into()));
                 variants(&key, |k| trie.add(k, Entry::Typo(vec![name.into()])));
             }
             trie.add(&key, Entry::Term(name.into()));
         }
     }
-    for name in &names {
-        if let Some(new_name) = crate::catalog::successor(name) {
-            assert!(
-                names.contains(new_name),
-                "変更後の表示名が未登録 {new_name}"
-            );
-        }
+    assert!(
+        corrections.is_empty(),
+        "未登録の誤打補正キー {corrections:?}"
+    );
+    for (&name, &alternative) in crate::catalog::RELATED.iter() {
+        assert!(names.contains(name), "関連表記の入力名が未登録 {name}");
+        assert!(
+            names.contains(alternative),
+            "関連表記の候補が未登録 {alternative}"
+        );
     }
     if let Some(terms) = organization {
         add_terms(&mut trie, terms);

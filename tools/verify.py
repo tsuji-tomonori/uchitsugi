@@ -120,7 +120,7 @@ def main():
     if args.windows_gnu:
         check_windows_rust()
     if args.bench:
-        cargo("run", "--release", "--example", "evaluate", "--", "--verbose")
+        cargo("run", "--release", "--example", "evaluate", "--", "--verbose", "--check")
     check_gui(args.bench, restrict_hosts)
     print("開発用試験が完了しました。OS 別の登録・削除試験は Desktop ワークフローで確認してください。")
 

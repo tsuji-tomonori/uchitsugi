@@ -1,0 +1,104 @@
+# 事業者　近似一致を許可する英字キー　対応する既存の表示名。読み・短い略称は対象外。
+aws	sagemaker	Amazon SageMaker
+aws	sagemakerai	Amazon SageMaker AI
+aws	kinesis	Amazon Kinesis
+aws	quicksight	Amazon QuickSight
+aws	documentdb	Amazon DocumentDB
+aws	memorydb	Amazon MemoryDB
+aws	lightsail	Amazon Lightsail
+aws	cloudwatchalarms	Amazon CloudWatch Alarms
+aws	cloudwatchlogsinsights	Amazon CloudWatch Logs Insights
+aws	eksanywhere	Amazon EKS Anywhere
+aws	ecsanywhere	Amazon ECS Anywhere
+aws	vpclattice	Amazon VPC Lattice
+aws	securityhub	AWS Security Hub
+aws	directconnect	AWS Direct Connect
+aws	transitgateway	AWS Transit Gateway
+aws	privatelink	AWS PrivateLink
+aws	controltower	AWS Control Tower
+aws	lakeformation	AWS Lake Formation
+aws	datasync	AWS DataSync
+aws	storagegateway	AWS Storage Gateway
+aws	apprunner	AWS App Runner
+aws	bedrockagentcore	Amazon Bedrock AgentCore
+aws	agentcore	Amazon Bedrock AgentCore
+aws	bedrockknowledgebases	Amazon Bedrock Knowledge Bases
+aws	bedrockagents	Amazon Bedrock Agents
+aws	bedrockguardrails	Amazon Bedrock Guardrails
+aws	computeoptimizer	AWS Compute Optimizer
+aws	costexplorer	AWS Cost Explorer
+aws	parameterstore	AWS Systems Manager Parameter Store
+aws	workspacespersonal	Amazon WorkSpaces Personal
+google	computeengine	Compute Engine
+google	appengine	App Engine
+google	cloudrun	Cloud Run
+google	cloudrunfunctions	Cloud Run functions
+google	cloudstorage	Cloud Storage
+google	cloudsql	Cloud SQL
+google	bigquery	BigQuery
+google	bigqueryml	BigQuery ML
+google	bigtable	Bigtable
+google	firestore	Firestore
+google	firebase	Firebase
+google	firebasehosting	Firebase Hosting
+google	alloydb	AlloyDB for PostgreSQL
+google	memorystore	Memorystore
+google	dataproc	Dataproc
+google	cloudcomposer	Cloud Composer
+google	cloudtasks	Cloud Tasks
+google	cloudscheduler	Cloud Scheduler
+google	eventarc	Eventarc
+google	cloudbuild	Cloud Build
+google	clouddeploy	Cloud Deploy
+google	artifactregistry	Artifact Registry
+google	cloudlogging	Cloud Logging
+google	cloudmonitoring	Cloud Monitoring
+google	cloudarmor	Cloud Armor
+google	cloudinterconnect	Cloud Interconnect
+google	vertexai	Vertex AI
+google	cloudspanner	Cloud Spanner
+google	cloudbigtable	Cloud Bigtable
+google	cloudworkstations	Cloud Workstations
+oci	ocicompute	OCI Compute
+oci	ocicontainerregistry	OCI Container Registry
+oci	ocifunctions	OCI Functions
+oci	ociobjectstorage	OCI Object Storage
+oci	ocifilestorage	OCI File Storage
+oci	ociblockvolume	OCI Block Volume
+oci	ocifastconnect	OCI FastConnect
+oci	fastconnect	OCI FastConnect
+oci	ocivault	OCI Vault
+oci	ocicloudguard	OCI Cloud Guard
+oci	ocilogging	OCI Logging
+oci	ocimonitoring	OCI Monitoring
+oci	ocigenerativeai	OCI Generative AI
+oci	oracledatabase	Oracle Database
+oci	ocigoldengate	OCI GoldenGate
+oci	ocinetworkfirewall	OCI Network Firewall
+oci	ocidatacatalog	OCI Data Catalog
+azure	azurefunctions	Azure Functions
+azure	azureappservice	Azure App Service
+azure	azurecontainerapps	Azure Container Apps
+azure	azurecontainerregistry	Azure Container Registry
+azure	azurevirtualmachines	Azure Virtual Machines
+azure	azurevirtualnetwork	Azure Virtual Network
+azure	azurefrontdoor	Azure Front Door
+azure	azurefirewall	Azure Firewall
+azure	azurestorage	Azure Storage
+azure	azureblobstorage	Azure Blob Storage
+azure	azurefiles	Azure Files
+azure	azuresqldatabase	Azure SQL Database
+azure	azurecosmosdb	Azure Cosmos DB
+azure	cosmosdb	Azure Cosmos DB
+azure	azureservicebus	Azure Service Bus
+azure	azureeventhubs	Azure Event Hubs
+azure	azureeventgrid	Azure Event Grid
+azure	azuredatafactory	Azure Data Factory
+azure	azuredevops	Azure DevOps
+azure	azurepipelines	Azure Pipelines
+azure	azuremonitor	Azure Monitor
+azure	azurekeyvault	Azure Key Vault
+azure	azureopenai	Azure OpenAI
+azure	azureaisearch	Azure AI Search
+azure	azuremachinelearning	Azure Machine Learning
+azure	azurevpngateway	Azure VPN Gateway

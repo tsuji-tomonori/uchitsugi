@@ -20,7 +20,7 @@ FILES = """
 .gitattributes
 .github/workflows/desktop.yml .github/workflows/dictionaries.yml
 .gitignore Cargo.lock Cargo.toml README.md UCHITSUGI.md build.rs
-data/aws-sources.tsv data/aws.json data/cloud.tsv data/cs-doc.tsv data/english.txt
+data/aws-sources.tsv data/aws.json data/cloud.tsv data/cloud-typos.tsv data/cs-doc.tsv data/english.txt
 data/japanese.tsv
 data/mozc/LICENSE data/mozc/general.tsv data/mozc/source.sha256
 data/readings.tsv data/related.tsv data/renames.tsv data/romaji.txt data/standards.tsv
