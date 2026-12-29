@@ -39,6 +39,22 @@ static BOOL Has(TISInputSourceRef source, CFStringRef field) {
     return value && CFBooleanGetValue(value);
 }
 
+// An accepted TIS request can precede the change in the system's source list.
+// Re-read the list after notifications rather than relying on a cached source.
+static BOOL AnySourceWith(CFStringRef field) {
+    for (id ref in Sources())
+        if (Has((__bridge TISInputSourceRef)ref, field)) return YES;
+    return NO;
+}
+
+static BOOL WaitFor(CFStringRef field, BOOL value) {
+    for (int n = 0; n < 50; ++n) {
+        if (AnySourceWith(field) == value) return YES;
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+    }
+    return AnySourceWith(field) == value;
+}
+
 static BOOL Disable(void) {
     for (id ref in Sources()) {
         TISInputSourceRef input = (__bridge TISInputSourceRef)ref;
@@ -47,26 +63,31 @@ static BOOL Disable(void) {
             if (!fallback) return NO;
             OSStatus status = TISSelectInputSource(fallback);
             CFRelease(fallback);
-            if (status != noErr || Has(input, kTISPropertyInputSourceIsSelected)) return NO;
+            if (status != noErr || !WaitFor(kTISPropertyInputSourceIsSelected, NO)) return NO;
         }
+    }
+    for (id ref in Sources()) {
+        TISInputSourceRef input = (__bridge TISInputSourceRef)ref;
         if (Has(input, kTISPropertyInputSourceIsEnabled) &&
             TISDisableInputSource(input) != noErr) return NO;
     }
-    return YES;
+    return WaitFor(kTISPropertyInputSourceIsEnabled, NO);
 }
 
 static BOOL Register(NSURL *app) {
     OSStatus result = TISRegisterInputSource((__bridge CFURLRef)app);
-    for (int n = 0; n < 20; ++n) {
+    OSStatus enabled = paramErr;
+    for (int n = 0; n < 50; ++n) {
         for (id ref in Sources()) {
             TISInputSourceRef input = (__bridge TISInputSourceRef)ref;
-            if (Has(input, kTISPropertyInputSourceIsEnabled) ||
-                TISEnableInputSource(input) == noErr) return YES;
+            if (Has(input, kTISPropertyInputSourceIsEnabled)) return YES;
+            if (n % 10 == 0 || enabled != noErr) enabled = TISEnableInputSource(input);
         }
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
     }
-    fprintf(stderr, "TIS registration status %d, matching sources %lu\n",
-        (int)result, (unsigned long)Sources().count);
+    if (AnySourceWith(kTISPropertyInputSourceIsEnabled)) return YES;
+    fprintf(stderr, "TIS registration %d, enable %d, matching sources %lu\n",
+        (int)result, (int)enabled, (unsigned long)Sources().count);
     return NO;
 }
 

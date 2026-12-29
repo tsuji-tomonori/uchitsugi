@@ -2,8 +2,16 @@
 #define TEST(expr) do { if (!(expr)) { fprintf(stderr, "Setup check at %d: %s\n", __LINE__, #expr); \
     return 1; } } while (0)
 static BOOL Enabled(void) {
-    for (id ref in Sources())
-        if (Has((__bridge TISInputSourceRef)ref, kTISPropertyInputSourceIsEnabled)) return YES;
+    return AnySourceWith(kTISPropertyInputSourceIsEnabled);
+}
+static BOOL SelectInstalled(void) {
+    for (id ref in Sources()) {
+        TISInputSourceRef source = (__bridge TISInputSourceRef)ref;
+        if (!Has(source, kTISPropertyInputSourceIsSelectCapable)) continue;
+        OSStatus status = TISSelectInputSource(source);
+        if (status == noErr && WaitFor(kTISPropertyInputSourceIsSelected, YES)) return YES;
+        fprintf(stderr, "Input source selection request returned %d\n", (int)status);
+    }
     return NO;
 }
 int main(int argc, const char **argv) {
@@ -45,11 +53,13 @@ int main(int argc, const char **argv) {
                 TEST(Enabled() && OurApp(installed));
                 TEST(!Apply(Install, bundle, folder, YES));
                 TEST(Enabled() && OurApp(installed));
+                TEST(SelectInstalled());
                 TEST(!Apply(Stop, bundle, folder, YES));
-                TEST(!Enabled() && OurApp(installed));
+                TEST(!Enabled() && !AnySourceWith(kTISPropertyInputSourceIsSelected));
+                TEST(OurApp(installed));
                 TEST(!Apply(Remove, bundle, folder, YES));
                 TEST(!Enabled() && ![manager fileExistsAtPath:installed.path]);
-                puts("TIS install, enable, upgrade, disable and remove passed");
+                puts("TIS install, enable, upgrade, select, switch back, disable and remove passed");
             } @finally {
                 if (OurApp(installed)) Apply(Remove, bundle, folder, YES);
             }
