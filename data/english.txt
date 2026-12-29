@@ -51,3 +51,4 @@ messages monthly permission permissions pricing provider providers quota quotas 
 regions registry reliability repositories repository resource roles routing secret secrets
 subscription tenant visibility workload workloads
 download entry folder login logout pullrequest sourcecode template trigger upload
+backup column domain index merge partition pipeline record schema snapshot transaction

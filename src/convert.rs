@@ -86,6 +86,12 @@ pub(crate) fn append(
 
 type Path = Vec<(usize, Edge<'static>)>;
 
+fn starts_particle(keys: &str, path: &Path, at: usize) -> bool {
+    matches!(path.get(at), Some((after, Edge::Japanese(_)))
+        if matches!(&keys[at..*after], "no" | "wo" | "de" | "ni" | "to" | "ha" |
+            "wa" | "ga" | "mo" | "kara" | "desu"))
+}
+
 const ORDINAL: Word = Word {
     reading: "だい",
     choices: &["第", "台", "大", "だい"],
@@ -165,11 +171,28 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
             let end = i + len;
             let weight = len as i64;
             if let Some(name) = node.verbatim.iter().find(|&&name| name == &keys[i..end]) {
+                // Keep the standalone keyword and goto + particle. A
+                // following verb or product can instead complete Go + と.
+                if *name == "goto"
+                    && i == 0
+                    && matches!(path.get(end), Some((after, Edge::Japanese(_) | Edge::Term(_)))
+                        if after - end >= 4 && !starts_particle(keys, &path, end))
+                {
+                    continue;
+                }
                 // A lowercase language keyword embedded inside a romanized
                 // word is not a reliable code boundary (nihongo + to).
+                // Two surrounding particles can delimit a branch or a
+                // lower-case language token (Git + で + main + に).
                 if i != 0
                     && name.as_bytes()[0].is_ascii_lowercase()
                     && keys.as_bytes()[i - 1].is_ascii_alphanumeric()
+                    && !(["de", "ni", "no", "wo", "ha", "kara"]
+                        .iter()
+                        .any(|p| keys[..i].ends_with(p))
+                        && ["ni", "wo", "ga", "de", "no", "ha", "kara", "he", "to"]
+                            .iter()
+                            .any(|p| keys[end..].starts_with(p)))
                 {
                     continue;
                 }
@@ -181,8 +204,25 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 continue;
             }
             let (score, edge) = match &node.entry {
-                Some(Entry::Term(t)) if *t == "Go" && &keys[i..end] != *t && n > 2 => continue,
-                Some(Entry::Term(t)) => (12 * weight - 1, Edge::Term(t)),
+                // Lower-case go also occurs in everyday Japanese. Only
+                // expand it at the start of a phrase before a particle.
+                Some(Entry::Term(t))
+                    if *t == "Go"
+                        && &keys[i..end] != *t
+                        && n > 2
+                        && !(i == 0 && starts_particle(keys, &path, end)) =>
+                {
+                    continue
+                }
+                Some(Entry::Term(t)) => {
+                    // A two-letter abbreviation followed immediately by another
+                    // product is weak evidence. "ciobjectstorage" can be OCI
+                    // with its first letter missing. Preserve explicit casing.
+                    let fragment = len == 2
+                        && keys[i..end] == lower[i..end]
+                        && matches!(path.get(end), Some((_, Edge::Term(_))));
+                    (12 * weight - if fragment { 3 } else { 1 }, Edge::Term(t))
+                }
                 Some(Entry::Brand(t)) => (12 * weight - 1, Edge::Brand(t)),
                 Some(Entry::Japanese(word)) if &lower[i..end] == "wa" => {
                     // Only use the phonetic spelling after a word. Allow a
@@ -211,7 +251,13 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                     let embedded = len > 2
                         && end < n
                         && keys.as_bytes()[end].is_ascii_alphabetic()
-                        && protect::english_word(&lower[i..end]);
+                        && protect::english_word(&lower[i..end])
+                        // Two complete nouns can form an identifier like
+                        // cloudTask. Don't supply the plural "s" on commit.
+                        && !(i == 0
+                            && path[end].0 == n
+                            && matches!(path[end].1, Edge::Japanese(_))
+                            && protect::english_word(&lower[end..]));
                     (
                         12 * weight - if embedded { 3 } else { 1 },
                         Edge::Japanese(words),
@@ -219,14 +265,35 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 }
                 Some(Entry::Typo(terms)) => {
                     let pending = node.term_prefix && end == n && !commit;
-                    (12 * weight - 3, Edge::Fix(terms, pending))
+                    // A following particle makes a single product more
+                    // plausible than accidental fragments. Keep two valid
+                    // terms ambiguous, unless the suffix is already present
+                    // in the first expansion (PostgreSQL + SQL).
+                    let followed = i == 0
+                        && keys[..end] == lower[..end]
+                        && starts_particle(keys, &path, end)
+                        && path[end].0 < n;
+                    let (middle, first) = path[i];
+                    let compound = matches!(
+                        (first, path.get(middle)),
+                        (Edge::Term(a), Some((last, Edge::Term(b))))
+                            if *last == end && !a.ends_with(b)
+                    );
+                    let penalty = if followed && !compound { 1 } else { 3 };
+                    (12 * weight - penalty, Edge::Fix(terms, pending))
                 }
                 None if end == n && node.term_prefix && !commit && len > 1 => {
                     (5 * weight, Edge::Prefix)
                 }
                 _ => continue,
             };
-            if score + best[end] > best[i] {
+            // For tied segmentations prefer a longer exact product with a
+            // particle (OCIR + と), over adjacent labels (OCI + RTO).
+            if score + best[end] > best[i]
+                || (score + best[end] == best[i]
+                    && matches!(edge, Edge::Term(_))
+                    && starts_particle(keys, &path, end))
+            {
                 best[i] = score + best[end];
                 path[i] = (end, edge);
             }
@@ -607,33 +674,30 @@ fn decode(
             && end + 1 == limit
             && matches!(edge, Edge::Term(_))
             && b"dngwthmk".contains(&keys.as_bytes()[end]);
+        // A complete product followed by a particle can itself be one
+        // letter off a different product, e.g. SageMaker + に vs SageMaker AI.
+        let with_particle = matches!(edge, Edge::Term(_) | Edge::Brand(_))
+            && starts_particle(keys, &path, end)
+            && path[end].0 == limit;
         if opts.fix
             && !whole_match
             && !typing_suffix
+            && !with_particle
             && !protect::english_word(&lower[start..limit])
         {
             let mut bound = limit;
             let mut suggestions = DICT.suggestions(&lower[start..limit]);
             // A weak misspelling before a particle is a separate choice.
             // Never consume a valid term or automatically discard a letter.
-            if suggestions.is_empty() && matches!(edge, Edge::Kana(_) | Edge::Raw | Edge::Prefix) {
-                for pos in start + 6..limit.min(start + 33) {
-                    let (after, part) = path[pos];
-                    if after > limit
-                        || !matches!(part, Edge::Japanese(_))
-                        || !matches!(
-                            &keys[pos..after],
-                            "no" | "wo"
-                                | "de"
-                                | "ni"
-                                | "to"
-                                | "ha"
-                                | "wa"
-                                | "ga"
-                                | "mo"
-                                | "kara"
-                                | "desu"
-                        )
+            if suggestions.is_empty() {
+                // The start of a misspelling can itself be a shorter
+                // dictionary match. Try the longest eligible word first,
+                // without splitting a complete spelling or a strong fix.
+                for pos in (start + 6..limit.min(start + 33)).rev() {
+                    if end >= pos
+                        || path[pos].0 > limit
+                        || !starts_particle(keys, &path, pos)
+                        || protect::english_word(&lower[start..pos])
                     {
                         continue;
                     }
@@ -685,6 +749,26 @@ fn decode(
                     (Kind::Suggestion, choices)
                 }
                 Edge::Fix(terms, _) => (Kind::Correction, term_choices(terms[0], raw, opts)),
+                // Lower-case "backup" also denotes the data being saved.
+                // Never reinterpret the explicitly branded service name.
+                Edge::Term(term @ "AWS Backup") if raw == "backup" => {
+                    let mut choices = term_choices(term, raw, opts);
+                    let object = [
+                        "wotor",
+                        "wotot",
+                        "wohozon",
+                        "kararestore",
+                        "kararisutoa",
+                        "karafukugen",
+                    ]
+                    .iter()
+                    .any(|prefix| keys[end..].starts_with(prefix));
+                    choices.insert(
+                        if object { 0 } else { choices.len() },
+                        "バックアップ".into(),
+                    );
+                    (if object { Kind::Japanese } else { Kind::Term }, choices)
+                }
                 Edge::Term(term) => (Kind::Term, term_choices(term, raw, opts)),
                 Edge::Brand(display) => (Kind::Suggestion, vec![raw.to_owned(), display.into()]),
                 Edge::Japanese(word)

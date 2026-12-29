@@ -104,7 +104,10 @@ impl Score {
             println!("  候補のみ {}", self.preserved.join(", "));
         }
         if verbose && !self.missed.is_empty() {
-            println!("  圏外 {}", self.missed.join(", "));
+            println!(
+                "  圏外 {}",
+                self.missed[..self.missed.len().min(10)].join(", ")
+            );
         }
     }
 }
@@ -220,6 +223,12 @@ fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) 
             ("コード・JSON", format!("new {stem}Client()")),
             ("コマンド・引数", format!("export EXAMPLE_SERVICE={key}")),
             ("コマンド・引数", format!("--service={key}")),
+            (
+                "コマンド・引数",
+                format!("aws dynamodb query --table-name {stem}"),
+            ),
+            ("SQL", format!("SELECT * FROM {stem}")),
+            ("SQL", format!("alter table {key} add column id int;")),
         ] {
             rows.insert(input, category);
         }
@@ -245,8 +254,57 @@ fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) 
     }
     println!("保護文字列の改変 {changed}/{}（文章モード）", rows.len());
     if check {
-        assert!(rows.len() >= 13_260, "保護対象の評価件数が減少しました");
+        assert!(rows.len() >= 15_984, "保護対象の評価件数が減少しました");
         assert_eq!(changed, 0, "技術名を含む保護対象の文字列が変化しました");
+    }
+}
+
+// Exercise the same punctuation and word boundaries from both sides:
+// known Japanese continuations vs. literal English suffixes.
+fn boundary_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) {
+    let mut prose = Score::default();
+    for (key, name) in known {
+        for (keys, expected) in [
+            ("de", "で"),
+            ("ni", "に"),
+            ("no", "の"),
+            ("wotsukau", "を使う"),
+            ("nosettei", "の設定"),
+            ("desu.", "です。"),
+            ("totsunagu", "とつなぐ"),
+        ] {
+            prose.add(&format!("{key}{keys}"), &format!("{name}{expected}"));
+        }
+    }
+    let mut literals = Score::default();
+    let words: BTreeSet<_> = include_str!("../data/english.txt")
+        .split_ascii_whitespace()
+        .filter(|word| word.len() >= 3)
+        .collect();
+    for prefix in [
+        "pub/sub",
+        "shift_jis",
+        "HTTP/3",
+        "iso/iec",
+        "tcp/ip",
+        "ISO/IEC27001:2022",
+        "http/1.1",
+        "v1.2.3",
+        "python3.12",
+        "s3:",
+        "lambda:",
+    ] {
+        for word in &words {
+            let input = format!("{prefix}{word}");
+            literals.add(&input, &input);
+        }
+    }
+    prose.report("技術語・別名に続く助詞・文", verbose);
+    literals.report("記号に続く英単語の維持", verbose);
+    if check {
+        assert!(prose.total >= 13_034 && literals.total >= 5_742);
+        assert_eq!(prose.exact, prose.total);
+        assert_eq!(literals.exact, literals.total);
     }
 }
 
@@ -314,7 +372,7 @@ fn compound_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
     literals.report("英字をつないだ識別子の維持", verbose);
     labels.report("登録済みの技術名に一致する複合語", verbose);
     if check {
-        assert!(nouns.len() >= 63 && labels.total > 0);
+        assert!(nouns.len() >= 83 && labels.total > 0);
         assert_eq!(literals.exact, literals.total);
         assert_eq!(labels.exact, labels.total);
     }
@@ -358,6 +416,12 @@ fn main() {
         "英字の技術名詞を含む混在文と英文・識別子",
         include_str!("../tests/mixed.tsv"),
         70,
+        verbose,
+    );
+    validation(
+        "データベース・CI・運用と英文・SQL・コマンド",
+        include_str!("../tests/development.tsv"),
+        60,
         verbose,
     );
     let mut terms: Vec<Term> =
@@ -438,6 +502,7 @@ fn main() {
         );
     }
     literal_report(&known, verbose, check);
+    boundary_report(&known, verbose, check);
     compound_report(&known, verbose, check);
     mutation_report("元辞書・AWS追加語", targets, &known, verbose, check);
     let mut cloud = Vec::new();
@@ -463,6 +528,7 @@ fn mutation_report(
 ) {
     println!("{title} 1打変異の対象 {}語", targets.len());
     let mut groups = BTreeMap::<&str, Score>::new();
+    let mut clauses = BTreeMap::<&str, Score>::new();
     let mut correct_collisions = BTreeSet::new();
     for (word, name) in targets {
         for (label, key) in mutations(&word) {
@@ -471,6 +537,12 @@ fn mutation_report(
                 continue;
             }
             groups.entry(label).or_default().add(&key, name);
+            for (keys, text) in [("wotsukau", "を使う"), ("nosettei", "の設定")] {
+                clauses
+                    .entry(label)
+                    .or_default()
+                    .add(&format!("{key}{keys}"), &format!("{name}{text}"));
+            }
         }
     }
     println!(
@@ -478,13 +550,15 @@ fn mutation_report(
         correct_collisions.len(),
         correct_collisions
     );
-    for (label, score) in groups {
-        score.report(label, verbose);
-        if check {
-            assert!(
-                score.total > 0 && score.top3 * 100 >= score.total * 98,
-                "{title} {label} の上位3候補が98%未満です"
-            );
+    for (mode, scores) in [("単体", groups), ("文中", clauses)] {
+        for (label, score) in scores {
+            score.report(&format!("{mode} {label}"), verbose);
+            if check {
+                assert!(
+                    score.total > 0 && score.top3 * 100 >= score.total * 98,
+                    "{title} {mode} {label} の上位3候補が98%未満です"
+                );
+            }
         }
     }
 }

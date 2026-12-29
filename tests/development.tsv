@@ -1,0 +1,61 @@
+# DB・継続的インテグレーション・運用の文章と、そのまま保持する英語・SQL・コマンド
+DB-901	DynamoDBnoindexwotsuikasuru.	Amazon DynamoDBのインデックスを追加する。
+DB-902	mysqlnoindexwosakujosuru.	MySQLのインデックスを削除する。
+DB-903	postgresqldeschemawotsukuru.	PostgreSQLでスキーマを作る。
+DB-904	tablenicolumnwotsuikasuru.	テーブルにカラムを追加する。
+DB-905	sqlnoquerywojikkousuru.	SQLのクエリを実行する。
+DB-906	dbnisetsuzokusuru.	DBに接続する。
+DB-907	dbnotransactionwokaishisuru.	DBのトランザクションを開始する。
+DB-908	clouddenodbnoikou	クラウドでのDBの移行
+DB-909	rdssnapshotwosakuseisuru.	Amazon RDSスナップショットを作成する。
+DB-910	azuresqldatabasenobackupwotoru.	Azure SQL Databaseのバックアップを取る。
+CI-901	githubactionsdeciwojikkousuru.	GitHub ActionsでCIを実行する。
+CI-902	lambdanocodewobuildsuru.	AWS Lambdaのコードをビルドする。
+CI-903	gitdemainnipushsuru.	Gitでmainにプッシュする。
+CI-904	pullrequestwomergesuru.	プルリクエストをマージする。
+CI-905	cicdnopipelinewokouchikusuru.	CI/CDのパイプラインを構築する。
+CI-906	CI/CDnosetteiwohenkousuru.	CI/CDの設定を変更する。
+CI-907	githubactionsdejobwosaijikkousuru.	GitHub Actionsでジョブを再実行する。
+CI-908	azurepipelinesdebuildsuru.	Azure Pipelinesでビルドする。
+CI-909	eksniappwodeploysuru.	Amazon EKSにアプリをデプロイする。
+CI-910	gitdebranchwomergesuru.	Gitでブランチをマージする。
+OPS-901	ecsnotaskwokidousuru.	Amazon ECSのタスクを起動する。
+OPS-902	route53derecordwotsuikasuru.	Amazon Route 53でレコードを追加する。
+OPS-903	domainwotourokusuru.	ドメインを登録する。
+OPS-904	cloudwatchdemetricwokakuninsuru.	Amazon CloudWatchでメトリクスを確認する。
+OPS-905	bucketnopermissionwokakuninsuru.	バケットの権限を確認する。
+OPS-906	apigatewaynostagewotsukuru.	Amazon API Gatewayのステージを作る。
+OPS-907	ociobjectstoragenibackupwohozonsuru.	OCI Object Storageにバックアップを保存する。
+OPS-908	bigquerynopartitionwosakujosuru.	BigQueryのパーティションを削除する。
+OPS-909	rpotortowokimeru.	RPOとRTOを決める。
+OPS-910	backupkararestoresuru.	バックアップからリストアする。
+ENG-901	CI and CD are different.	=
+ENG-902	The backup is ready.	=
+ENG-903	Build and test the application.	=
+ENG-904	Check the column for errors.	=
+ENG-905	Create a snapshot of this database.	=
+ENG-906	Restore the previous record.	=
+ENG-907	The index is missing.	=
+ENG-908	We need a new CI pipeline.	=
+ENG-909	Please merge this pull request.	=
+ENG-910	Select all rows from the table.	=
+SQL-901	select lambda from s3;	=
+SQL-902	SELECT * FROM Lambda WHERE EKS = 'ECS'	=
+SQL-903	insert into lambda (s3) values ('iam');	=
+SQL-904	UPDATE lambda SET db = 1;	=
+SQL-905	delete from s3 where id = 10;	=
+SQL-906	create table lambda (id int);	=
+SQL-907	ALTER TABLE s3 ADD COLUMN lambda text;	=
+SQL-908	CREATE UNIQUE INDEX EKS ON lambda(id);	=
+SQL-909	drop index lambda	=
+SQL-910	EXPLAIN SELECT * FROM ECR	=
+IDENT-901	index	=
+IDENT-902	databaseSchema	=
+IDENT-903	createIndex	=
+IDENT-904	lambdaIndex	=
+IDENT-905	CI_PIPELINE_ID	=
+IDENT-906	cd	=
+IDENT-907	cd ./ci	=
+IDENT-908	git push origin main	=
+IDENT-909	aws dynamodb query --table-name lambda --index-name EKS	=
+IDENT-910	psql -d lambda -c 'select * from s3'	=

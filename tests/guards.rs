@@ -108,6 +108,16 @@ fn declarations_and_structured_values_are_opaque_while_typing() {
         ("  \"service\":", " \"lambda\""),
         ("  'function':", " 'lambda'"),
         ("service: \"", "lambda\""),
+        (
+            "aws dynamodb query ",
+            "--table-name lambda --index-name EKS",
+        ),
+        ("aws dynamodb scan ", "--table-name s3"),
+        ("aws s3 presign ", "s3://example/lambda"),
+        ("psql ", "-d lambda"),
+        ("EXPLAIN SELECT ", "lambda FROM s3"),
+        ("create index ", "lambda on ecr (id)"),
+        ("ALTER TABLE ", "s3 ADD COLUMN lambda text;"),
     ] {
         let mut editor = typed(start, Options::default());
         for key in rest.chars() {
@@ -395,6 +405,28 @@ fn candidate_does_not_swallow_the_following_particle() {
     for (word, expected, corrected) in [
         ("lambxdanosettei", "lambxdaの設定", "AWS Lambdaの設定"),
         ("dynamxodbde", "dynamxodbで", "Amazon DynamoDBで"),
+        ("lambdxawotsukau", "lambdxaを使う", "AWS Lambdaを使う"),
+        (
+            "aurorasqlwotsukau",
+            "aurorasqlを使う",
+            "Amazon Aurora DSQLを使う",
+        ),
+        ("astapinosettei", "astapiの設定", "FastAPIの設定"),
+        (
+            "apigatewxaynosettei",
+            "apigatewxayの設定",
+            "Amazon API Gatewayの設定",
+        ),
+        (
+            "azuredepopswotsukau",
+            "azuredepopsを使う",
+            "Azure DevOpsを使う",
+        ),
+        (
+            "ocimonitorizgnosettei",
+            "ocimonitorizgの設定",
+            "OCI Monitoringの設定",
+        ),
     ] {
         let mut s = typed(word, Options::default());
         assert_eq!(s.state().preedit, expected);
@@ -406,6 +438,49 @@ fn candidate_does_not_swallow_the_following_particle() {
             choice: 1,
         });
         assert_eq!(s.state().preedit, corrected);
+        assert_eq!(s.key("Enter").commit.unwrap(), corrected);
+    }
+}
+
+#[test]
+fn exact_terms_and_japanese_boundaries_beat_shorter_fragments() {
+    for (keys, expected) in [
+        ("cognitto", "Amazon Cognito"),
+        ("postgressqlwotsukau", "PostgreSQLを使う"),
+        ("dattafirehosenosettei", "Amazon Data Firehoseの設定"),
+        ("kinesiwotsukau", "Amazon Kinesisを使う"),
+        ("sagemakerni", "Amazon SageMakerに"),
+        ("sagemakeraidesu.", "Amazon SageMaker AIです。"),
+        (
+            "ocirtotsunagu",
+            "Oracle Cloud Infrastructure Registryとつなぐ",
+        ),
+        ("godeapiwotsukuru.", "GoでAPIを作る。"),
+        ("gotowotsukau", "gotoを使う"),
+        ("gomennasai.", "ごめんなさい。"),
+        ("gohannwotaberu", "ご飯を食べる"),
+        ("gogono5jini", "午後の5時に"),
+        ("nihongodekaku", "日本語で書く"),
+        ("iso/iec27001:2022no", "ISO/IEC 27001:2022の"),
+        ("pub/subde", "Pub/Subで"),
+    ] {
+        assert_eq!(final_text(keys), expected, "{keys}");
+    }
+    for key in [
+        "goto",
+        "goto error;",
+        "go run main.go",
+        "pub/subnode",
+        "pub/subde.txt",
+        "pub/sub/notes",
+        "src/shift_jisno.h",
+        "shift_jismode",
+        "HTTP/3node",
+        "python3.12monitor",
+        "ISO/IEC27001:2022again",
+        "iso/iec27001:2099",
+    ] {
+        assert_eq!(final_text(key), key, "{key}");
     }
 }
 

@@ -13,6 +13,10 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
         r"|(?:async|unsafe) +(?:fn|func|function) +|(?:int|long|char|bool|auto) +[a-z_*]",
         r#"|(?:\{|\[) *(?:["'\[{]|[a-z_][a-z_0-9]* *:)"#,
         r#"|(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*') *[:,]|[a-z_][a-z_0-9-]* *: *["'\[{]"#,
+        // A product name in a SQL statement can be a table, a column or data.
+        r"|(?:explain +(?:analyze +)?)?(?:select |insert +into |update |delete +from |",
+        r"(?:create|drop|alter|truncate) +(?:unique +)?(?:table|index|view|schema|database) )",
+        r"|(?:psql|mysql|mysqldump|pg_dump|pg_restore|sqlite3|sqlcmd) +",
         r"|(?:git|npm|pnpm|yarn|cargo|kubectl|docker|curl|cd|ssh|sudo|pip|brew|terraform|ls|cat|pwd|cp|mv|echo|rg|grep|make) +",
         r"|(?:gcloud|gsutil|az|bq|oci-cli|kubectx|azcopy|helm|pulumi|tofu|ansible|packer) +",
         r"|(?:eksctl|kustomize|gh|jq|aws-vault|awslocal|npx|rustup) +",
@@ -23,7 +27,8 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
         r"|oci +(?:--|(?:os|iam|ce|bv|compute|network|db|fn|session|artifacts) +[a-z0-9-]+ +(?:--|list|get|put|create|delete|update|start|stop|launch|describe|upload|download|generate|invoke))",
         r"|aws +(?:--|configure(?: |$)|help(?: |$)|logs +tail(?: |$))",
         r"|aws +(?:(?:sso +)?(?:login|logout)|history|version)(?: |$)",
-        r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke)(?: |$)",
+        r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke|query|scan|wait|presign)(?: |$)",
+        r"|aws +[a-z0-9-]+ +[a-z0-9-]+ +--",
         r"|lambda +[a-z0-9_, *]*:|[a-z_][a-z_0-9.]* *=|[a-z_][a-z_0-9.]*\(",
         r"|(?:python[0-9.]*|node|bash|sh) +(?:-|[^ ]+\.)",
         r"|(?:http|https) +[0-9]{3}(?: |$))"
@@ -38,6 +43,9 @@ static LITERAL: LazyLock<Regex> = LazyLock::new(|| {
         r"|[a-z0-9._%+\-]+@[a-z0-9.\-]+",           // mail
         r"|[a-z]{2,4}-(?:[a-z]+-)+[0-9]+",
         r"|[a-z]+-(?:north|south|east|west|central|northeast|southeast|southwest|northwest)[0-9]+(?:-[a-z])?", // regions
+        // Keep the edition and any trailing identifier together. Otherwise
+        // a path match can stop just before the colon in ISO/IEC27001:2022.
+        r"|iso/iec(?:/ieee)?[0-9][0-9-]*:[a-z0-9_./-]+",
         r"|[a-z][a-z0-9_-]*:[a-z0-9_*?\-]+", // IAM action / condition / service:port
         r"|[a-z0-9_.\-]+\.\*",               // dotted wildcard
         r"|(?:::[a-z_][a-z0-9_]*)+",         // global C++ namespace
@@ -285,21 +293,27 @@ pub(crate) struct Span {
 // Only separate known slash/underscore tokens from an unambiguous Japanese
 // continuation. Never split a path, identifier, URL, or version at a mere prefix.
 fn technical_suffix(text: &str) -> bool {
-    clause_after_term(text, false)
+    // Only called after a known punctuated label. A bare particle can
+    // end a composition, but a longer path must pass the whole-clause test.
+    matches!(text, "de" | "ni" | "no" | "wo" | "to" | "ha" | "ga" | "mo")
+        || (!english_word(text) && clause_after_term(text, false))
 }
 
 fn clause_after_term(text: &str, allow_terms: bool) -> bool {
     let text = text.strip_suffix('.').unwrap_or(text);
-    if ![
+    if text.len() < 4 {
+        return false;
+    }
+    [
         "wo", "de", "no", "ni", "to", "ha", "ga", "kara", "desu", "made", "mo",
     ]
     .iter()
-    .any(|p| text.starts_with(p))
-        || text.len() < 4
-    {
-        return false;
-    }
-    known_clause(text, allow_terms)
+    .any(|p| {
+        // Test the actual boundary too. The longest match at the start
+        // of "totsunagu" is 凸, but と + つなぐ is the intended clause.
+        text.strip_prefix(p)
+            .is_some_and(|tail| known_clause(tail, allow_terms) || known_clause(text, allow_terms))
+    })
 }
 
 fn known_clause(text: &str, allow_terms: bool) -> bool {
@@ -389,7 +403,7 @@ fn literal_span(lower: &str, mut range: Range<usize>) -> Span {
                         })
                 })
             });
-            if boundary && !rest.contains('.') {
+            if boundary && !rest.contains('.') && (rest.len() <= 2 || !english_word(rest)) {
                 range.end = range.start + capture[0].len();
                 if let Some(name) = capture.get(1).map(|m| m.as_str()).filter(|s| *s != "v") {
                     if let Some(Entry::Term(term)) = DICT

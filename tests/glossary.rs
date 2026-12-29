@@ -483,6 +483,16 @@ fn english_fragments_do_not_preempt_known_service_names() {
         ("OpenTelemetrywotsukau", "OpenTelemetryを使う"),
         ("OpenID Connectde", "OpenID Connectで"),
         ("readMewoyomu", "READMEを読む"),
+        ("cifastconnectwotsukau", "OCI FastConnectを使う"),
+        ("ciobjectstoragewotsukau", "OCI Object Storageを使う"),
+        ("cinetworkfirewallwotsukau", "OCI Network Firewallを使う"),
+        ("gitdemainichipushsuru.", "Gitで毎日プッシュする。"),
+        ("ciwotsukau", "CIを使う"),
+        ("CIObjectStorage", "CIObjectStorage"),
+        ("backupwotsukau.", "AWS Backupを使う。"),
+        ("awsbackupwohozonsuru.", "AWS Backupを保存する。"),
+        ("AWS Backupwotoru.", "AWS Backupを取る。"),
+        ("backupkarafukugensuru.", "バックアップから復元する。"),
     ] {
         assert_eq!(convert(input), expected, "{input}");
     }
@@ -490,6 +500,10 @@ fn english_fragments_do_not_preempt_known_service_names() {
         ("cloudrunfunction", "Cloud Run functions"),
         ("azurefunction", "Azure Functions"),
         ("ocifunction", "OCI Functions"),
+        ("azurepipeline", "Azure Pipelines"),
+        ("cloudTask", "Cloud Tasks"),
+        ("CloudTask", "Cloud Tasks"),
+        ("cloudtask", "Cloud Tasks"),
     ] {
         let mut editor = Session::default();
         for c in input.chars() {
@@ -541,6 +555,7 @@ fn english_vocabulary_does_not_activate_cloud_spelling_correction() {
         let expected = match word {
             "amazon" => "Amazon",
             "bash" => "Bash",
+            "backup" => "AWS Backup",
             "config" => "AWS Config",
             "issue" => "Issue",
             other => other,

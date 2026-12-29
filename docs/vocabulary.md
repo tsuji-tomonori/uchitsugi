@@ -23,6 +23,13 @@
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
 - [改称・関連表記](../data/renames.tsv) は入力した旧名を残し、別の表記も候補に加えます。対応は [Amazon WorkSpaces Applications](https://aws.amazon.com/workspaces/applications/)、[AWS Quick Sight](https://aws.amazon.com/quick/quicksight/)、[AWS Quick の変更履歴](https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html)、[Google の名称変更](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en)、[Cloud Run functions](https://cloud.google.com/functions/docs/concepts/version-comparison)、[Oracle Autonomous AI Database](https://www.oracle.com/autonomous-database/)、[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/new-name) を参照しています。機能・世代・契約が同じという判断は行いません。
 
+### 文章と識別子の切り分け
+
+- `backup` は単独では AWS Backup です。小文字で `backupwotoru.` と続くと「バックアップを取る。」、`backupkarafukugensuru.` は「バックアップから復元する。」になります。明示した `AWS Backup` はこの規則で一般名詞にしません。
+- `pub/subni` は「Pub/Subに」、`pub/subnode` は英単語が続くため原文を保ちます。パスと製品名を区別できない場合は原文表示や、使い慣れた英数入力への切替を利用してください。
+- 「Gitでmainにプッシュする。」は `gitdemainnipushsuru.` と打ちます。`git push origin main` はそのままです。SQL やシェルの先頭の構文を判別できるときは引数も保護します。例えば `aws dynamodb query --table-name lambda` の `lambda` は製品名に展開しません。
+- [開発・運用の例](../tests/development.tsv) には `CI`、`DB`、`RPO`、`RTO`、`schema`、`column`、`snapshot`、`record` などがあります。プログラミング言語の `Go` は `godeapiwotsukuru.` で「GoでAPIを作る。」になります。同じ音で始まる `gohan` は「ご飯」、`gogono` は「午後の」です。
+
 ### 誤字補正を許可する範囲
 
 [追加の英字キー103件](../data/cloud-typos.tsv) は AWS 30件、Google Cloud 30件、OCI 17件、Azure 26件です。サービス数と入力キー数は別に集計します。打ち間違いを自動補正してよい綴りに絞り、事業者・表示名・英字キーが辞書と一致することをビルド時に確認します。追加の読みや規格番号には適用しません。
