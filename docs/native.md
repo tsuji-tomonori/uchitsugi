@@ -29,6 +29,7 @@ Windows は Authenticode 署名前、macOS はローカル検証用のアドホ�
 
 | やりたいこと | 操作 |
 |---|---|
+| 登録を確認する | スタート → Uchitsugi → 打継の登録状態。現在のユーザーで有効・無効のどちらか、または登録を確認できないことを表示する |
 | 今だけ止める | 入力を確定または取消し、Windows + Space で元の入力方式に戻す |
 | 一覧から外す | 別の入力方式に戻し、スタート → Uchitsugi → 打継を無効にする |
 | 再開する | スタート → Uchitsugi → 打継を有効にする → Windows + Space |
@@ -46,6 +47,7 @@ Windows は Authenticode 署名前、macOS はローカル検証用のアドホ�
 
 | やりたいこと | 操作 |
 |---|---|
+| 登録を確認する | DMG 内の「打継セットアップ」を開く。冒頭に配置、登録、有効化、選択の状態を表示する。確認だけなら「キャンセル」を押す |
 | 今だけ止める | 入力を確定または取消し、入力メニューから他の入力ソースに戻す。設定によっては [Control + Space](https://support.apple.com/ja-jp/102650) も使える |
 | 一覧から外す | 別の入力ソースに戻し、同じ DMG のセットアップで「無効にする」。残る場合は入力ソースの編集で打継を選び「−」で外す |
 | 再開する | 入力ソースに再追加するか、セットアップの「インストール・更新」を選ぶ |
@@ -113,7 +115,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 sh native/macos/build.sh
 ```
 
-両方とも `dist/` にセットアップ本体と `.sha256` を作ります。登録試験は使い捨ての GitHub ホスト環境に限定します。[ワークフロー](../.github/workflows/desktop.yml) と [テストデータの説明](../tests/README.md) を参照してください。
+両方とも `dist/` にセットアップ本体と `.sha256` を作ります。登録試験は使い捨ての GitHub ホスト環境に限定します。[ワークフロー](../.github/workflows/desktop.yml) の手動実行時は [Mac の実行環境](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) を選べます。標準の push では Intel、手動の既定では Apple Silicon で試験します。どちらでも配布物には両方のアーキテクチャが入ります。[配布イメージの試験](../native/macos/test-image.sh) では作成した DMG を両方の CPU の Mac で読み取り専用で開き、セットアップに収録した打継を取り出して登録します。[試験データ](../tests/README.md) と [OS ごとの測定範囲](verification.md) も参照してください。
 
 ## 共通の受け渡し
 
@@ -137,8 +139,8 @@ target/native-test
 
 ## OS 側の実装と検証範囲
 
-- [Windows の COM サービス](../native/windows/service.cpp) がキー・フォーカス・終了通知を受け、[編集セッション](../native/windows/tsf.hpp) が [InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) とキャレットを確認します。普通の Win32 Edit 系の一部はパスワード指定と実フォーカスを確認した上で扱います。[TSF の未確定範囲](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) を更新します。[CI の試験](../native/windows/smoke.cpp) ではインストール済みプロファイルを選択し、専用の ITextStoreACP と RichEdit を接続して TSF に合成キーを渡します。[WPF の試験](../tests/windows/Editor.cs) は標準の TextBox と PasswordBox を使います。[候補一覧](../native/windows/candidates.hpp) は [BeginUIElement](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfuielementmgr-beginuielement) の表示許可と [GetTextExt](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextview-gettextext) の位置に従います。
-- [Mac のコントローラー](../native/macos/Uchitsugi.m) は [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映します。Secure Event Input、bundle ID、除外設定を先に確認します。[AppKit の試験](../native/macos/AppTest.inc) は NSTextView に対して直接入力します。保護状態の真偽は試験で指定します。システムの保護機能は変更しません。候補はクライアントの `attributesForCharacterIndex:lineHeightRectangle:` から位置が得られた場合に、フォーカスを奪わない NSPanel に表示します。[セットアップ試験](../native/macos/SetupTest.inc) は TIS の登録状態と有効化を別々に確認し、自動で有効にならなかった環境では選択試験が未実施であることを出力します。
+- [Windows の COM サービス](../native/windows/service.cpp) がキー・フォーカス・終了通知を受け、[編集セッション](../native/windows/tsf.hpp) が [InputScope](https://learn.microsoft.com/en-us/windows/win32/api/inputscope/ne-inputscope-inputscope) とキャレットを確認します。普通の Win32 Edit 系の一部はパスワード指定と実フォーカスを確認した上で扱います。[TSF の未確定範囲](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextcomposition-startcomposition) を更新します。[CI の試験](../native/windows/smoke.cpp) ではインストール済みプロファイルを選択し、専用の ITextStoreACP と RichEdit を接続して TSF に合成キーを渡します。[WPF の試験](../tests/windows/Editor.cs) は TextBox、RichTextBox、パスワード指定の TextBox と PasswordBox を使います。[設定ツール](../native/windows/settings.cpp) の「登録状態」は [TSF の有効状態](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfinputprocessorprofiles-isenabledlanguageprofile) を読み取ります。現在のアプリが選んでいるキーボードは Windows + Space で確認します。[候補一覧](../native/windows/candidates.hpp) は [BeginUIElement](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfuielementmgr-beginuielement) の表示許可と [GetTextExt](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfcontextview-gettextext) の位置に従います。
+- [Mac のコントローラー](../native/macos/Uchitsugi.m) は [IMKInputController](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller) から打鍵を受け、未確定を setMarkedText、確定を insertText で反映します。Secure Event Input、bundle ID、除外設定を先に確認します。[AppKit の試験](../native/macos/AppTest.inc) は NSTextView に対して直接入力します。[WebKit の試験](../native/macos/WebTest.inc) では [WKWebView](https://developer.apple.com/documentation/webkit/wkwebview) でローカルの入力欄を開き、[NSTextInputClient](https://developer.apple.com/documentation/appkit/nstextinputclient) 経由で未確定表示と確定を行います。テスト専用のアダプターが入力欄の選択範囲と変換イベントを読みます。製品版にこのアダプターは含まれません。保護状態の真偽は試験で指定します。システムの保護機能は変更しません。候補はクライアントの `attributesForCharacterIndex:lineHeightRectangle:` から位置が得られた場合に、フォーカスを奪わない NSPanel に表示します。[セットアップ試験](../native/macos/SetupTest.inc) は TIS の登録状態と有効化を別々に確認し、自動で有効にならなかった環境では選択試験が未実施であることを出力します。
 
 ## 実機試験の順序
 

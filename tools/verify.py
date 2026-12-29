@@ -94,6 +94,7 @@ def main():
     if os.name == "posix":
         run(sys.executable, "tests/terminal.py", *(["--bench"] if args.bench else []))
         run("sh", "-n", "native/macos/build.sh")
+        run("sh", "-n", "native/macos/test-image.sh")
     version = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
     for file, executable in [("Info", "Uchitsugi"), ("Setup", "Setup")]:
         bundle = plistlib.loads(Path(f"native/macos/{file}.plist").read_bytes())

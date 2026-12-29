@@ -9,13 +9,15 @@ azurefunctionsdecosmosdbwotsukau → Azure FunctionsでAzure Cosmos DBを使う
 ociobjectstoragenifairuwohozonsuru → OCI Object Storageにファイルを保存する
 chuushoukoubungiwotsukuru.       → 抽象構文木を作る。
 iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
+mainburanchinima-jisuru.         → mainブランチにマージする。
+1GiBto1GBnochigai                → 1GiBと1GBの違い
 ```
 
 ## インストールなしで試す
 
 1. GitHub にログインし、[Desktop のビルド一覧](https://github.com/tsuji-tomonori/uchitsugi/actions/workflows/desktop.yml) で目的の版の成功した実行を選びます。**Artifacts** の **Uchitsugi-Browser-offline** をダウンロードします。
 2. ZIP を展開し、[チェックサム](docs/native.md#最初に確認すること) を確認します。ネットワークを切っても使えます。`Uchitsugi.html` を WebAssembly 対応のブラウザで開きます。
-3. 「ブラウザ内で体験」で「AWS と助詞」を選び、「1打ずつ再生」を押すと `lambdade` が「AWS Lambdaで」に変わります。Enter で確定します。英数入力にして自分で打つことも、文節と候補をクリックして固定することもできます。4社のクラウド、情報工学、規格、誤字補正など14例を収録しています。
+3. 「ブラウザ内で体験」で「AWS と助詞」を選び、「1打ずつ再生」を押すと `lambdade` が「AWS Lambdaで」に変わります。Enter で確定します。英数入力にして自分で打つことも、文節と候補をクリックして固定することもできます。4社のクラウド、情報工学、規格、誤字補正など20例を収録しています。
 
 この画面の中だけで共通の Rust エンジンが動きます。終了はタブを閉じるだけです。入力ソースの設定は変わりません。ほかのアプリで使うには次の手順で IME を導入します。
 
@@ -27,12 +29,15 @@ iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 |---|---|---|
 | 入手 | `Uchitsugi-Windows-x64` | `Uchitsugi-macOS-universal` |
 | 導入 | 日本語を追加しておき、`Uchitsugi-Setup-x64.exe` を実行。管理者権限が必要 | `Uchitsugi-macOS-universal.dmg` 内の「打継セットアップ」を開き「インストール・更新」 |
+| 登録の確認 | スタート → Uchitsugi → 打継の登録状態 | 「打継セットアップ」をもう一度開き、上部の状態を確認して「キャンセル」 |
 | 選択 | Windows + Space から「打継 (Uchitsugi)」 | 入力メニューの「打継」。必要ならシステム設定 → キーボード → テキスト入力 → 編集 → ＋ → 日本語 から追加 |
 | 一時停止 | Windows + Space で Microsoft IME などに戻す | 入力メニューで他の入力ソースに戻す |
 | 無効化 | スタート → Uchitsugi → 打継を無効にする | 同じセットアップの「無効にする」。必要なら入力ソース設定で外す |
 | 削除 | 元の IME に戻して、設定 → アプリ → インストールされているアプリ → 打継 → アンインストール | 元の入力ソースに戻して、同じセットアップの「アンインストール」 |
 
 普段の入力ソースを残し、試験用の文書で動作を確認してください。Windows の発行元署名と macOS の Developer ID 署名・公証は未実施です。OS の保護機構を無効にする手順は不要です。配布物を確認できない場合は実行を控え、[ソースからのビルド](docs/native.md#ソースから作る)を利用してください。
+
+Mac の試験環境では登録後も「無効」のままでした。この場合は上の手動追加を行ってください。Windows の自動試験には Windows Server 2025 x64 を使用しました。Windows 11 の実機と、Mac の通常ログインでの入力メニュー選択は [確認が残っています](docs/verification.md#今後の課題)。
 
 1. 対応する通常の文章欄で `lambda` と打ち、「AWS Lambda」になることを確認します。そのまま `des3ni` を打つと「AWS LambdaでAmazon S3に」と続きます。
 2. Backspace で元の1打を戻せます。**Enter で確定、Esc で取消**。次の Enter はアプリに届き、送信や改行になる場合があります。
@@ -44,8 +49,8 @@ iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 
 ## 用語の範囲
 
-- AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。例えば `ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
-- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語661件、規格番号やプロトコル・指針など260表記。未登録の規格番号や版は推測しません。
+- AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。[4社の追加辞書](data/cloud.tsv) に306表記を収録しています。`ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
+- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語700件、規格番号やプロトコル・指針など262表記。未登録の規格番号や版は推測しません。
 - 一般語には手作業の読み・活用に加え、[Mozc 公開辞書](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss) から選んだ32,699の読みを収録しました。[出典と更新方法](docs/vocabulary.md) と [辞書の利用条件](data/mozc/LICENSE) を参照してください。
 
 ## 開発環境で入力画面と CLI を使う
@@ -108,12 +113,12 @@ Linux と macOS では `python3 tools/live.py` で端末内の1行デモも起�
 node tests/baseline.mjs
 cargo test --locked --offline --workspace --all-targets
 cargo test --locked --offline -p uchitsugi --test cases -- --nocapture --test-threads=1
-cargo run --locked --offline --release --example evaluate -- --verbose
+cargo run --locked --offline --release --example evaluate -- --check --verbose
 ```
 
 Linux x86_64 での一括確認は `python3 tools/verify.py --bench` です。Python 3.11 以上、Node.js、Rust の rustfmt と Clippy、JDK、C11 と C++17 のコンパイラーを使います。Windows GNU の Rust ターゲットと llvm-nm がある場合は `--windows-gnu` を追加できます。ベンチマークには実行環境と負荷が影響します。
 
-同梱68件、登録76語、追加72例を検査し、辞書ごとの第1候補、上位候補、誤補正と遅延を別集計しています。[第1段階の記録](docs/report.md) には同梱の試作で一致しなかった7件も載せています。
+同梱68件、登録76語、追加72例を検査し、辞書ごとの第1候補、上位候補、誤補正と遅延を別集計しています。[0.2.0 の試験結果・残る課題](docs/verification.md) には失敗例と実機確認が必要な範囲も載せています。[第1段階の記録](docs/report.md) に同梱の試作で一致しなかった7件があります。
 
 ## 開発資料
 

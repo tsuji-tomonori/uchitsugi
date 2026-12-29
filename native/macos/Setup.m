@@ -14,6 +14,12 @@ static NSURL *InputFolder(void) {
         isDirectory:YES];
 }
 
+static NSURL *Payload(NSBundle *setup) {
+    NSURL *app = [setup URLForAuxiliaryExecutable:@"Uchitsugi.app"];
+    return app ?: [setup.bundleURL URLByAppendingPathComponent:@"Contents/Helpers/Uchitsugi.app"
+                                                  isDirectory:YES];
+}
+
 static BOOL RegularDirectory(NSURL *url) {
     struct stat info;
     return lstat(url.fileSystemRepresentation, &info) == 0 && S_ISDIR(info.st_mode);
@@ -242,9 +248,7 @@ int main(void) {
             [confirm addButtonWithTitle:@"削除する"];
             if ([confirm runModal] != NSAlertSecondButtonReturn) return 0;
         }
-        NSURL *payload = [NSBundle.mainBundle URLForAuxiliaryExecutable:@"Uchitsugi.app"];
-        if (!payload) payload = [NSBundle.mainBundle.bundleURL
-            URLByAppendingPathComponent:@"Contents/Helpers/Uchitsugi.app" isDirectory:YES];
+        NSURL *payload = Payload(NSBundle.mainBundle);
         NSString *error = Apply((Operation)selected, payload, InputFolder(), YES);
         if (error) Notice(@"打継セットアップ", error, YES);
         else if (selected == Install && !AnySourceWith(kTISPropertyInputSourceIsEnabled))

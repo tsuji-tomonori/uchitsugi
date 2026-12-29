@@ -10,8 +10,9 @@
 - `glossary.rs` は4社・規格・情報工学・識別子の確定と候補を確認する。`src/catalog.rs` は表示名、別名と読みを単体・文中で照合。`src/compiler.rs` は cs-doc の全見出しと関連語について、読みのローマ字表記を展開して候補の有無と第1候補を別に検査する。読みの表記揺れは統計的に独立した文例に数えない。
 - `composition.rs` と `editing.rs` は操作と状態遷移を検査する。`guards.rs` は誤補正、保護範囲、ローマ字の回帰試験。`cli.rs` は実プロセスのテスト。
 - `ScreenTest.java` と `terminal.py` はデモ画面、`native.cpp` は Linux での C ABI の確認用。描画、遅延、アプリ間の互換性は環境ごとに分けて記録する。
-- `native/windows/test-install.ps1` は使い捨ての Windows で導入・有効化・TSF からの RichEdit 編集・更新・無効化・削除を検査する。`windows/Editor.cs` は WPF と TSF の連携を試す。別のアプリやデスクトップ全体にはキーを送らない。
-- `native/macos/AppTest.inc` は AppKit での未確定処理・候補の配置・除外を調べる。`native/macos/SetupTest.inc` はファイルの衝突・上書き防止に加え、GitHub の使い捨て環境のみで TIS 登録と有効化の成否を確認する。手動での追加を要する場合は選択試験を未実施とする。
-- `node tests/browser.mjs` は生成した `dist/web/Uchitsugi.html` の埋め込みモジュール、元の68例、体験用14例を確認。`node tests/chrome.mjs` は Linux の Google Chrome を一時プロファイルと通信パイプで起動し、オフラインで操作・選択・取消・画面幅・外部リクエストを確認する。合成した変換イベントでは実際の OS の IME は起動しない。
+- `native/windows/test-install.ps1` は使い捨ての Windows で導入・有効化・TSF からの RichEdit 編集・更新・無効化・削除を検査する。`windows/Editor.cs` は WPF と TSF の連携を試す。別のアプリやデスクトップ全体にはキーを送らない。設定ツールの状態読み取りは有効、無効、登録を確認できない状態を順に照合する。
+- `native/macos/AppTest.inc` は AppKit での未確定処理・候補の配置・除外を調べる。`native/macos/SetupTest.inc` はファイルの衝突・上書き防止に加え、GitHub の使い捨て環境のみで TIS 登録と有効化の成否を確認する。手動での追加を要する場合は選択試験を未実施とする。`native/macos/test-image.sh` はビルド元の Mac と別の CPU の Mac の両方で同じ DMG を検証する。
+- `native/macos/WebTest.inc` は GitHub の Mac 内に限り、WKWebView と実際の HTML 入力欄で未確定・候補固定・解除・確定・取消を試す。テスト対象のビューへの合成入力で、OS の IMK による別アプリへの配送は含まない。
+- `node tests/browser.mjs` は生成した `dist/web/Uchitsugi.html` の埋め込みモジュール、元の68例、体験用20例を確認。`node tests/chrome.mjs` は Linux の Google Chrome を一時プロファイルと通信パイプで起動し、オフラインで操作・選択・取消・画面幅・外部リクエストを確認する。合成した変換イベントでは実際の OS の IME は起動しない。
 
 追試はプロジェクト直下で `cargo test --locked --offline --workspace --all-targets`。画面試験を含めた手順は [README](../README.md) を参照。

@@ -25,13 +25,13 @@ data/japanese.tsv
 data/mozc/LICENSE data/mozc/general.tsv data/mozc/source.sha256
 data/readings.tsv data/related.tsv data/renames.tsv data/romaji.txt data/standards.tsv
 data/technical.tsv data/verbs.tsv
-docs/architecture.md docs/native.md docs/report.md docs/screen.png docs/vocabulary.md
+docs/architecture.md docs/native.md docs/report.md docs/screen.png docs/verification.md docs/vocabulary.md
 examples/browser.rs examples/evaluate.rs examples/mozc_probe.rs examples/offline.rs
 native/Cargo.toml
 native/include/uchitsugi.h
 native/macos/AppTest.inc native/macos/Icon.m native/macos/Info.plist native/macos/Setup.m
 native/macos/Setup.plist native/macos/SetupTest.inc native/macos/Uchitsugi.m
-native/macos/WebTest.inc native/macos/build.sh native/macos/macOS.txt
+native/macos/WebTest.inc native/macos/build.sh native/macos/macOS.txt native/macos/test-image.sh
 native/src/lib.rs
 native/windows/build.cmd native/windows/candidates.hpp native/windows/check.cpp native/windows/fixture.hpp
 native/windows/icon.ps1 native/windows/keyboard.hpp native/windows/profile.hpp

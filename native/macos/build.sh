@@ -68,7 +68,7 @@ else
 fi
 compile -DUCHI_SETUP_TEST native/macos/Setup.m -o "$out/check-setup"
 "$fixture/MacOS/Uchitsugi"
-"$out/check-setup" "$app"
+"$out/check-setup" "$PWD/$setup"
 # Scan a read-only disk image, then include its digest alongside it.
 dmg=Uchitsugi-macOS-universal.dmg
 hdiutil create -ov -volname 'Uchitsugi' -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$dmg"

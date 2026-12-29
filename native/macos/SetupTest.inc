@@ -32,8 +32,10 @@ int main(int argc, const char **argv) {
         TEST(argc == 2 || argc == 3);
         [NSApplication sharedApplication];
         NSFileManager *manager = NSFileManager.defaultManager;
-        NSURL *bundle = [NSURL fileURLWithPath:[NSString stringWithUTF8String:argv[1]] isDirectory:YES];
-        TEST(OurApp(bundle));
+        NSBundle *setup = [NSBundle bundleWithPath:[NSString stringWithUTF8String:argv[1]].stringByStandardizingPath];
+        TEST([setup.bundleIdentifier isEqual:@"local.uchitsugi.Setup"]);
+        NSURL *bundle = Payload(setup);
+        TEST(bundle && OurApp(bundle));
         NSURL *tmp = [manager.temporaryDirectory URLByAppendingPathComponent:NSUUID.UUID.UUIDString
                                                                   isDirectory:YES];
         NSURL *dest = [tmp URLByAppendingPathComponent:AppName isDirectory:YES];

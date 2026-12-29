@@ -62,9 +62,9 @@ jobs:
       - name: Build universal InputMethodKit app and setup disk image
         if: runner.os == 'macOS'
         run: sh native/macos/build.sh
-      - name: Round-trip Input Sources on the ephemeral Mac
+      - name: Round-trip the input source from the read-only disk image
         if: runner.os == 'macOS'
-        run: target/macos/check-setup "target/macos/disk/打継セットアップ.app/Contents/Helpers/Uchitsugi.app" --hosted-runner
+        run: sh native/macos/test-image.sh
       - name: Check macOS digest
         if: runner.os == 'macOS'
         working-directory: dist
@@ -108,3 +108,20 @@ jobs:
           name: Uchitsugi-Browser-offline
           path: dist/web/
           if-no-files-found: error
+
+  verify-mac-image:
+    needs: check
+    # A push builds on Intel. Manual builds may choose either CPU.
+    # Test the very same published image on the opposite architecture.
+    runs-on: ${{ (inputs.mac_host == 'macos-15' || inputs.mac_host == 'macos-26') && 'macos-15-intel' || 'macos-26' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: Uchitsugi-macOS-universal
+          path: dist
+      - name: Verify the downloaded image on the second Mac
+        run: sh native/macos/test-image.sh
