@@ -4,6 +4,7 @@
 #include <richedit.h>
 #include <initguid.h>
 #include "tsf.hpp"
+#include "textstore.hpp"
 #include <cstdio>
 #define CHECK(x) do { const HRESULT h = (x); if (h != S_OK) { \
     std::fprintf(stderr, "%s = 0x%08lx\n", #x, h); return 1; } } while(false)
@@ -19,6 +20,64 @@ static void PumpMessages(DWORD milliseconds) {
         }
         MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_ALLINPUT);
     } while (GetTickCount64() < end);
+}
+
+static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *keys,
+                          TfClientId editor, InputScope scope) {
+    ComPtr<ITfDocumentMgr> doc;
+    ComPtr<ITfContext> ctx;
+    TfEditCookie cookie{};
+    auto store = Microsoft::WRL::Make<TestStore>(hwnd, scope);
+    if (!store) return 19;
+    CHECK(manager->CreateDocumentMgr(&doc));
+    CHECK(doc->CreateContext(editor, 0, static_cast<ITextStoreACP *>(store.Get()), &ctx, &cookie));
+    CHECK(doc->Push(ctx.Get()));
+    CHECK(manager->SetFocus(doc.Get()));
+    PumpMessages(50);
+    ComPtr<ITfDocumentMgr> focused;
+    CHECK(manager->GetFocus(&focused));
+    if (focused.Get() != doc.Get()) return 20;
+    const bool allowed = ScopeSession::Allowed(ctx.Get(), editor);
+    std::printf("Editor scope=%d allowed=%d disabled=%d empty=%d queries=%d\n",
+        scope, allowed, Disabled(ctx.Get(), GUID_COMPARTMENT_KEYBOARD_DISABLED),
+        Disabled(ctx.Get(), GUID_COMPARTMENT_EMPTYCONTEXT), store->scopeChecks);
+    if (allowed != (scope == IS_TEXT) || store->scopeChecks == 0) return 21;
+    auto send = [&](WPARAM vk, bool expect) -> int {
+        const LPARAM scan = (MapVirtualKeyW(static_cast<UINT>(vk), MAPVK_VK_TO_VSC) << 16) | 1;
+        BOOL handled = FALSE;
+        CHECK(keys->TestKeyDown(vk, scan, &handled));
+        if (!!handled != expect) return 22;
+        if (expect) {
+            CHECK(keys->KeyDown(vk, scan, &handled));
+            if (!handled) return 23;
+        }
+        return 0;
+    };
+    if (scope == IS_TEXT) {
+        for (const char *k = "LAMBDADE"; *k; ++k) {
+            const int rc = send(*k, true);
+            if (rc) { std::fprintf(stderr,"Dispatcher rc=%d edits=%d\n",rc,store->edits); return rc; }
+        }
+        if (store->text != L"🙂AWS Lambdaで後" || store->started != 1 || store->ended) {
+            std::fprintf(stderr,"Unexpected mark length %zu starts %d ends %d edits %d\n",
+                store->text.size(), store->started, store->ended, store->edits);
+            return 24;
+        }
+        if (send(VK_BACK, true) || send('E', true) || send(VK_F10, true) ||
+            store->text != L"🙂lambdade後" || send(VK_F10, true)) return 25;
+        if (send(VK_RETURN, true) || send(VK_RETURN, false) || store->ended != 1) return 26;
+        if (send('X', true) || send(VK_ESCAPE, true) || store->ended != 2) return 27;
+        wchar_t text[80]{};
+        GetWindowTextW(hwnd, text, 80);
+        if (wcscmp(text, L"🙂AWS Lambdaで後")) return 28;
+        std::puts("Real TSF: marked, corrected, restored raw, confirmed once and cancelled in our editor");
+    } else {
+        if (send('L', false) || store->edits || store->started) return 29;
+        std::puts("Real TSF: protected input passed through");
+    }
+    CHECK(doc->Pop(TF_POPF_ALL));
+    CHECK(manager->SetFocus(nullptr));
+    return 0;
 }
 
 static int Probe(bool removed) {
@@ -112,49 +171,11 @@ static int Probe(bool removed) {
         active, status, foreground.Data1, queried, current.clsid.Data1);
     if (status == S_OK && foreground == kService) {
         std::puts("TSF selected the installed Japanese profile and foreground key sink");
-        // Send only synthetic ASCII to our own Edit control; never inject
-        // keystrokes into the desktop or dispatch to another application.
-        ComPtr<ITfDocumentMgr> doc;
-        ComPtr<ITfContext> ctx;
-        if (::GetFocus() == edit && manager->GetFocus(&doc) == S_OK && doc &&
-            doc->GetTop(&ctx) == S_OK && ctx) {
-            ComPtr<ITfContextView> view;
-            HWND host = nullptr;
-            if (ctx->GetActiveView(&view) == S_OK && view) view->GetWnd(&host);
-            TF_STATUS flags{};
-            ctx->GetStatus(&flags);
-            std::printf("RichEdit matches %d disabled %d empty %d scope %d status %lx/%lx\n",
-                host == edit, Disabled(ctx.Get(), GUID_COMPARTMENT_KEYBOARD_DISABLED),
-                Disabled(ctx.Get(), GUID_COMPARTMENT_EMPTYCONTEXT),
-                ScopeSession::Allowed(ctx.Get(), application), flags.dwDynamicFlags, flags.dwStaticFlags);
-            BOOL handled = FALSE;
-            for (const char *k = "LAMBDADE"; *k; ++k) {
-                const LPARAM scan = (MapVirtualKeyW(*k, MAPVK_VK_TO_VSC) << 16) | 1;
-                CHECK(shortcuts->TestKeyDown(*k, scan, &handled));
-                if (!handled) {
-                    std::fprintf(stderr, "RichEdit preflight rejected synthetic key %c\n", *k);
-                    break;
-                }
-                CHECK(shortcuts->KeyDown(*k, scan, &handled));
-                if (!handled) {
-                    std::fprintf(stderr, "RichEdit declined synthetic key %c\n", *k);
-                    return 15;
-                }
-            }
-            if (handled) {
-                CHECK(shortcuts->KeyDown(VK_RETURN, 1, &handled));
-                wchar_t text[80]{};
-                GetWindowTextW(edit, text, 80);
-                if (!handled || wcscmp(text, L"AWS Lambdaで")) {
-                    std::fprintf(stderr, "Expected one confirmation in RichEdit, observed length %zu\n", wcslen(text));
-                    return 16;
-                }
-                std::puts("Native Edit received and confirmed AWS Lambda with a Japanese particle");
-            } else {
-                return 17;
-            }
-        } else {
-            return 18;
+        // Never inject keyboard events into the desktop. Use only our own
+        // document and in-process TSF key manager on the disposable runner.
+        for (InputScope scope : {IS_TEXT, IS_PASSWORD, IS_PRIVATE}) {
+            const int rc = ExerciseEditor(edit, manager.Get(), shortcuts.Get(), application, scope);
+            if (rc) return rc;
         }
     } else {
         std::fprintf(stderr, "TSF did not select the registered keyboard after activation\n");
