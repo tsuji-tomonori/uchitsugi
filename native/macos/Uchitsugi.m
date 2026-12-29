@@ -78,7 +78,8 @@
         applied = YES;
     } @catch (NSException *exception) {
 #ifdef UCHI_APP_TEST
-        fprintf(stderr, "AppKit fixture raised %s\n", exception.name.UTF8String);
+        fprintf(stderr, "AppKit fixture raised %s (%s)\n", exception.name.UTF8String,
+                exception.reason.UTF8String);
 #endif
         // The client may disappear while handling an event. Do not log its data.
         [self reset];

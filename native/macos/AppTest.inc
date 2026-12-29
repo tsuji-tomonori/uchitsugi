@@ -4,6 +4,11 @@
 @end
 @implementation TestView
 - (NSString *)bundleIdentifier { return self.appID; }
+// IMKTextInput uses selectionRange: where NSTextInputClient uses selectedRange:.
+// The actual IMK client does this forwarding across the process boundary.
+- (void)setMarkedText:(id)text selectionRange:(NSRange)selection replacementRange:(NSRange)range {
+    [self setMarkedText:text selectedRange:selection replacementRange:range];
+}
 @end
 
 // The build runner can have a locked login session. Inject both answers to
@@ -40,9 +45,6 @@ static int TestComposition(void) {
     VERIFY(!Type(engine, view, 'v', NSEventModifierFlagCommand));
     VERIFY(!Type(engine, view, 13, 0));
     for (const char *key = "lambdade"; *key; ++key) {
-        fprintf(stderr, "AppKit synthetic key %c, marked=%d selection=%lu+%lu\n",
-            *key, view.hasMarkedText, (unsigned long)view.selectedRange.location,
-            (unsigned long)view.selectedRange.length);
         VERIFY(Type(engine, view, *key, 0));
     }
     VERIFY(view.hasMarkedText && [view.string isEqualToString:@"🙂AWS Lambdaで後"]);
