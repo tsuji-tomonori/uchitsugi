@@ -47,8 +47,12 @@ static int Probe(bool removed) {
     ComPtr<ITfThreadMgr> manager;
     CHECK(CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER,
                            IID_PPV_ARGS(&manager)));
-    TfClientId id = TF_CLIENTID_NULL;
-    CHECK(manager->Activate(&id));
+    TfClientId application = TF_CLIENTID_NULL, id = TF_CLIENTID_NULL;
+    CHECK(manager->Activate(&application));
+    // AdviseKeyEventSink must use the TIP's client ID, not the editor's ID.
+    ComPtr<ITfClientId> ids;
+    CHECK(manager.As(&ids));
+    CHECK(ids->GetClientId(kService, &id));
     CHECK(service->ActivateEx(manager.Get(), id, TF_TMF_SECUREMODE));
     BOOL eaten = TRUE;
     CHECK(sink->OnKeyDown(nullptr, 'A', 0, &eaten));
