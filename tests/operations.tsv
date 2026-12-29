@@ -1,0 +1,61 @@
+# 新しく用意した読みからの入力と、文章欄でも保持したい文字列。= は入力通り。
+SPEECH-601	ramudanoroguwohiraku.	AWS Lambdaのログを開く。
+SPEECH-602	esusuri-nobakettowotsukuru.	Amazon S3のバケットを作る。
+SPEECH-603	i-shi-tsu-noinsutansuwoteishisuru.	Amazon EC2のインスタンスを停止する。
+SPEECH-604	i-shi-esunotasukuwokakuninsuru.	Amazon ECSのタスクを確認する。
+SPEECH-605	i-ke-esunokurasuta-wokoushinsuru.	Amazon EKSのクラスターを更新する。
+SPEECH-606	i-shi-a-rukaraime-jiwoshutokusuru.	Amazon ECRからイメージを取得する。
+SPEECH-607	dainamodhi-bi-note-buruwosakujoshita.	Amazon DynamoDBのテーブルを削除した。
+SPEECH-608	kuraudofurontodehaishinsuru.	Amazon CloudFrontで配信する。
+SPEECH-609	kuraudowocchinometorikusuwomiru.	Amazon CloudWatchのメトリクスを見る。
+SPEECH-610	kuraudotore-irunokirokuwoshiraberu.	AWS CloudTrailの記録を調べる。
+SPEECH-611	ru-togojuusannnoreko-dowohenkousuru.	Amazon Route 53のレコードを変更する。
+SPEECH-612	buipi-shi-noru-towokakuninsuru.	Amazon VPCのルートを確認する。
+SPEECH-613	a-rudhi-esunobakkuappuwotoru.	Amazon RDSのバックアップを取る。
+SPEECH-614	o-roranoryoukinwoshiraberu.	Amazon Auroraの料金を調べる。
+SPEECH-615	beddorokkudemoderuwoerabu.	Amazon Bedrockでモデルを選ぶ。
+SPEECH-616	e-pi-aige-toweinosetteiwomiru.	Amazon API Gatewayの設定を見る。
+SPEECH-617	suteppufankushonzunofuro-wokakuninsuru.	AWS Step Functionsのフローを確認する。
+SPEECH-618	ibentoburijjinosukedyu-ruwokimeru.	Amazon EventBridgeのスケジュールを決める。
+SPEECH-619	kuraudofo-me-shonnnotenpure-towonaosu.	AWS CloudFormationのテンプレートを直す。
+SPEECH-620	se-jime-ka-denogakushuu	Amazon SageMakerでの学習
+CODE-601	import boto3	=
+CODE-602	from google.cloud import bigquery	=
+CODE-603	const bucket = new s3.Bucket(this, 'Logs');	=
+CODE-604	public static void main(String[] args) {	=
+CODE-605	func main() {	=
+CODE-606	boto3.resource('dynamodb')	=
+CODE-607	terraform { required_version = ">= 1.7" }	=
+CODE-608	SELECT key, value FROM logs WHERE id = 42;	=
+CODE-609	{"service":"lambda","region":"us-east-1"}	=
+CODE-610	let bucket = "s3";	=
+URL-601	https://cloud.google.com/run/docs?hl=ja	=
+URL-602	https://docs.aws.amazon.com/lambda/latest/dg/welcome.html	=
+URL-603	https://learn.microsoft.com/ja-jp/azure/	=
+URL-604	https://console.example.com:8443/#/jobs?id=42	=
+URL-605	https://example.net/a%20b?q=cloud+storage	=
+URL-606	http://localhost:8080/api/v1/ping	=
+URL-607	gs://demo-bucket/CloudRun/logs.json	=
+URL-608	s3://bucket-01/2026/12/30/test.csv	=
+URL-609	file:///C:/Users/Test/Documents/CloudFront.txt	=
+URL-610	ssh://git@example.org/cloud/aws-sdk.git	=
+IDENT-601	AWS_DEFAULT_REGION	=
+IDENT-602	azureStorageAccountName	=
+IDENT-603	project.dataset.table	=
+IDENT-604	oci_core_instance	=
+IDENT-605	com.amazonaws.services.lambda.runtime	=
+IDENT-606	lambda_function.py	=
+IDENT-607	dynamodb:GetItem	=
+IDENT-608	arn:aws:s3:::example-logs/tmp/*	=
+IDENT-609	projects/demo-1/locations/asia-northeast1	=
+IDENT-610	ocid1.vcn.oc1.ap-tokyo-1.example	=
+COMMAND-601	aws sts get-caller-identity	=
+COMMAND-602	aws sso login --profile example	=
+COMMAND-603	sam local start-api	=
+COMMAND-604	cdk synth MyStack	=
+COMMAND-605	gcloud config set project example	=
+COMMAND-606	gsutil ls gs://example/	=
+COMMAND-607	oci iam compartment list --all	=
+COMMAND-608	az ad user list --output table	=
+COMMAND-609	docker compose up -d	=
+COMMAND-610	npm run build	=

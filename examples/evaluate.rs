@@ -201,6 +201,12 @@ fn main() {
         80,
         verbose,
     );
+    validation(
+        "AWS の読みを含む文と保護文字列",
+        include_str!("../tests/operations.tsv"),
+        60,
+        verbose,
+    );
     let mut terms: Vec<Term> =
         serde_json::from_str(include_str!("../reference/terms.json")).unwrap();
     terms.extend(serde_json::from_str::<Vec<Term>>(include_str!("../data/aws.json")).unwrap());

@@ -49,6 +49,11 @@ fn cloud_engineering_and_english_samples() {
 }
 
 #[test]
+fn aws_pronunciations_and_verbatim_fragments_in_prose() {
+    verify(include_str!("operations.tsv"), 60, &[]);
+}
+
+#[test]
 fn rank_homophones_without_losing_the_alternative() {
     for (input, expected, alternative) in [
         ("shashinwotoru", "写真を撮る", "取る"),

@@ -97,6 +97,38 @@ fn exact_technical_names_and_neighbours_survive() {
 }
 
 #[test]
+fn declarations_and_structured_values_are_opaque_while_typing() {
+    for (start, rest) in [
+        ("public ", "static void main(String[] args) {"),
+        ("func ", "main() {"),
+        ("async fn ", "lambda(event: Value) {"),
+        ("int m", "ain(int argc, char** argv)"),
+        ("  {\"", "service\": \"lamdba\"}"),
+        ("[{", "\"service\": \"s3\"}]"),
+        ("  \"service\":", " \"lambda\""),
+        ("  'function':", " 'lambda'"),
+        ("service: \"", "lambda\""),
+    ] {
+        let mut editor = typed(start, Options::default());
+        for key in rest.chars() {
+            let reply = editor.key(key);
+            assert_eq!(reply.state.raw, reply.state.preedit, "{start}{rest}");
+            assert!(reply
+                .state
+                .segments
+                .iter()
+                .all(|s| s.kind != Kind::Correction));
+        }
+        assert_eq!(
+            editor.key("Enter").commit.unwrap(),
+            format!("{start}{rest}")
+        );
+    }
+    assert_eq!(final_text("  \"lambda\","), "  \"lambda\",");
+    assert_eq!(final_text("// lambdawotsukau."), "// AWS Lambdaを使う。");
+}
+
+#[test]
 fn no_substring_rewrites_inside_identifiers_or_commands() {
     for text in [
         "DynamoDBClient",

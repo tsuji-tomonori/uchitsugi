@@ -7,6 +7,12 @@ use std::{collections::HashSet, ops::Range, sync::LazyLock};
 static CODE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         r"^ *(?:[$>] +)?(?:(?:import|export|def|class|const|var|let|fn|return|function|from) +",
+        // Source lines can arrive one character at a time. Protect the
+        // declaration or structured value before a closing delimiter exists.
+        r"|(?:public|private|protected|internal|static|void|func|package|interface|enum|struct|impl|pub) +",
+        r"|(?:async|unsafe) +(?:fn|func|function) +|(?:int|long|char|bool|auto) +[a-z_*]",
+        r#"|(?:\{|\[) *(?:["'\[{]|[a-z_][a-z_0-9]* *:)"#,
+        r#"|(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*') *[:,]|[a-z_][a-z_0-9-]* *: *["'\[{]"#,
         r"|(?:git|npm|pnpm|yarn|cargo|kubectl|docker|curl|cd|ssh|sudo|pip|brew|terraform|ls|cat|pwd|cp|mv|echo|rg|grep|make) +",
         r"|(?:gcloud|gsutil|az|bq|oci-cli|kubectx|azcopy|helm|pulumi|tofu|ansible|packer) +",
         r"|(?:eksctl|kustomize|gh|jq|aws-vault|awslocal|npx|rustup) +",
