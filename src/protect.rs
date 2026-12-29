@@ -171,9 +171,44 @@ pub(crate) struct Span {
     pub display: Option<String>,
 }
 
+// Only separate known slash/underscore tokens from an unambiguous Japanese
+// continuation. Never split a path, identifier, URL, or version at a mere prefix.
+fn technical_suffix(text: &str) -> bool {
+    if ![
+        "wo", "de", "no", "ni", "to", "ha", "ga", "kara", "desu", "made", "mo",
+    ]
+    .iter()
+    .any(|p| text.starts_with(p))
+        || text.len() < 4
+    {
+        return false;
+    }
+    let mut rest = text;
+    while !rest.is_empty() {
+        let Some((used, _)) = DICT
+            .matches(rest)
+            .filter(|(_, n)| matches!(n.entry, Some(Entry::Japanese(_))))
+            .last()
+        else {
+            return false;
+        };
+        rest = &rest[used..];
+    }
+    true
+}
+
 fn literal_span(lower: &str, mut range: Range<usize>) -> Span {
     let mut display = None;
     let matched = &lower[range.clone()];
+    if matched.contains(['/', '_']) && !matched.contains([':', '@', '`']) {
+        for (len, node) in DICT.matches(matched) {
+            let is_term = matches!(node.entry, Some(Entry::Term(_))) || !node.verbatim.is_empty();
+            if is_term && matched[..len].contains(['/', '_']) && technical_suffix(&matched[len..]) {
+                range.end = range.start + len;
+                break;
+            }
+        }
+    }
     if !matched.contains(['/', ':', '@', '_', '`', '-']) {
         if let Some(capture) = VERSION.captures(matched) {
             let rest = &matched[capture[0].len()..];

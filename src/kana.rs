@@ -56,6 +56,15 @@ pub(crate) fn spellings(reading: &str) -> Vec<String> {
         let mut chars = rest.chars();
         let c = chars.next().unwrap();
         let mut len = c.len_utf8();
+        // A technical reading may include literal digits or a Latin acronym
+        // (2しんすう, ipあどれす). Expand the kana on either side normally.
+        if c.is_ascii_alphanumeric() {
+            for word in &mut words {
+                word.push(c.to_ascii_lowercase());
+            }
+            rest = &rest[len..];
+            continue;
+        }
         if c == 'っ' && !chars.as_str().is_empty() {
             geminate = true;
             rest = &rest[len..];

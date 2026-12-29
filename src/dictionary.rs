@@ -20,12 +20,14 @@ pub(crate) enum Entry {
 pub(crate) struct Word {
     pub reading: String,
     pub choices: Vec<String>,
+    pub technical: bool,
 }
 
 #[derive(Default)]
 pub(crate) struct Node {
     children: Vec<(u8, usize)>,
     pub entry: Option<Entry>,
+    pub verbatim: Vec<&'static str>,
     pub term_prefix: bool,
 }
 
@@ -41,10 +43,10 @@ pub(crate) fn short(name: &str) -> &str {
 }
 
 impl Trie {
-    fn add(&mut self, key: &str, entry: Entry) {
+    fn insert_path(&mut self, key: &str, term: bool) -> &mut Node {
         let mut at = 0;
         for byte in key.bytes() {
-            if matches!(entry, Entry::Term(_)) {
+            if term {
                 self.nodes[at].term_prefix = true;
             }
             let next = self.nodes[at].children.iter().find(|(b, _)| *b == byte);
@@ -57,7 +59,11 @@ impl Trie {
                 next
             };
         }
-        let slot = &mut self.nodes[at].entry;
+        &mut self.nodes[at]
+    }
+
+    fn add(&mut self, key: &str, entry: Entry) {
+        let slot = &mut self.insert_path(key, matches!(entry, Entry::Term(_))).entry;
         match (slot, entry) {
             (Some(Entry::Typo(existing)), Entry::Typo(terms)) => {
                 for term in terms {
@@ -73,6 +79,7 @@ impl Trie {
             (Some(Entry::Term(_)), Entry::Brand(_)) | (Some(Entry::Brand(_)), Entry::Term(_)) => {
                 panic!("ブランドの異なる表記と正式名が衝突しています")
             }
+            (Some(Entry::Term(term)), Entry::Japanese(word)) if word.choices.contains(term) => {}
             (Some(Entry::Term(_)), Entry::Japanese(_)) => panic!("用語と一般語の衝突 {key}"),
             (Some(Entry::Japanese(word)), Entry::Japanese(new)) => {
                 // Keep curated homophones first, then append generated ones.
@@ -149,6 +156,81 @@ fn add_terms(trie: &mut Trie, source: &str) {
             added = true;
         }
         assert!(added, "半角英数の別名が必要です（{}行）", row + 1);
+    }
+}
+
+// Common English words, short connectives, and case-sensitive language
+// tokens retain their spelling. A reading may still offer them as choices.
+fn case_sensitive(name: &str) -> bool {
+    matches!(
+        name,
+        "OR" | "AS"
+            | "AND"
+            | "NOT"
+            | "FIN"
+            | "SYN"
+            | "GET"
+            | "POST"
+            | "PUT"
+            | "DELETE"
+            | "REST"
+            | "ACK"
+            | "NAT"
+            | "F1"
+            | "V8"
+    ) || (name.chars().all(|c| !c.is_ascii_uppercase()) && !name.contains(' '))
+        || (name.bytes().filter(u8::is_ascii_uppercase).count() == 1 && !name.contains(' '))
+}
+
+fn add_glossary(trie: &mut Trie, source: &'static str) {
+    // Load Japanese spellings first so a phonetic reading such as そふとまっくす
+    // leads with ソフトマックス. The ASCII form is available as another choice.
+    let rows = source
+        .lines()
+        .filter(|s| !s.is_empty() && !s.starts_with('#'))
+        .map(|line| {
+            let fields: Vec<_> = line.split('\t').collect();
+            assert_eq!(fields.len(), 3, "用語集の書式 {line}");
+            (fields[1], fields[2])
+        });
+    for ascii in [false, true] {
+        for (display, readings) in rows.clone().filter(|(s, _)| s.is_ascii() == ascii) {
+            assert!(!display.is_empty() && !readings.is_empty());
+            if ascii {
+                let lower = display.to_ascii_lowercase();
+                if case_sensitive(display) {
+                    let forms = &mut trie.insert_path(&lower, false).verbatim;
+                    if !forms.contains(&display) {
+                        forms.push(display);
+                    }
+                } else {
+                    trie.add(&lower, Entry::Term(display.into()));
+                }
+                let compact = lower.replace([' ', '-', '/'], "");
+                if compact != lower && compact.len() > 3 {
+                    trie.add(&compact, Entry::Term(display.into()));
+                }
+            }
+            for reading in readings.split_whitespace() {
+                for key in crate::kana::spellings(reading) {
+                    let mut choices = Vec::new();
+                    if reading.chars().count() == 1
+                        || (ascii && reading.chars().count() <= 2 && !reading.contains('ー'))
+                    {
+                        choices.push(reading.into());
+                    }
+                    choices.push(display.to_owned());
+                    trie.add(
+                        &key,
+                        Entry::Japanese(Word {
+                            reading: reading.into(),
+                            choices,
+                            technical: true,
+                        }),
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -249,6 +331,7 @@ pub(crate) static DICT: LazyLock<Trie> = LazyLock::new(|| {
                 Entry::Japanese(Word {
                     reading: reading.to_owned(),
                     choices: values.clone(),
+                    technical: false,
                 }),
             );
         }
@@ -260,10 +343,12 @@ pub(crate) static DICT: LazyLock<Trie> = LazyLock::new(|| {
                 Entry::Japanese(Word {
                     reading: reading.clone(),
                     choices: surfaces.clone(),
+                    technical: false,
                 }),
             );
         }
     }
+    add_glossary(&mut trie, include_str!("../data/cs-doc.tsv"));
     trie
 });
 
@@ -302,6 +387,60 @@ mod tests {
             products: vec![],
         };
         add_terms(&mut trie, "Amazon ECS\tecs\nOther\tECS");
+    }
+
+    #[test]
+    fn cs_doc_coverage() {
+        let mut total = 0;
+        let mut top = 0;
+        let mut absent = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for line in include_str!("../data/cs-doc.tsv")
+            .lines()
+            .filter(|s| !s.starts_with('#'))
+        {
+            let fields: Vec<_> = line.split('\t').collect();
+            let name = fields[1];
+            assert!(seen.insert(name), "見出しの重複 {name}");
+            let mut readings: Vec<String> = fields[2]
+                .split_whitespace()
+                .map(|yomi| crate::kana::spellings(yomi)[0].clone())
+                .collect();
+            if name.is_ascii() {
+                readings.push(name.to_owned());
+            }
+            for keys in readings {
+                for (suffix, expected) in [("", ""), ("wotsukau", "を使う")] {
+                    let input = format!("{keys}{suffix}");
+                    let mut parts = Vec::new();
+                    crate::convert::append(
+                        &mut parts,
+                        &input,
+                        0..input.len(),
+                        Default::default(),
+                        true,
+                    );
+                    let result = parts.iter().map(|s| s.text()).collect::<String>();
+                    total += 1;
+                    if result == format!("{name}{expected}") {
+                        top += 1;
+                    } else if keys == name
+                        || parts[0].end != keys.len()
+                        || !parts[0].choices.iter().any(|c| c == name)
+                        || parts[1..].iter().map(|s| s.text()).collect::<String>() != expected
+                    {
+                        absent.push(format!("{name} / {input} → {result}"));
+                    }
+                }
+            }
+        }
+        println!(
+            "cs-doc {}語 第一候補 {top}/{total} 候補なし {}件",
+            seen.len(),
+            absent.len()
+        );
+        assert_eq!(seen.len(), 925);
+        assert!(absent.is_empty(), "{}", absent.join("\n"));
     }
 
     #[test]

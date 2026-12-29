@@ -119,6 +119,22 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
         for (len, node) in DICT.matches(&lower[i..]) {
             let end = i + len;
             let weight = len as i64;
+            if let Some(name) = node.verbatim.iter().find(|&&name| name == &keys[i..end]) {
+                // A lowercase language keyword embedded inside a romanized
+                // word is not a reliable code boundary (nihongo + to).
+                if i != 0
+                    && name.as_bytes()[0].is_ascii_lowercase()
+                    && keys.as_bytes()[i - 1].is_ascii_alphanumeric()
+                {
+                    continue;
+                }
+                let score = 12 * weight - 1 + best[end];
+                if score > best[i] {
+                    best[i] = score;
+                    path[i] = (end, Edge::Term(name));
+                }
+                continue;
+            }
             let (score, edge) = match &node.entry {
                 Some(Entry::Term(t)) if t == "Go" && &keys[i..end] != t && n > 2 => continue,
                 Some(Entry::Term(t)) => (12 * weight - 1, Edge::Term(t)),
@@ -129,9 +145,9 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                     if (i == 0 && !continuation) || lower[..i].ends_with("no") {
                         continue;
                     }
-                    (9 * weight - 1, Edge::Japanese(word))
+                    (12 * weight - 1, Edge::Japanese(word))
                 }
-                Some(Entry::Japanese(words)) => (9 * weight - 1, Edge::Japanese(words)),
+                Some(Entry::Japanese(words)) => (12 * weight - 1, Edge::Japanese(words)),
                 Some(Entry::Typo(terms)) => {
                     let pending = node.term_prefix && end == n && !commit;
                     (12 * weight - 3, Edge::Fix(terms, pending))
@@ -146,6 +162,28 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 path[i] = (end, edge);
             }
         }
+    }
+    // A complete name provides context for a following particle. Prefer
+    // [name] + で + [noun] over a homophonous foreign noun at that boundary.
+    let mut i = 0;
+    while i < n {
+        let (end, edge) = path[i];
+        if matches!(edge, Edge::Term(_) | Edge::Fix(..))
+            && end + 2 < n
+            && matches!(path[end].1, Edge::Japanese(w) if w.technical)
+            && lower[end..].starts_with("de")
+            && path[end + 2].0 == path[end].0
+            && matches!(path[end + 2].1, Edge::Japanese(_))
+        {
+            if let Some(Entry::Japanese(particle)) = DICT
+                .matches("de")
+                .last()
+                .and_then(|(_, node)| node.entry.as_ref())
+            {
+                path[end] = (end + 2, Edge::Japanese(particle));
+            }
+        }
+        i = end;
     }
     path
 }
@@ -163,7 +201,7 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
         return false;
     }
     if protect::english_word(&lower[range.clone()]) {
-        return true;
+        return !(first.0 == range.end && matches!(first.1, Edge::Japanese(w) if w.technical));
     }
     let mut i = range.start;
     let mut loose_hyphen = false;
@@ -178,7 +216,8 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
                 // technical term provides context even before punctuation.
                 japanese |= !protect::english_word(&lower[i..next])
                     || (tech && matches!(part, "no" | "to"));
-                odd_case |= part.bytes().any(|b| b.is_ascii_uppercase());
+                odd_case |= part.bytes().any(|b| b.is_ascii_uppercase())
+                    && !matches!(edge, Edge::Japanese(w) if w.technical && w.reading.contains(|c: char| c.is_ascii_alphanumeric()));
             }
             Edge::Kana(kana) => {
                 odd_case |= part.bytes().any(|b| b.is_ascii_uppercase());
@@ -355,6 +394,13 @@ fn decode(
                 Edge::Fix(terms, _) => (Kind::Correction, term_choices(&terms[0], opts)),
                 Edge::Term(term) => (Kind::Term, term_choices(term, opts)),
                 Edge::Brand(display) => (Kind::Suggestion, vec![raw.to_owned(), display.into()]),
+                Edge::Japanese(word)
+                    if word.technical && protect::english_word(&lower[start..end]) =>
+                {
+                    let mut choices = vec![raw.to_owned()];
+                    choices.extend(word.choices.iter().filter(|v| *v != raw).cloned());
+                    (Kind::Suggestion, choices)
+                }
                 Edge::Japanese(word) => (Kind::Japanese, word.choices.clone()),
                 Edge::Kana(kana) => (Kind::Kana, vec![kana.into()]),
                 Edge::Raw => (Kind::Literal, vec![]),
@@ -363,7 +409,7 @@ fn decode(
             japanese |= matches!(kind, Kind::Japanese | Kind::Kana);
             let mut segment = Segment::new(base + start, raw, kind, choices);
             segment.reading = match edge {
-                Edge::Japanese(word) => Some(word.reading.as_str()),
+                Edge::Japanese(word) if !word.technical => Some(word.reading.as_str()),
                 Edge::Kana(kana) => Some(kana),
                 _ => None,
             };
