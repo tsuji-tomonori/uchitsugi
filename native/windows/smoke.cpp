@@ -6,6 +6,8 @@
 #include "tsf.hpp"
 #include "textstore.hpp"
 #include <cstdio>
+#include <chrono>
+#include <vector>
 #define CHECK(x) do { const HRESULT h = (x); if (h != S_OK) { \
     std::fprintf(stderr, "%s = 0x%08lx\n", #x, h); return 1; } } while(false)
 using namespace uchitsugi;
@@ -70,7 +72,38 @@ static int ExerciseEditor(HWND hwnd, ITfThreadMgr *manager, ITfKeystrokeMgr *key
         wchar_t text[80]{};
         GetWindowTextW(hwnd, text, 80);
         if (wcscmp(text, L"🙂AWS Lambdaで後")) return 28;
-        std::puts("Real TSF: marked, corrected, restored raw, confirmed once and cancelled in our editor");
+        const std::wstring prefix = L"🙂AWS Lambdaで";
+        auto matches = [&](const wchar_t *middle) {
+            return store->text == prefix + middle + L"後";
+        };
+        for (const char *k = "LAMDBA"; *k; ++k) if (send(*k, true)) return 30;
+        if (!matches(L"AWS Lambda") || send(VK_F8, true) || !matches(L"lamdba") ||
+            send(VK_F8, true) || !matches(L"AWS Lambda") || send(VK_ESCAPE, true)) return 31;
+        for (const char *k = "LAMBDA"; *k; ++k) if (send(*k, true)) return 32;
+        if (send(VK_F6, true) || !matches(L"Lambda") || send(VK_F6, true) ||
+            !matches(L"lambda") || send('D', true) || send('E', true) ||
+            !matches(L"lambdaで") || send(VK_F7, true) || !matches(L"AWS Lambdaで")) return 33;
+        if (send(VK_F9, true) || !matches(L"Lambdaで") || send(VK_F9, true) ||
+            !matches(L"AWS Lambdaで") || send(VK_ESCAPE, true)) return 34;
+        std::puts("Real TSF: mark, F6-F10, confirm once, cancel and exclusion checks in editor");
+        // Send only to the test application's active TSF manager and finish
+        // synchronous RichEdit painting. No physical display timing is implied.
+        using Clock = std::chrono::steady_clock;
+        std::vector<double> times;
+        for (int round = 0; round < 20; ++round) {
+            for (const char *k = "LAMBDADES3NIFAIRUWOHOZONSURU"; *k; ++k) {
+                const auto start = Clock::now();
+                if (send(*k, true)) return 35;
+                UpdateWindow(hwnd);
+                times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+            }
+            if (!matches(L"AWS LambdaでAmazon S3にファイルを保存する") ||
+                send(VK_ESCAPE, true) || !matches(L"")) return 36;
+        }
+        std::sort(times.begin(), times.end());
+        auto pct = [&](size_t n) { return times[(times.size() * n + 99) / 100 - 1]; };
+        std::printf("TSF synthetic key through RichEdit update, n=%zu p50=%.3f p95=%.3f p99=%.3f ms\n",
+            times.size(), pct(50), pct(95), pct(99));
     } else {
         if (send('L', false) || store->edits || store->started) return 29;
         std::puts("Real TSF: protected input passed through");

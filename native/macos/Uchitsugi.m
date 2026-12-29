@@ -4,10 +4,17 @@
 #import <InputMethodKit/InputMethodKit.h>
 #include "uchitsugi.h"
 
+// IMKTextInput is the cross-process protocol. Its markedRange can be
+// unavailable. hasMarkedText belongs to the local NSTextInputClient API.
+static BOOL ClientHasMark(id<IMKTextInput> client) {
+    NSRange mark = [client markedRange];
+    return mark.location != NSNotFound && mark.length && mark.length != NSNotFound;
+}
+
 @interface Composition : NSObject
 - (void)reset;
-- (void)commitComposition:(id)sender;
-- (BOOL)handleEvent:(NSEvent *)event client:(id)sender;
+- (void)commitComposition:(id<IMKTextInput>)sender;
+- (BOOL)handleEvent:(NSEvent *)event client:(id<IMKTextInput>)sender;
 @end
 
 @implementation Composition {
@@ -90,13 +97,13 @@
     return applied;
 }
 
-- (void)commitComposition:(id)sender {
+- (void)commitComposition:(id<IMKTextInput>)sender {
     if (!_marked || _editing) return;
-    if ([self canCompose:sender] && [sender hasMarkedText]) [self sendKey:UCHI_ENTER client:sender];
+    if ([self canCompose:sender] && ClientHasMark(sender)) [self sendKey:UCHI_ENTER client:sender];
     else [self reset];
 }
 
-- (BOOL)handleEvent:(NSEvent *)event client:(id)sender {
+- (BOOL)handleEvent:(NSEvent *)event client:(id<IMKTextInput>)sender {
     if (event.type != NSEventTypeKeyDown || _editing) return NO;
     // Never inspect the characters of an excluded or secure input event.
     if (![self canCompose:sender]) {
@@ -109,9 +116,12 @@
         return NO;
     }
     // Do not take over an existing selection or a mark created by another input source.
-    BOOL hasMark = [sender hasMarkedText];
+    BOOL hasMark = ClientHasMark(sender);
     if (_marked && !hasMark) [self reset];
-    if (!_marked && (hasMark || [sender selectedRange].length)) return NO;
+    if (!_marked) {
+        NSRange selected = [sender selectedRange];
+        if (hasMark || selected.location == NSNotFound || selected.length) return NO;
+    }
     NSString *characters = event.characters;
     if (characters.length != 1) {
         [self commitComposition:sender];

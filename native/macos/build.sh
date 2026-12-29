@@ -32,7 +32,7 @@ done
 cp -R target/notices "$app/Contents/Resources/NOTICES"
 cp native/macos/macOS.txt "$disk/使い方.txt"
 compile() {
-    xcrun clang -fobjc-arc -O2 -Wall -Inative/include "$@" -framework Cocoa -framework Carbon
+    xcrun clang -fobjc-arc -O2 -Wall -Werror=objc-method-access -Inative/include "$@" -framework Cocoa -framework Carbon
 }
 ime() {
     compile native/macos/Uchitsugi.m "$out/libuchitsugi_native.a" \
