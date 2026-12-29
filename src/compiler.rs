@@ -680,6 +680,15 @@ mod tests {
 
     #[test]
     fn related_terms_coverage() {
+        let labels = |data: &'static str| {
+            data.lines()
+                .filter(|line| !line.starts_with('#'))
+                .map(|line| line.split('\t').nth(1).unwrap())
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let course = labels(include_str!("../data/cs-doc.tsv"));
+        let related = labels(include_str!("../data/related.tsv"));
+        assert!(course.is_disjoint(&related), "関連語と見出しの重複");
         glossary_coverage("関連用語", include_str!("../data/related.tsv"), 607);
     }
 
@@ -692,12 +701,12 @@ mod tests {
             let fields: Vec<_> = line.split('\t').collect();
             let name = fields[1];
             assert!(seen.insert(name), "見出しの重複 {name}");
-            let mut readings: Vec<String> = fields[2]
+            let mut readings: std::collections::BTreeSet<String> = fields[2]
                 .split_whitespace()
-                .map(|yomi| crate::kana::spellings(yomi)[0].clone())
+                .flat_map(crate::kana::spellings)
                 .collect();
             if name.is_ascii() {
-                readings.push(name.to_owned());
+                readings.insert(name.to_owned());
             }
             for keys in readings {
                 for (suffix, expected) in [("", ""), ("wotsukau", "を使う")] {

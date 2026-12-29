@@ -31,10 +31,10 @@ child.stdio[4].setEncoding('utf8').on('data', chunk => {
     if (pending.has(reply.id)) pending.get(reply.id)(reply);
   }
 });
-function call(method, params = {}) {
+function call(method, params = {}, timeout = 12000) {
   const id = ++index;
   return new Promise((resolve, reject) => {
-    const alarm = setTimeout(() => { pending.delete(id); reject(Error(method + ' timed out')); }, 12000);
+    const alarm = setTimeout(() => { pending.delete(id); reject(Error(method + ' timed out')); }, timeout);
     pending.set(id, reply => {
       clearTimeout(alarm);
       pending.delete(id);
@@ -62,7 +62,13 @@ async function press(key, code) {
     await call('Input.dispatchKeyEvent', {type, key, code:key, windowsVirtualKeyCode:code});
 }
 try {
-  const {targetId} = await call('Target.createTarget', {url:'about:blank'});
+  // Wait for Chrome itself before starting the per-action timers. A cold
+  // hosted runner may still be initializing its profile after 12 seconds.
+  const {product} = await call('Browser.getVersion', {}, 45000);
+  console.log('Connected to', product);
+  const {targetInfos} = await call('Target.getTargets');
+  const {targetId} = targetInfos.find(t => t.type === 'page' && t.url === 'about:blank')
+    ?? await call('Target.createTarget', {url:'about:blank'});
   ({sessionId} = await call('Target.attachToTarget', {targetId,flatten:true}));
   for (const name of ['Page','Runtime','Network']) await call(name + '.enable');
   await call('Network.emulateNetworkConditions', {offline:true, latency:0,downloadThroughput:0,uploadThroughput:0});
