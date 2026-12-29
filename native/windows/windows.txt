@@ -6,6 +6,7 @@
 従来の Microsoft IME は残しておいてください。スタートメニューの Uchitsugi から
 「打継を有効にする」「打継を無効にする」も使えます。
 
+スタート → Uchitsugi → 打継の動作確認 で、ブラウザの入力欄でも試せます。
 通常の文章欄で lambdades3nifairuwohozonsuru を空白なしで打ちます。
 「AWS LambdaでAmazon S3にファイルを保存する」と出たら Enter で確定します。
 Esc で取消、F6 で次候補、F7 で固定解除、F8 で誤字補正切替、

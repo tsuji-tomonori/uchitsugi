@@ -26,3 +26,9 @@ libc = "0.2"
 members = ["native"]
 default-members = [".", "native"]
 resolver = "2"
+
+# A separate browser trial. Native builds and installers never depend on Wasm.
+[[example]]
+name = "browser"
+path = "examples/browser.rs"
+crate-type = ["cdylib"]

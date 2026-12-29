@@ -17,6 +17,9 @@ function Invoke-SetupFixture([string]$File, [string]$Log) {
 try {
     foreach ($attempt in 1, 2) {
         Invoke-SetupFixture '.\dist\Uchitsugi-Setup-x64.exe' "setup-$attempt.log"
+        if ((Get-FileHash "$folder\try.html").Hash -ne (Get-FileHash '.\tools\try.html').Hash) {
+            throw 'Missing or incorrect IME verification page'
+        }
         $tip = 'HKLM:\SOFTWARE\Microsoft\CTF\TIP\{2820F649-3156-420A-809D-0367E522BAFF}'
         if (!(Test-Path $tip)) { throw 'Missing TSF profile' }
         $key = 'HKLM:\SOFTWARE\Classes\CLSID\{2820F649-3156-420A-809D-0367E522BAFF}\InprocServer32'

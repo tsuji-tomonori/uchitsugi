@@ -30,6 +30,7 @@ for bundle in "$app" "$setup"; do
     cp "$out/Uchitsugi.icns" "$bundle/Contents/Resources/"
 done
 cp -R target/notices "$app/Contents/Resources/NOTICES"
+cp tools/try.html "$disk/打継の動作確認.html"
 cp native/macos/macOS.txt "$disk/使い方.txt"
 compile() {
     xcrun clang -fobjc-arc -O2 -Wall -Werror=objc-method-access -Inative/include "$@" -framework Cocoa -framework Carbon

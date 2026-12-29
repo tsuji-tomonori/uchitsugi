@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; form-action 'none'; connect-src 'none'">
+<title>打継を試す | Uchitsugi IME</title>
+<style>
+:root{color-scheme:light;--ink:#162d30;--muted:#526264;--line:#cdd9d4;--green:#075b4c;--mist:#eaf3ef;--accent:#9b470e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#f5f6f3;margin:0;color:var(--ink);font:16px/1.7 "Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif}
+main{width:min(92%,880px);margin:0 auto;padding:25px 0}
+header,nav,.line,.options,.words{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+header strong{font-size:22px;letter-spacing:.09em}
+em{font:600 13px/1.5 system-ui,sans-serif;letter-spacing:.05em}
+header small{margin-left:auto;font-weight:600;color:var(--green)}
+.badge{background:var(--green);border-radius:9px;color:white;padding:0 10px;font:bold 24px/1.75 "Yu Mincho",serif}
+nav{gap:5px;margin-top:24px}
+p{margin:6px 0 12px}
+h1{font-size:clamp(21px,3.5vw,30px);margin:18px 0 0;letter-spacing:.03em;line-height:1.45}
+h2,label,summary{font-size:15px;font-weight:650}
+h2{margin:0}
+small,.muted,footer{font-size:14px;color:var(--muted)}
+footer{margin-top:18px}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:8px;max-width:100%}
+button,select{cursor:pointer;padding:6px 13px;font-size:15px}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus,textarea:focus,summary:focus-visible{outline:3px solid #307cbb;outline-offset:3px}
+button[aria-pressed="true"],.primary{color:white;background:var(--green);border-color:var(--green)}
+button:disabled{cursor:default;opacity:.58}
+section{border:1px solid var(--line);border-radius:16px;background:white;padding:clamp(14px,3vw,25px);margin-top:16px;box-shadow:0 2px 7px #132a2905}
+.sample{background:var(--mist);border-color:#d4e7dd;box-shadow:none}
+.sample select{margin-right:auto;flex:1}
+code,input{font:500 17px/1.6 ui-monospace,Consolas,monospace}
+code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--green);font-size:clamp(16px,2.9vw,22px);margin-top:14px}
+#expected{font-size:17px;overflow-wrap:anywhere}
+.options{gap:6px;margin-top:12px}
+.options button,.choices button{font-size:14px;padding:4px 10px}
+input,textarea{display:block;padding:10px 12px;width:100%;margin:9px 0 13px}
+textarea{resize:vertical;font-size:20px}
+.words{display:block;min-height:57px;margin:5px 0 12px;line-height:1.5;font-size:clamp(19px,3vw,24px);overflow-wrap:anywhere;white-space:pre-wrap}
+.words button{background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:3px;font:inherit;color:inherit;padding:0 1px;white-space:pre-wrap;overflow-wrap:anywhere}
+.words button[aria-pressed="true"]{background:var(--mist);border-color:var(--green)}
+.words button.fixed{color:var(--accent);border-color:#c17338}
+.words button:disabled{opacity:1;border-color:transparent}
+.choices{display:flex;flex-wrap:wrap;gap:6px;overflow-wrap:anywhere}
+.status{font-size:15px;font-weight:600;color:var(--green)}
+.status.error{color:var(--accent)}
+.actions{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.actions .status{margin-right:auto}
+details{margin-top:15px;padding:2px 0}
+summary{cursor:pointer}
+details p{font-size:15px;margin:8px 0}
+@media(max-width:550px){.sample select{flex-basis:100%}header small{width:100%;margin:0}.actions .status{width:100%}main{padding-top:16px}nav button{font-size:14px;padding:6px 8px}}
+</style>
+<main>
+<header><span class="badge" aria-hidden="true">打</span><strong>打継</strong><em>UCHITSUGI IME</em><small>オフライン・履歴保存なし</small></header>
+<noscript>この確認画面には JavaScript が必要です。入力ソースで打継を選び、通常の文章欄に lambda と打って「AWS Lambda」になるかお試しください。</noscript>
+<nav aria-label="試し方" id="modes" hidden>
+  <button id="demoTab">ブラウザ内で体験</button><button id="imeTab">導入したIMEを確認</button>
+</nav>
+<h1 id="heading">打継の接続を確認する</h1>
+<p id="intro" class="muted">入力ソースで打継を選び、下の例を1文字ずつ打ってから Enter で確定してください。</p>
+<section class="sample" aria-label="練習用の例文">
+  <div class="line">
+    <label for="example">試す例</label>
+    <select id="example" autocomplete="off">
+      <option data-keys="lambdade" data-text="AWS Lambdaで">AWS と助詞</option>
+      <option data-keys="lamdbades3nifairuwohozonsuru" data-text="AWS LambdaでAmazon S3にファイルを保存する">AWS と誤字補正</option>
+      <option data-keys="gcpdebigquerywotsukau." data-text="Google CloudでBigQueryを使う。">Google Cloud</option>
+      <option data-keys="ociobjectstoragenifairuwohozonsuru" data-text="OCI Object Storageにファイルを保存する">Oracle Cloud Infrastructure</option>
+      <option data-keys="azurefunctionsdecosmosdbwotsukau" data-text="Azure FunctionsでAzure Cosmos DBを使う">Microsoft Azure</option>
+      <option data-keys="chuushoukoubungiwotsukuru." data-text="抽象構文木を作る。">情報工学</option>
+      <option data-keys="rfc9110woyomu" data-text="RFC 9110を読む">RFC</option>
+      <option data-keys="iso27001noninshouwoshutokusuru." data-text="ISO/IEC 27001の認証を取得する。">ISO / IEC</option>
+      <option data-keys="secretmanager" data-text="Secret Manager">Secret Manager</option>
+      <option data-keys="secretsmanager" data-text="AWS Secrets Manager">AWS Secrets Manager</option>
+      <option data-keys="AWS CloudFront" data-text="AWS CloudFront">明示したブランドを保つ</option>
+      <option data-keys="kyouhaiitenkidesu." data-text="今日はいい天気です。">日常の日本語</option>
+      <option data-keys="Please use AWS Lambda." data-text="Please use AWS Lambda.">英語のまま入力</option>
+      <option data-keys="s3://demo-bucket/path.json" data-text="s3://demo-bucket/path.json">S3 URI の保護</option>
+    </select>
+    <button class="primary" id="replay" hidden>1打ずつ再生</button>
+  </div>
+  <code id="guide"></code>
+  <small>確定結果の例　</small><span id="expected"></span>
+</section>
+<section id="demo" hidden>
+  <label for="raw">半角英数のキー列</label>
+  <input id="raw" autocomplete="off" maxlength="512" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例のキー列を打つか、自分で入力">
+  <h2>変換結果</h2>
+  <div id="converted" class="words" aria-live="polite"></div>
+  <div id="choices" class="choices" aria-label="選択中の文節の候補"></div>
+  <div class="options">
+    <button id="unlock">F7 固定解除</button><button id="fix">F8 誤字補正</button>
+    <button id="short">F9 短縮名</button><button id="original">F10 原文</button>
+  </div>
+  <div class="line actions"><span id="result" class="status" role="status"></span>
+    <button id="discard">クリア</button><button id="commit" class="primary">Enter 確定</button>
+  </div>
+</section>
+<section id="host">
+  <label for="editor">実際のIMEで入力</label>
+  <textarea id="editor" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ここで打継に切り替えて入力"></textarea>
+  <p id="hostStatus" role="status" class="status">入力を待っています</p>
+  <div class="line actions"><small id="events">変換開始 0　確定・取消 0</small><button id="reset">クリア</button></div>
+  <p class="muted">この欄はブラウザの通常の文章欄です。変換イベントの通知は環境によって異なります。貼り付けた文字は打鍵の確認には使えません。</p>
+</section>
+<details><summary>キー操作と入力ソースの戻し方</summary>
+  <p>Backspace は元の1打を戻します。Enter は確定、Esc は取消です。確定後の Enter はアプリに届きます。</p>
+  <p>未確定の間は F6 で候補を順に選び、F7 で固定を外します。F8 は誤字補正、F9 は短縮名、F10 は原文表示の切替です。Mac では設定に応じて fn も使います。</p>
+  <p>Windows は Windows + Space、Mac はメニューバーの入力メニューで、元の入力ソースに戻せます。削除は Windows の「設定 → アプリ」、Mac は同じディスクイメージの「打継セットアップ」から行えます。</p>
+</details>
+<footer>このページは入力を送信・保存しません。練習には例文を使い、パスワードや機密情報は入力しないでください。</footer>
+</main>
+<script type="application/octet-stream" id="binary"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const sample = () => $('example').selectedOptions[0].dataset;
+let api, state, focus = -1, timer, started = 0, ended = 0, composing = false;
+const encoder = new TextEncoder(), decoder = new TextDecoder();
+const pressed = (id, value) => $(id).setAttribute('aria-pressed', String(value));
+const raw = $('raw'), editor = $('editor');
+
+function send(event) {
+  const bytes = encoder.encode(JSON.stringify(event));
+  if (bytes.length > 512) throw Error('command');
+  const ptr = api.trial_input();
+  new Uint8Array(api.memory.buffer, ptr, bytes.length).set(bytes);
+  const offset = api.trial_event(bytes.length);
+  const output = new Uint8Array(api.memory.buffer, offset, api.trial_length());
+  state = JSON.parse(decoder.decode(output));
+  if (state.error) throw Error('event');
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('replay').textContent = '1打ずつ再生';
+}
+function status(message, error = false) {
+  $('result').textContent = message;
+  $('result').classList.toggle('error', error);
+}
+function match(value) { return value === sample().text; }
+function button(text, action, active) {
+  const item = document.createElement('button');
+  item.textContent = text;
+  item.setAttribute('aria-pressed', String(active));
+  item.addEventListener('click', action);
+  return item;
+}
+function refresh(requested = -1) {
+  const parts = state.segments;
+  const selectable = part => part.choices.length > 1 && part.kind !== 'protected';
+  focus = requested;
+  if (!selectable(parts[focus] || {choices:[]})) {
+    focus = -1;
+    parts.forEach((part, i) => { if (selectable(part) && part.start < state.cursor) focus = i; });
+  }
+  raw.value = state.raw;
+  raw.setSelectionRange(Math.min(state.anchor, state.cursor), Math.max(state.anchor, state.cursor));
+  const out = $('converted');
+  out.replaceChildren();
+  $('choices').replaceChildren();
+  if (state.commit != null) {
+    out.textContent = state.commit;
+    status(match(state.commit) ? '確定結果が例と一致しました' : '確定しました');
+  } else if (!parts.length) {
+    out.textContent = 'ここに変換結果が表示されます';
+    status('入力を待っています');
+  } else {
+    parts.forEach((part, i) => {
+      const word = button(part.choices[0], () => { stop(); refresh(i); }, i === focus);
+      word.disabled = !selectable(part);
+      word.classList.toggle('fixed', part.locked);
+      out.append(word);
+    });
+    status(match(state.preedit) ? '例と一致しました。Enter で確定できます' : '未確定　' + state.raw.length + ' 打');
+  }
+  const current = parts[focus];
+  current?.choices.forEach((text, i) => $('choices').append(button(text, () => choose(i), i === 0)));
+  $('unlock').disabled = !parts.some(part => part.locked && part.start < state.cursor) && !current?.locked;
+  $('commit').disabled = !state.raw;
+  pressed('fix', state.options.fix);
+  pressed('short', state.options.short);
+  pressed('original', state.options.raw);
+}
+function choose(choice) {
+  if (!state.segments[focus]) return;
+  stop();
+  send({op:'choose', revision:state.revision, segment:focus, choice});
+  refresh(focus);
+  raw.focus();
+}
+function action(id) {
+  stop();
+  if (id === 'unlock') {
+    let target = focus;
+    if (!state.segments[focus]?.locked) {
+      target = -1;
+      state.segments.forEach((part, i) => { if (part.locked && part.start < state.cursor) target = i; });
+    }
+    if (target < 0) return;
+    send({op:'unlock', revision:state.revision, segment:target});
+  } else if (id === 'commit' || id === 'cancel') {
+    send({op:id});
+  } else {
+    const name = id === 'original' ? 'raw' : id;
+    send({op:'options', ...state.options, [name]:!state.options[name]});
+  }
+  refresh();
+  raw.focus();
+}
+function clear() {
+  stop();
+  editor.value = '';
+  started = ended = 0;
+  composing = false;
+  nativeStatus();
+  if (api) {
+    send({op:'cancel'});
+    send({op:'options'});
+    refresh();
+  }
+  $('guide').textContent = sample().keys;
+  $('expected').textContent = sample().text;
+}
+function mode(demo) {
+  clear();
+  $('demo').hidden = !demo;
+  $('host').hidden = demo;
+  $('replay').hidden = !demo;
+  pressed('demoTab', demo);
+  pressed('imeTab', !demo);
+  $('heading').textContent = demo ? '半角英数のまま、続けて打つ' : '打継の接続を確認する';
+  $('intro').textContent = demo ?
+    '普段の英数入力に戻し、半角で入力します。色の付いた文節を選ぶと候補を固定できます。' :
+    '入力ソースで打継を選び、下の例を1文字ずつ打ってから Enter で確定してください。';
+}
+function nativeStatus() {
+  $('events').textContent = '変換開始 ' + started + '　確定・取消 ' + ended;
+  $('hostStatus').textContent = composing ? '変換中です' : !editor.value ?
+    '入力を待っています' : match(editor.value) ?
+    (started && ended ? '変換イベントと確定結果の一致を確認しました' : '文字列は一致しました。変換イベントは未確認です') :
+    '入力した文字列とお手本を見比べてください';
+}
+editor.addEventListener('compositionstart', () => { started++; composing = true; nativeStatus(); });
+editor.addEventListener('compositionend', () => { ended++; composing = false; nativeStatus(); });
+editor.addEventListener('input', nativeStatus);
+$('reset').onclick = () => { clear(); editor.focus(); };
+$('example').onchange = clear;
+
+function enableTrial() {
+  $('modes').hidden = false;
+  $('imeTab').onclick = () => mode(false);
+  $('demoTab').onclick = () => mode(true);
+  $('discard').onclick = () => { clear(); raw.focus(); };
+  for (const id of ['commit','fix','short','original','unlock']) $(id).onclick = () => action(id);
+  $('replay').onclick = () => {
+    if (timer) { stop(); return; }
+    clear();
+    raw.focus();
+    let index = 0;
+    $('replay').textContent = '再生を止める';
+    timer = setInterval(() => {
+      send({op:'key', key:sample().keys[index++]});
+      refresh();
+      if (index >= sample().keys.length) stop();
+    }, 96);
+  };
+  raw.addEventListener('input', e => {
+    if (e.isComposing) return;
+    stop();
+    const value = raw.value, a = raw.selectionStart, b = raw.selectionEnd;
+    if (/[^ -~]/.test(value)) {
+      refresh();
+      status('英数の直接入力に戻してからお試しください', true);
+      return;
+    }
+    let i = 0, j = 0;
+    const old = state.raw;
+    while (i < old.length && old[i] === value[i]) i++;
+    while (i + j < Math.min(old.length, value.length) &&
+           old[old.length - j - 1] === value[value.length - j - 1]) j++;
+    send({op:'select', anchor:i, cursor:old.length - j});
+    const insert = value.slice(i, value.length - j);
+    if (insert) {
+      for (const key of insert) send({op:'key', key});
+    } else if (i !== old.length - j) send({op:'key', key:'Backspace'});
+    send({op:'select', anchor:a, cursor:b});
+    refresh();
+  });
+  const move = () => {
+    if (state.raw && state.raw === raw.value &&
+        (raw.selectionStart !== state.anchor || raw.selectionEnd !== state.cursor)) {
+      send({op:'select', anchor:raw.selectionStart, cursor:raw.selectionEnd});
+      refresh();
+    }
+  };
+  raw.addEventListener('click', move);
+  raw.addEventListener('keyup', move);
+  raw.addEventListener('keydown', e => {
+    if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    const name = {Enter:'commit',Escape:'cancel',F6:'next',F7:'unlock',F8:'fix',F9:'short',F10:'original'}[e.key];
+    if (!name || !state.raw) return;
+    e.preventDefault();
+    if (name === 'next') choose(1);
+    else action(name);
+  });
+  mode(true);
+}
+async function boot() {
+  mode(false);
+  const bytes = $('binary').textContent.trim();
+  if (!bytes) return;
+  try {
+    const module = await WebAssembly.instantiate(Uint8Array.from(atob(bytes), c => c.charCodeAt(0)), {});
+    api = module.instance.exports;
+    enableTrial();
+  } catch {
+    api = null;
+    $('modes').hidden = true;
+    mode(false);
+    $('intro').textContent = '体験用エンジンを読み込めませんでした。導入済みの打継は下の入力欄で確認できます。';
+  }
+}
+window.addEventListener('pagehide', clear);
+boot();
+</script>
+</html>

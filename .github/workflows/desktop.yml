@@ -74,3 +74,19 @@ jobs:
           name: Uchitsugi-Source-offline
           path: uchitsugi-ime-*-offline.zip*
           if-no-files-found: error
+      - name: Build the independent offline browser trial
+        if: runner.os == 'Linux'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          python3 tools/browser.py
+          node tests/browser.mjs
+      - name: Test the local HTML with Chrome offline
+        if: runner.os == 'Linux'
+        run: timeout 90s node tests/chrome.mjs
+      - name: Upload browser trial with dependency notices and checksum
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Uchitsugi-Browser-offline
+          path: dist/web/
+          if-no-files-found: error

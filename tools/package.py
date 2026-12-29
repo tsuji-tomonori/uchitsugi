@@ -24,7 +24,7 @@ data/mozc/LICENSE data/mozc/general.tsv data/mozc/source.sha256
 data/readings.tsv data/related.tsv data/renames.tsv data/romaji.txt data/standards.tsv
 data/technical.tsv data/verbs.tsv
 docs/architecture.md docs/native.md docs/report.md docs/screen.png docs/vocabulary.md
-examples/evaluate.rs examples/mozc_probe.rs examples/offline.rs
+examples/browser.rs examples/evaluate.rs examples/mozc_probe.rs examples/offline.rs
 native/Cargo.toml
 native/include/uchitsugi.h
 native/macos/AppTest.inc native/macos/Icon.m native/macos/Info.plist native/macos/Setup.m
@@ -41,12 +41,12 @@ reference/TechIME-Live.html reference/terms.json
 src/catalog.rs src/compiler.rs src/convert.rs src/dictionary.rs src/japanese.rs src/kana.rs
 src/lexicon.rs src/lib.rs src/main.rs src/protect.rs src/session.rs src/typo.rs src/verbs.rs
 tests/README.md tests/ScreenLatency.java tests/ScreenTest.java tests/additional.tsv
-tests/baseline.mjs tests/cases.json tests/cases.rs tests/cli.rs tests/composition.rs
+tests/baseline.mjs tests/browser.mjs tests/chrome.mjs tests/cases.json tests/cases.rs tests/cli.rs tests/composition.rs
 tests/editing.rs tests/glossary.rs tests/guards.rs tests/japanese.tsv tests/native.cpp tests/offline_hosts.c
 tests/starter.sha256 tests/terminal.py tests/validation.tsv tests/workday.rs
 tests/workday.tsv
-tools/Uchitsugi.java tools/check_cs_doc.py tools/live.py tools/mozc_lexicon.py
-tools/notices.py tools/package.py tools/verify.py
+tools/Uchitsugi.java tools/browser.py tools/check_cs_doc.py tools/live.py tools/mozc_lexicon.py
+tools/notices.py tools/package.py tools/try.html tools/verify.py
 """.split()
 CONFIG = b"""[net]
 offline = true
