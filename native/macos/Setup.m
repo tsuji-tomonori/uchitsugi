@@ -74,21 +74,42 @@ static BOOL Disable(void) {
     return WaitFor(kTISPropertyInputSourceIsEnabled, NO);
 }
 
+// Registration and the user's choice to enable a third-party keyboard are
+// separate. A successful TISEnableInputSource call does not imply consent.
+// Never edit the user's input-source preference files to force activation.
+static BOOL Registered(void) {
+    for (id ref in Sources()) {
+        TISInputSourceRef source = (__bridge TISInputSourceRef)ref;
+        NSString *identifier = (__bridge NSString *)TISGetInputSourceProperty(
+            source, kTISPropertyInputSourceID);
+        if ([identifier isEqual:InputID] && Has(source, kTISPropertyInputSourceIsSelectCapable))
+            return YES;
+    }
+    return NO;
+}
+
 static BOOL Register(NSURL *app) {
     OSStatus result = TISRegisterInputSource((__bridge CFURLRef)app);
-    OSStatus enabled = paramErr;
-    for (int n = 0; n < 50; ++n) {
-        for (id ref in Sources()) {
-            TISInputSourceRef input = (__bridge TISInputSourceRef)ref;
-            if (Has(input, kTISPropertyInputSourceIsEnabled)) return YES;
-            if (n % 10 == 0 || enabled != noErr) enabled = TISEnableInputSource(input);
-        }
+    for (int n = 0; n < 50 && !Registered(); ++n)
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+    if (!Registered()) {
+        fprintf(stderr, "TIS registration %d, matching sources %lu\n",
+            (int)result, (unsigned long)Sources().count);
+        return NO;
     }
-    if (AnySourceWith(kTISPropertyInputSourceIsEnabled)) return YES;
-    fprintf(stderr, "TIS registration %d, enable %d, matching sources %lu\n",
-        (int)result, (int)enabled, (unsigned long)Sources().count);
-    return NO;
+    for (id ref in Sources()) {
+        TISInputSourceRef source = (__bridge TISInputSourceRef)ref;
+        if (!Has(source, kTISPropertyInputSourceIsEnabled) &&
+            Has(source, kTISPropertyInputSourceIsEnableCapable)) {
+            OSStatus status = TISEnableInputSource(source);
+            if (status == noErr) WaitFor(kTISPropertyInputSourceIsEnabled, YES);
+#ifdef UCHI_SETUP_TEST
+            fprintf(stderr, "TIS enable returned %d, enabled=%d\n", (int)status,
+                AnySourceWith(kTISPropertyInputSourceIsEnabled));
+#endif
+        }
+    }
+    return Registered();
 }
 
 static BOOL StopApp(NSURL *app) {
@@ -156,7 +177,7 @@ static NSString *Apply(Operation action, NSURL *payload, NSURL *folder, BOOL sys
                     return [@"旧版を退避しました。保存先は " stringByAppendingString:stage.path];
                 }
                 Register(dest);
-                return @"新しい入力ソースを有効にできなかったため旧版のファイルに戻しました。";
+                return @"新しい入力ソースを登録できなかったため旧版のファイルに戻しました。";
             }
             return @"アプリを配置しましたが入力ソースを有効にできませんでした。"
                     "ログインし直し、キーボード設定の入力ソースで「打継」を追加してください。";
@@ -207,6 +228,10 @@ int main(void) {
             URLByAppendingPathComponent:@"Contents/Helpers/Uchitsugi.app" isDirectory:YES];
         NSString *error = Apply((Operation)selected, payload, InputFolder(), YES);
         if (error) Notice(@"打継セットアップ", error, YES);
+        else if (selected == Install && !AnySourceWith(kTISPropertyInputSourceIsEnabled))
+            Notice(@"打継を登録しました。入力ソースに追加してください",
+                @"システム設定 ＞ キーボード ＞ テキスト入力 ＞ 編集 ＞ ＋ ＞ 日本語 で「打継」を追加し、"
+                 "入力メニューから選びます。一覧にない場合はログインし直してください。", NO);
         else if (selected == Install) Notice(@"打継を有効にしました",
             @"入力メニューから「打継」を選び、テキストエディットで lambda と入力してください。"
              "Enter で確定、Esc で取消です。元に戻すには別の入力ソースを選びます。", NO);

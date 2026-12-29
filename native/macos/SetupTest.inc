@@ -14,6 +14,19 @@ static BOOL SelectInstalled(void) {
     }
     return NO;
 }
+// Start the installed release executable itself. IMKServer initialization
+// failure terminates the application before it enters the run loop.
+static BOOL ServerStarts(NSURL *app) {
+    NSTask *task = [NSTask new];
+    task.executableURL = [app URLByAppendingPathComponent:@"Contents/MacOS/Uchitsugi"];
+    if (![task launchAndReturnError:NULL]) return NO;
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.5]];
+    if (!task.running) return NO;
+    [task terminate];
+    [task waitUntilExit];
+    return YES;
+}
+
 int main(int argc, const char **argv) {
     @autoreleasepool {
         TEST(argc == 2 || argc == 3);
@@ -50,16 +63,21 @@ int main(int argc, const char **argv) {
             TEST(![manager fileExistsAtPath:installed.path] && !Enabled());
             @try {
                 TEST(!Apply(Install, bundle, folder, YES));
-                TEST(Enabled() && OurApp(installed));
+                TEST(Registered() && OurApp(installed));
+                TEST(ServerStarts(installed));
+                puts("Installed InputMethodKit server started");
                 TEST(!Apply(Install, bundle, folder, YES));
-                TEST(Enabled() && OurApp(installed));
-                TEST(SelectInstalled());
+                TEST(Registered() && OurApp(installed));
+                BOOL enabled = Enabled();
+                if (enabled) TEST(SelectInstalled());
+                else puts("User action required in System Settings. Automatic enable and selection unverified.");
                 TEST(!Apply(Stop, bundle, folder, YES));
                 TEST(!Enabled() && !AnySourceWith(kTISPropertyInputSourceIsSelected));
                 TEST(OurApp(installed));
                 TEST(!Apply(Remove, bundle, folder, YES));
                 TEST(!Enabled() && ![manager fileExistsAtPath:installed.path]);
-                puts("TIS install, enable, upgrade, select, switch back, disable and remove passed");
+                if (enabled) puts("TIS enable, select, switch back and disable passed");
+                puts("TIS registration, upgrade, disabled state and removal passed");
             } @finally {
                 if (OurApp(installed)) Apply(Remove, bundle, folder, YES);
             }
