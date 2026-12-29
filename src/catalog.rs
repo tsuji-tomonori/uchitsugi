@@ -1,96 +1,21 @@
 //! Curated labels are embedded at build time. No network requests or runtime files.
 use std::{collections::HashMap, sync::LazyLock};
 
-pub struct Label {
-    pub source: &'static str,
-    pub display: &'static str,
-    pub aliases: &'static str,
-}
-
-impl Label {
-    pub fn keys(&self) -> impl Iterator<Item = String> + '_ {
-        let lower = self.display.to_ascii_lowercase();
-        let compact = lower.replace(' ', "");
-        let extra = self
-            .aliases
-            .split('|')
-            .filter(|s| *s != "-")
-            .flat_map(|key| {
-                assert!(
-                    !key.is_empty() && key.trim() == key,
-                    "別名が空か余白があります"
-                );
-                crate::kana::spellings(key)
-            });
-        [lower, compact].into_iter().chain(extra)
+pub(crate) fn short(name: &str) -> &str {
+    match name {
+        "Google Kubernetes Engine" => return "GKE",
+        "Compute Engine" => return "GCE",
+        "Cloud Storage" => return "GCS",
+        "Azure Kubernetes Service" => return "AKS",
+        "OCI Kubernetes Engine" => return "OKE",
+        "Azure Container Registry" => return "ACR",
+        "OCI Virtual Cloud Network" => return "VCN",
+        "Azure Virtual Network" => return "VNet",
+        _ => {}
     }
-}
-
-pub fn labels() -> impl Iterator<Item = Label> {
-    concat!(
-        include_str!("../data/cloud.tsv"),
-        "\n",
-        include_str!("../data/standards.tsv")
-    )
-    .lines()
-    .filter(|s| !s.is_empty() && !s.starts_with('#'))
-    .map(|line| {
-        let mut fields = line.split('\t');
-        let label = Label {
-            source: fields.next().unwrap(),
-            display: fields.next().unwrap(),
-            aliases: fields.next().unwrap(),
-        };
-        assert!(
-            fields.next().is_none()
-                && label.display.is_ascii()
-                && !label.display.is_empty()
-                && label.display == label.display.trim(),
-            "不正な表示名 {line}"
-        );
-        label
-    })
-}
-
-// Limit automatic spelling fixes to distinctive, unambiguous product spellings.
-// Acronyms, shorthand and phonetic aliases are exact matches only.
-pub fn correctable(key: &str) -> bool {
-    matches!(
-        key,
-        "sagemaker"
-            | "quicksight"
-            | "kinesis"
-            | "documentdb"
-            | "memorydb"
-            | "lightsail"
-            | "directconnect"
-            | "transitgateway"
-            | "privatelink"
-            | "datasync"
-            | "bigquery"
-            | "bigtable"
-            | "cloudrun"
-            | "cloudstorage"
-            | "cloudsql"
-            | "firestore"
-            | "firebase"
-            | "cloudbuild"
-            | "cloudlogging"
-            | "computeengine"
-            | "vertexai"
-            | "azurefunctions"
-            | "cosmosdb"
-            | "azurecosmosdb"
-            | "azureblobstorage"
-            | "azuredevops"
-            | "azuremonitor"
-            | "azurekeyvault"
-            | "ocicompute"
-            | "ocifunctions"
-            | "ociobjectstorage"
-            | "fastconnect"
-            | "oracledatabase"
-    )
+    name.strip_prefix("Amazon ")
+        .or_else(|| name.strip_prefix("AWS "))
+        .unwrap_or(name)
 }
 
 pub fn successor(name: &str) -> Option<&'static str> {
@@ -106,7 +31,7 @@ pub fn successor(name: &str) -> Option<&'static str> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use crate::compiler::labels;
     use crate::{convert, Segment};
     use std::collections::{BTreeMap, HashSet};
 

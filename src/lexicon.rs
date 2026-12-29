@@ -7,6 +7,15 @@ use std::cmp::Ordering;
 const DATA: &str = include_str!("../data/mozc/general.tsv");
 const OFFSETS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/lexicon.idx"));
 
+const PREFIX: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/prefix.idx"));
+
+fn prefix(first: char, second: char) -> std::ops::Range<usize> {
+    let pos = kana::initial_pair(first, second) * 4;
+    let start = u32::from_le_bytes(PREFIX[pos..pos + 4].try_into().unwrap());
+    let end = u32::from_le_bytes(PREFIX[pos + 4..pos + 8].try_into().unwrap());
+    start as usize..end as usize
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct Lexeme {
     pub reading: &'static str,
@@ -24,11 +33,27 @@ fn row(n: usize) -> &'static str {
 
 // The source is sorted by kana. After matching each syllable, restrict the
 // binary searches for the next one to just the remaining common prefix.
-pub(crate) fn matches(keys: &str, commit: bool, mut emit: impl FnMut(usize, Lexeme)) {
-    let mut range = 0..OFFSETS.len() / 4 - 1;
+pub(crate) type Syllable = Option<(usize, &'static str)>;
+
+pub(crate) fn matches(syllables: &[Syllable], mut emit: impl FnMut(usize, Lexeme)) {
+    let Some(&(len, first)) = syllables.first().and_then(|s| s.as_ref()) else {
+        return;
+    };
+    let mut chars = first.chars();
+    let head = chars.next().unwrap();
+    let Some(second) = chars
+        .next()
+        .or_else(|| syllables.get(len)?.as_ref()?.1.chars().next())
+    else {
+        return;
+    };
+    let mut range = prefix(head, second);
+    if range.is_empty() {
+        return;
+    }
     let mut used = 0;
     let mut bytes = 0;
-    while let Some((len, syllable)) = kana::syllable(&keys[used..], commit) {
+    while let Some(&Some((len, syllable))) = syllables.get(used) {
         let cmp = |n| {
             let tail = &row(n).as_bytes()[bytes..];
             tail[..tail.len().min(syllable.len())].cmp(syllable.as_bytes())
@@ -45,10 +70,14 @@ pub(crate) fn matches(keys: &str, commit: bool, mut emit: impl FnMut(usize, Lexe
             }
             lo
         };
-        range.start = partition(range.start, range.end, false);
-        range.end = partition(range.start, range.end, true);
-        if range.is_empty() {
-            break;
+        // The prefix table already matched two UTF-8 kana. A digraph
+        // may extend past the second character, so still compare it in full.
+        if bytes + syllable.len() > 6 {
+            range.start = partition(range.start, range.end, false);
+            range.end = partition(range.start, range.end, true);
+            if range.is_empty() {
+                break;
+            }
         }
         used += len;
         bytes += syllable.len();
@@ -76,10 +105,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn all_readings_have_correct_byte_and_prefix_offsets() {
+        for (n, line) in DATA.lines().enumerate() {
+            let mut chars = line.chars();
+            assert!(prefix(chars.next().unwrap(), chars.next().unwrap()).contains(&n));
+            assert_eq!(row(n), line);
+        }
+    }
+
+    #[test]
     fn prefix_index_and_reading_variants() {
         for key in ["jitenshade", "zitensyade", "jitennsyade", "jitenshad"] {
             let mut seen = false;
-            matches(key, true, |n, entry| {
+            let syllables: Vec<_> = (0..key.len())
+                .map(|i| kana::syllable(&key[i..], true))
+                .collect();
+            matches(&syllables, |n, entry| {
                 if entry.reading == "じてんしゃ" {
                     assert!(entry.surfaces.split('\t').any(|v| v == "自転車"));
                     assert!(key[..n].ends_with("ya") || key[..n].ends_with("ha"));

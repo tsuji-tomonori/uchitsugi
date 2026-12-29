@@ -2,6 +2,8 @@
 #![forbid(unsafe_code)]
 
 mod catalog;
+#[cfg(test)]
+mod compiler;
 mod convert;
 mod dictionary;
 mod japanese;
@@ -10,6 +12,7 @@ mod lexicon;
 mod protect;
 mod session;
 mod typo;
+#[cfg(test)]
 mod verbs;
 
 pub use japanese::{KanaKanji, Reading};
@@ -97,6 +100,6 @@ pub fn grapheme_boundaries(s: &str) -> Vec<usize> {
 
 /// Optional eager initialization for interactive hosts. Does not consume input.
 pub fn warm_up() {
-    std::sync::LazyLock::force(&dictionary::DICT);
+    kana::syllable("a", false);
     protect::warm_up();
 }

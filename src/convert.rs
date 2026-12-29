@@ -1,5 +1,6 @@
 use crate::{
-    dictionary::{short, Entry, Word, DICT},
+    catalog::short,
+    dictionary::{Entry, Word, DICT},
     kana, lexicon, protect, Kind, Options, Segment,
 };
 use std::ops::Range;
@@ -12,7 +13,7 @@ enum Edge<'a> {
     General(lexicon::Lexeme),
     Raw,
     Kana(&'static str),
-    Fix(&'a [String], bool),
+    Fix(&'a [&'a str], bool),
     Prefix,
 }
 
@@ -88,18 +89,33 @@ type Path = Vec<(usize, Edge<'static>)>;
 /// penalty per segment so a multi-word name beats a chain of shorter names.
 fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
     let n = keys.len();
+    // Each position is shared by the kana fallback and every reading
+    // starting before it. Only lowercase spellings can form general words.
+    let syllables: Vec<_> = (0..n)
+        .map(|i| kana::syllable(&lower[i..], commit))
+        .collect();
+    let lowercase: Vec<_> = if keys != lower {
+        (0..n).map(|i| kana::syllable(&keys[i..], commit)).collect()
+    } else {
+        vec![]
+    };
+    let general = if lowercase.is_empty() {
+        &syllables
+    } else {
+        &lowercase
+    };
     let mut best = vec![0i64; n + 1];
     let mut path = vec![(0, Edge::Raw); n];
     for i in (0..n).rev() {
         best[i] = best[i + 1];
         path[i] = (i + 1, Edge::Raw);
-        if let Some((len, kana)) = kana::syllable(&lower[i..], commit) {
+        if let Some((len, kana)) = syllables[i] {
             best[i] = best[i + len] + 3 * len as i64 - 1;
             path[i] = (i + len, Edge::Kana(kana));
         }
         // A complete word can span several kana or a short embedded
         // acronym. A curated exact match always has a smaller penalty.
-        lexicon::matches(&keys[i..], commit, |len, word| {
+        lexicon::matches(&general[i..], |len, word| {
             let end = i + len;
             // Longer readings tend to be compounds. Prefer them over two
             // fragments (会議室 versus 会議 + 質), while preserving the
@@ -157,7 +173,7 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 continue;
             }
             let (score, edge) = match &node.entry {
-                Some(Entry::Term(t)) if t == "Go" && &keys[i..end] != t && n > 2 => continue,
+                Some(Entry::Term(t)) if *t == "Go" && &keys[i..end] != *t && n > 2 => continue,
                 Some(Entry::Term(t)) => (12 * weight - 1, Edge::Term(t)),
                 Some(Entry::Brand(t)) => (12 * weight - 1, Edge::Brand(t)),
                 Some(Entry::Japanese(word)) if &lower[i..end] == "wa" => {
@@ -414,20 +430,29 @@ fn decode(
                 Edge::Fix(_, _) if !opts.fix => (Kind::Literal, vec![]),
                 Edge::Fix(terms, pending) if pending || terms.len() != 1 => {
                     let mut choices = vec![raw.to_owned()];
-                    choices.extend(terms.iter().cloned());
+                    choices.extend(terms.iter().copied().map(str::to_owned));
                     (Kind::Suggestion, choices)
                 }
-                Edge::Fix(terms, _) => (Kind::Correction, term_choices(&terms[0], raw, opts)),
+                Edge::Fix(terms, _) => (Kind::Correction, term_choices(terms[0], raw, opts)),
                 Edge::Term(term) => (Kind::Term, term_choices(term, raw, opts)),
                 Edge::Brand(display) => (Kind::Suggestion, vec![raw.to_owned(), display.into()]),
                 Edge::Japanese(word)
                     if word.technical && protect::english_word(&lower[start..end]) =>
                 {
                     let mut choices = vec![raw.to_owned()];
-                    choices.extend(word.choices.iter().filter(|v| *v != raw).cloned());
+                    choices.extend(
+                        word.choices
+                            .iter()
+                            .copied()
+                            .filter(|v| *v != raw)
+                            .map(str::to_owned),
+                    );
                     (Kind::Suggestion, choices)
                 }
-                Edge::Japanese(word) => (Kind::Japanese, word.choices.clone()),
+                Edge::Japanese(word) => (
+                    Kind::Japanese,
+                    word.choices.iter().copied().map(str::to_owned).collect(),
+                ),
                 Edge::General(word) => {
                     // A single short reading lacks grammatical context. Keep a
                     // phonetic first choice, with kanji available by selection.
@@ -471,7 +496,7 @@ fn decode(
             japanese |= matches!(kind, Kind::Japanese | Kind::Kana);
             let mut segment = Segment::new(base + start, raw, kind, choices);
             segment.reading = match edge {
-                Edge::Japanese(word) if !word.technical => Some(word.reading.as_str()),
+                Edge::Japanese(word) if !word.technical => Some(word.reading),
                 Edge::General(word) => Some(word.reading),
                 Edge::Kana(kana) => Some(kana),
                 _ => None,

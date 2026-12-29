@@ -3,6 +3,7 @@ use std::{collections::HashMap, sync::LazyLock};
 
 struct Table {
     lookup: HashMap<&'static str, &'static str>,
+    #[allow(dead_code)] // used by the build script and dictionary tests
     spellings: HashMap<&'static str, Vec<&'static str>>,
 }
 
@@ -25,6 +26,9 @@ static TABLE: LazyLock<Table> = LazyLock::new(|| {
 pub(crate) fn syllable(keys: &str, commit: bool) -> Option<(usize, &'static str)> {
     let bytes = keys.as_bytes();
     let first = *bytes.first()?;
+    if !first.is_ascii_lowercase() && first != b'-' {
+        return None;
+    }
     let next = bytes.get(1);
     if first == b'n' {
         if next == Some(&b'n') && bytes.get(2).is_some_and(|b| b"aiueoy".contains(b)) {
@@ -45,6 +49,7 @@ pub(crate) fn syllable(keys: &str, commit: bool) -> Option<(usize, &'static str)
 }
 
 /// Expand a dictionary reading once. Bound variation even for long foreign words.
+#[allow(dead_code)] // used by the build script and dictionary tests
 pub(crate) fn spellings(reading: &str) -> Vec<String> {
     if reading.is_ascii() {
         return vec![reading.to_owned()];
@@ -115,4 +120,18 @@ pub(crate) fn spellings(reading: &str) -> Vec<String> {
         geminate = false;
     }
     words
+}
+
+// Dense, ordered positions for the initial two kana of a general reading.
+// The long vowel sign sorts after the contiguous hiragana range.
+pub(crate) fn initial_pair(first: char, second: char) -> usize {
+    const LONG: usize = 'ゔ' as usize - 'ぁ' as usize + 1;
+    fn position(c: char) -> usize {
+        match c {
+            'ぁ'..='ゔ' => c as usize - 'ぁ' as usize,
+            'ー' => LONG,
+            _ => unreachable!("invalid kana in the built-in table"),
+        }
+    }
+    position(first) * (LONG + 1) + position(second)
 }
