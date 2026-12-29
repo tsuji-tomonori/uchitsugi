@@ -1,5 +1,6 @@
 #pragma once
-#include <windows.h>
+#include "profile.hpp"
+#include <cwchar>
 #include <msctf.h>
 #include <InputScope.h>
 #include <wrl/client.h>
@@ -15,6 +16,7 @@ using Microsoft::WRL::ComPtr;
 // Owned by a TSF text service, one instance per context. The service owns the
 // sink and routes OnCompositionTerminated here. No application text is read.
 class TsfComposition final {
+    friend class ScopeSession;
     friend class KeyEditSession;
     UchiSession *session_ = uchi_create();
     ComPtr<ITfContext> context_;
@@ -24,18 +26,35 @@ class TsfComposition final {
     bool active_ = false;
 
     static bool Ordinary(ITfContext *ctx, TfEditCookie cookie, ITfRange *range) {
+        // An old Win32 Edit control can omit InputScope. Only allow that
+        // fallback for the focused, non-password edit window itself.
+        bool plainEdit = false;
+        ComPtr<ITfContextView> view;
+        HWND hwnd = nullptr;
+        if (ctx->GetActiveView(&view) == S_OK && view && view->GetWnd(&hwnd) == S_OK && hwnd) {
+            wchar_t name[64]{};
+            if (GetClassNameW(hwnd, name, 64) && (!_wcsicmp(name, L"Edit") ||
+                    !_wcsicmp(name, L"RichEdit20W") || !_wcsicmp(name, L"RICHEDIT50W") ||
+                    !_wcsicmp(name, L"RichEditD2DPT"))) {
+                SetLastError(ERROR_SUCCESS);
+                const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+                if ((!style && GetLastError()) || (style & ES_PASSWORD)) return false;
+                plainEdit = hwnd == GetFocus();
+            }
+        }
         ComPtr<ITfReadOnlyProperty> property;
-        if (ctx->GetAppProperty(GUID_PROP_INPUTSCOPE, &property) != S_OK || !property)
-            return false;
+        const HRESULT queried = ctx->GetAppProperty(GUID_PROP_INPUTSCOPE, &property);
+        if (queried != S_OK || !property) return queried == S_FALSE && plainEdit;
         VARIANT value;
         VariantInit(&value);
         ComPtr<ITfInputScope> scopes;
-        if (property->GetValue(cookie, range, &value) == S_OK &&
-            value.vt == VT_UNKNOWN && value.punkVal) {
+        const HRESULT status = property->GetValue(cookie, range, &value);
+        const bool absent = SUCCEEDED(status) && value.vt == VT_EMPTY;
+        if (status == S_OK && value.vt == VT_UNKNOWN && value.punkVal) {
             value.punkVal->QueryInterface(IID_PPV_ARGS(&scopes));
         }
         VariantClear(&value);
-        if (!scopes) return false;
+        if (!scopes) return absent && plainEdit;
         InputScope *items = nullptr;
         UINT count = 0;
         bool ok = scopes->GetInputScopes(&items, &count) == S_OK && items && count;
@@ -75,6 +94,9 @@ public:
     TsfComposition(const TsfComposition &) = delete;
     TsfComposition &operator=(const TsfComposition &) = delete;
     ~TsfComposition() { uchi_destroy(session_); }
+
+    bool Matches(ITfContext *ctx) const { return ctx == context_.Get(); }
+    bool Composing() const { return marked_ != nullptr; }
 
     // Invoke in a write edit session for the OLD context before detaching.
     void Detach(TfEditCookie cookie) {
@@ -147,11 +169,36 @@ public:
         pending.accepted = true;
         // Never re-insert the same key if the host already applied SetText.
         LONG cursor = static_cast<LONG>(frame.action == UCHI_MARK ? frame.cursor : text.size());
-        if (!PlaceCaret(range.Get(), cookie, cursor)) Detach(cookie);
+        if (!marked_ || !PlaceCaret(range.Get(), cookie, cursor)) Detach(cookie);
         else if (frame.action != UCHI_MARK) End(cookie);
         return true;
     }
 };
+// Preflight with a read lock. Check again in the actual write edit session.
+class ScopeSession final : public Microsoft::WRL::RuntimeClass<
+        Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>, ITfEditSession> {
+    ComPtr<ITfContext> ctx_;
+public:
+    explicit ScopeSession(ITfContext *ctx) : ctx_(ctx) {}
+    HRESULT STDMETHODCALLTYPE DoEditSession(TfEditCookie cookie) override {
+        TF_SELECTION selection{};
+        ULONG fetched = 0;
+        if (ctx_->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched)
+                != S_OK || fetched != 1) return S_FALSE;
+        ComPtr<ITfRange> position;
+        position.Attach(selection.range);
+        BOOL collapsed = FALSE;
+        return position && position->IsEmpty(cookie, &collapsed) == S_OK && collapsed &&
+            TsfComposition::Ordinary(ctx_.Get(), cookie, position.Get()) ? S_OK : S_FALSE;
+    }
+    static bool Allowed(ITfContext *ctx, TfClientId id) {
+        auto edit = Microsoft::WRL::Make<ScopeSession>(ctx);
+        HRESULT result = E_FAIL;
+        return edit && ctx->RequestEditSession(id, edit.Get(), TF_ES_SYNC | TF_ES_READ, &result)
+                == S_OK && result == S_OK;
+    }
+};
+
 // Synchronous only. A service should call Request from its OnKeyDown after
 // ruling out shortcuts and sensitive/excluded input, never from OnTestKeyDown.
 class KeyEditSession final : public Microsoft::WRL::RuntimeClass<

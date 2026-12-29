@@ -1,0 +1,22 @@
+﻿打継 (Uchitsugi IME) 0.2.0  |  Windows x64 プレビュー
+
+日本語のキーボードを追加しておきます。インストール後は Windows + Space で
+「打継 (Uchitsugi)」を選びます。見つからない場合は開いている文書を保存して
+サインアウトし、再度サインイン後に日本語の言語オプションからキーボードを追加します。
+従来の Microsoft IME は残しておいてください。
+
+通常の文章欄で lambdades3nifairuwohozonsuru を空白なしで打ちます。
+「AWS LambdaでAmazon S3にファイルを保存する」と出たら Enter で確定します。
+Esc で取消、F6 で次候補、F7 で固定解除、F8 で誤字補正切替、
+F9 で短縮表示切替、F10 で原文表示切替です。
+
+一時停止は Windows + Space で元のキーボードへ戻します。
+取り外しは元のキーボードに戻し、開いている文書を保存してアプリを閉じてから
+設定 → アプリ → インストールされているアプリ → 打継 → アンインストール。
+アップデート前にも切り替えてください。DLL 使用中はサインアウトしてから試します。
+
+変換は端末内で行います。パスワード、コード、機密情報は標準の英数入力に戻してください。
+アプリが入力欄の種別を伝えない場合などに自動判定が働かないことがあります。
+
+Select Uchitsugi under Japanese with Windows + Space. Enter confirms, Esc cancels.
+Switch back with Windows + Space before updating or uninstalling via Settings > Apps.

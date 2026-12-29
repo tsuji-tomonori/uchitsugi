@@ -23,13 +23,21 @@ jobs:
           persist-credentials: false
       - run: cargo fetch --locked
       - run: cargo test --locked --offline --workspace --all-targets
-      - name: Check Windows TSF with MSVC
+      - name: Build TSF DLL, CLI and Inno Setup package
         if: runner.os == 'Windows'
         shell: cmd
-        run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS=%%i"
-          call "%VS%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
-          cl /nologo /std:c++17 /utf-8 /EHsc /W4 /Zs /Inative/include native/windows/check.cpp
+        run: call native\windows\build.cmd
+      - name: Install twice, load TSF profile and uninstall on the ephemeral VM
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./native/windows/test-install.ps1
+      - name: Upload Windows installer and checksum
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Uchitsugi-Windows-x64
+          path: dist/Uchitsugi-Setup-x64.exe*
+          if-no-files-found: error
       - name: Build InputMethodKit app
         if: runner.os == 'macOS'
         run: sh native/macos/build.sh

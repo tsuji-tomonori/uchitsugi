@@ -1,0 +1,37 @@
+﻿[Setup]
+AppId={{89ad8059-7066-43cb-8eb9-0e9036c5b73f}
+AppName=打継 (Uchitsugi IME)
+AppVersion=0.2.0
+AppPublisher=Uchitsugi
+AppSupportURL=https://github.com/tsuji-tomonori/uchitsugi
+DefaultDirName={autopf}\Uchitsugi
+DisableDirPage=yes
+UsePreviousAppDir=no
+DisableProgramGroupPage=yes
+PrivilegesRequired=admin
+ArchitecturesAllowed=x64os
+ArchitecturesInstallIn64BitMode=x64os
+MinVersion=10.0
+OutputDir=..\..\dist
+OutputBaseFilename=Uchitsugi-Setup-x64
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+CloseApplications=no
+RestartApplications=no
+UninstallDisplayName=打継 (Uchitsugi IME)
+InfoAfterFile=windows.txt
+
+[Languages]
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Files]
+Source: "..\..\target\windows\Uchitsugi.dll"; DestDir: "{app}"; Flags: regserver 64bit ignoreversion uninsrestartdelete
+Source: "..\..\target\x86_64-pc-windows-msvc\release\uchitsugi.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "windows.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\target\notices\*"; DestDir: "{app}\NOTICES"; Flags: ignoreversion
+
+[Icons]
+Name: "{commonprograms}\Uchitsugi\Uchitsugi IME"; Filename: "{app}\windows.txt"
+Name: "{commonprograms}\Uchitsugi\Uninstall Uchitsugi IME"; Filename: "{uninstallexe}"
