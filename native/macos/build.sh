@@ -1,14 +1,57 @@
 #!/bin/sh
-# Build a local test bundle, without installation or registration.
+# All build inputs must already be available. No system-wide installation here.
 set -eu
 cd "$(dirname "$0")/../.."
 test "$(uname -s)" = Darwin || { echo 'macOS SDK が必要です' >&2; exit 1; }
-cargo build --release --locked -p uchitsugi-native
-app=target/Uchitsugi.app/Contents
-mkdir -p "$app/MacOS"
-cp native/macos/Info.plist "$app/Info.plist"
-plutil -lint "$app/Info.plist"
-xcrun clang -fobjc-arc -Wall -Inative/include native/macos/Uchitsugi.m \
-  target/release/libuchitsugi_native.a -framework Cocoa -framework Carbon \
-  -framework InputMethodKit -framework Security -framework SystemConfiguration \
-  -o "$app/MacOS/Uchitsugi"
+export MACOSX_DEPLOYMENT_TARGET=13.0
+out=target/macos
+disk="$out/disk"
+setup="$disk/打継セットアップ.app"
+app="$setup/Contents/Helpers/Uchitsugi.app"
+# Only clean the generated staging folder (never ~/Library/Input Methods).
+rm -rf "$disk"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$setup/Contents/MacOS" \
+    "$setup/Contents/Resources" "$out/Uchitsugi.iconset" dist
+for triple in aarch64-apple-darwin x86_64-apple-darwin; do
+    cargo build --release --locked --offline --workspace --target "$triple"
+done
+for file in libuchitsugi_native.a uchitsugi; do
+    xcrun lipo -create "target/aarch64-apple-darwin/release/$file" \
+        "target/x86_64-apple-darwin/release/$file" -output "$out/$file"
+done
+python3 tools/notices.py
+xcrun clang -fobjc-arc -framework Cocoa native/macos/Icon.m -o "$out/icon"
+"$out/icon" "$out/Uchitsugi.iconset"
+iconutil -c icns "$out/Uchitsugi.iconset" -o "$out/Uchitsugi.icns"
+cp native/macos/Info.plist "$app/Contents/Info.plist"
+cp native/macos/Setup.plist "$setup/Contents/Info.plist"
+for bundle in "$app" "$setup"; do
+    plutil -lint "$bundle/Contents/Info.plist"
+    cp "$out/Uchitsugi.icns" "$bundle/Contents/Resources/"
+done
+cp -R target/notices "$app/Contents/Resources/NOTICES"
+cp native/macos/macOS.txt "$disk/使い方.txt"
+compile() {
+    xcrun clang -fobjc-arc -O2 -Wall -Inative/include "$@" -framework Cocoa -framework Carbon
+}
+ime() {
+    compile native/macos/Uchitsugi.m "$out/libuchitsugi_native.a" \
+      -framework InputMethodKit -framework Security -framework SystemConfiguration "$@"
+}
+ime -arch arm64 -arch x86_64 -o "$app/Contents/MacOS/Uchitsugi"
+compile -arch arm64 -arch x86_64 native/macos/Setup.m -o "$setup/Contents/MacOS/Setup"
+xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/Uchitsugi"
+xcrun lipo -verify_arch arm64 x86_64 "$setup/Contents/MacOS/Setup"
+for binary in "$out/uchitsugi" "$app" "$setup"; do
+    codesign --force --sign - "$binary"
+    codesign --verify --strict --deep "$binary"
+done
+ime -DUCHI_APP_TEST -o "$out/check-app"
+compile -DUCHI_SETUP_TEST native/macos/Setup.m -o "$out/check-setup"
+"$out/check-app"
+"$out/check-setup" "$app"
+# Scan a read-only disk image, then include its digest alongside it.
+dmg=Uchitsugi-macOS-universal.dmg
+hdiutil create -ov -volname 'Uchitsugi' -srcfolder "$disk" -fs HFS+ -format UDZO "dist/$dmg"
+hdiutil verify "dist/$dmg"
+(cd dist && shasum -a 256 "$dmg" >"$dmg.sha256")

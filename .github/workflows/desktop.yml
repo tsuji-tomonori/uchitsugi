@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   check:
@@ -38,9 +38,22 @@ jobs:
           name: Uchitsugi-Windows-x64
           path: dist/Uchitsugi-Setup-x64.exe*
           if-no-files-found: error
-      - name: Build InputMethodKit app
+      - name: Prepare Intel and Apple Silicon targets
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build universal InputMethodKit app and setup disk image
         if: runner.os == 'macOS'
         run: sh native/macos/build.sh
+      - name: Round-trip Input Sources on the ephemeral Mac
+        if: runner.os == 'macOS'
+        run: target/macos/check-setup "target/macos/disk/打継セットアップ.app/Contents/Helpers/Uchitsugi.app" --hosted-runner
+      - name: Upload macOS disk image and checksum
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Uchitsugi-macOS-universal
+          path: dist/Uchitsugi-macOS-universal.dmg*
+          if-no-files-found: error
       - name: Exercise engine without sockets or file I/O
         if: runner.os == 'Linux'
         run: cargo run --locked --offline --release --example offline

@@ -1,31 +1,30 @@
-// InputMethodKit prototype. Conversion and state transitions live in Rust.
+// One marked range per InputMethodKit client. Conversion and state transitions live in Rust.
 #import <Cocoa/Cocoa.h>
 #import <Carbon/Carbon.h>
 #import <InputMethodKit/InputMethodKit.h>
 #include "uchitsugi.h"
 
-@interface UchitsugiController : IMKInputController
+@interface Composition : NSObject
+- (void)reset;
+- (void)commitComposition:(id)sender;
+- (BOOL)handleEvent:(NSEvent *)event client:(id)sender;
 @end
 
-@implementation UchitsugiController {
+@implementation Composition {
     UchiSession *_session;
     BOOL _active;
     BOOL _marked;
     BOOL _editing;
 }
 
-- (instancetype)initWithServer:(IMKServer *)server delegate:(id)delegate client:(id)client {
-    self = [super initWithServer:server delegate:delegate client:client];
+- (instancetype)init {
+    self = [super init];
     if (self) _session = uchi_create();
     return self;
 }
 
 - (void)dealloc {
     uchi_destroy(_session);
-}
-
-- (NSUInteger)recognizedEvents:(id)sender {
-    return NSEventMaskKeyDown;
 }
 
 - (void)reset {
@@ -39,7 +38,8 @@
     NSString *app = [client bundleIdentifier];
     if (!app.length) return NO;
     NSArray *excluded = [NSBundle.mainBundle objectForInfoDictionaryKey:@"UchitsugiExcludedApps"];
-    return ![excluded containsObject:app];
+    NSArray *custom = [NSUserDefaults.standardUserDefaults arrayForKey:@"ExcludedApps"];
+    return ![excluded containsObject:app] && ![custom containsObject:app];
 }
 
 - (BOOL)sendKey:(uint32_t)key client:(id<IMKTextInput>)client {
@@ -71,6 +71,9 @@
                 break;
         }
         applied = YES;
+    } @catch (NSException *exception) {
+        // The client may disappear while handling an event. Do not log its data.
+        [self reset];
     } @finally {
         uchi_resolve(_session, frame.ticket, applied);
         _editing = NO;
@@ -80,14 +83,8 @@
 
 - (void)commitComposition:(id)sender {
     if (!_marked || _editing) return;
-    if ([self canCompose:sender]) [self sendKey:UCHI_ENTER client:sender];
+    if ([self canCompose:sender] && [sender hasMarkedText]) [self sendKey:UCHI_ENTER client:sender];
     else [self reset];
-}
-
-- (void)deactivateServer:(id)sender {
-    [self commitComposition:sender];
-    [self reset];
-    [super deactivateServer:sender];
 }
 
 - (BOOL)handleEvent:(NSEvent *)event client:(id)sender {
@@ -103,13 +100,21 @@
         return NO;
     }
     // Do not take over an existing selection or a mark created by another input source.
-    if (!_marked && ([sender hasMarkedText] || [sender selectedRange].length)) return NO;
-    if (_marked && ![sender hasMarkedText]) [self reset];
+    BOOL hasMark = [sender hasMarkedText];
+    if (_marked && !hasMark) [self reset];
+    if (!_marked && (hasMark || [sender selectedRange].length)) return NO;
     NSString *characters = event.characters;
-    if (characters.length != 1) return NO;
+    if (characters.length != 1) {
+        [self commitComposition:sender];
+        return NO;
+    }
     uint32_t key = [characters characterAtIndex:0];
     if (key < 32 || key > 126) {
-        if (event.modifierFlags & NSEventModifierFlagShift) return NO;
+        if (!_marked) return NO;
+        if (event.modifierFlags & NSEventModifierFlagShift) {
+            [self commitComposition:sender];
+            return NO;
+        }
         switch (key) {
             case NSCarriageReturnCharacter: case NSEnterCharacter: key = UCHI_ENTER; break;
             case 27: key = UCHI_ESCAPE; break;
@@ -124,22 +129,64 @@
             case NSF8FunctionKey: key = UCHI_FIX; break;
             case NSF9FunctionKey: key = UCHI_SHORT; break;
             case NSF10FunctionKey: key = UCHI_RAW; break;
-            default: return NO;
+            default: [self commitComposition:sender]; return NO;
         }
     }
     return [self sendKey:key client:sender];
 }
 @end
 
+@interface UchitsugiController : IMKInputController
+@end
+
+@implementation UchitsugiController {
+    Composition *_composition;
+}
+
+- (instancetype)initWithServer:(IMKServer *)server delegate:(id)delegate client:(id)client {
+    self = [super initWithServer:server delegate:delegate client:client];
+    if (self) _composition = [[Composition alloc] init];
+    return self;
+}
+
+- (NSUInteger)recognizedEvents:(id)sender {
+    return NSEventMaskKeyDown;
+}
+
+- (void)commitComposition:(id)sender {
+    @try { [_composition commitComposition:sender]; }
+    @catch (NSException *exception) { [_composition reset]; }
+}
+
+- (void)deactivateServer:(id)sender {
+    [self commitComposition:sender];
+    [_composition reset];
+    [super deactivateServer:sender];
+}
+
+- (BOOL)handleEvent:(NSEvent *)event client:(id)sender {
+    @try { return [_composition handleEvent:event client:sender]; }
+    @catch (NSException *exception) { [_composition reset]; return NO; }
+}
+@end
+
+#ifdef UCHI_APP_TEST
+#include "AppTest.inc"
+#endif
+
 int main(void) {
     @autoreleasepool {
         [NSApplication sharedApplication];
+#ifdef UCHI_APP_TEST
+        return TestComposition();
+#else
         NSBundle *bundle = NSBundle.mainBundle;
         NSString *name = [bundle objectForInfoDictionaryKey:@"InputMethodConnectionName"];
         __attribute__((objc_precise_lifetime)) IMKServer *server =
             [[IMKServer alloc] initWithName:name bundleIdentifier:bundle.bundleIdentifier];
         if (!server) return 1;
         [NSApp run];
+#endif
     }
     return 0;
 }

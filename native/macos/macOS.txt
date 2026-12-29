@@ -1,0 +1,20 @@
+打継 (Uchitsugi IME) 0.2.0  |  macOS 13 以降のプレビュー
+
+1. 「打継セットアップ」を開き「インストール・更新」を選びます。
+2. メニューバーの入力メニューで「打継」を選びます。見つからないときはログインし直し、
+   システム設定 → キーボード → テキスト入力 → 編集 → ＋ → 日本語 から追加します。
+3. テキストエディットで lambdades3nifairuwohozonsuru と打ち、
+   「AWS LambdaでAmazon S3にファイルを保存する」と表示されたら Enter で確定します。
+   Esc で取消、F6 で次候補、F7 で固定解除、F8 で補正切替、F9 で短縮切替、
+   F10 で原文切替です。キーボードにより fn を併用します。
+4. 一時停止は入力メニューから元の入力ソースに戻します。
+   無効化・削除は入力中の文を確定して別の入力ソースに戻し、このセットアップを開き直します。
+   「無効にする」で一覧から外せます。「アンインストール」で配置したアプリも消去します。
+
+変換は端末内で行います。パスワード、コード、機密情報は標準の英数入力に戻してください。
+アプリが入力欄の種別を伝えない場合などに自動判定が働かないことがあります。
+この試験版は開発者 ID による署名・公証前です。配布元と内容を確認できない場合は開かないでください。
+
+Run the setup app and choose the first button to install or update. Select 打継 from the
+input menu. Switch back to your usual input source before disabling (second button)
+or uninstalling (third button) with the same setup app.

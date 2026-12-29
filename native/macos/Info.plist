@@ -7,19 +7,27 @@
     <key>CFBundleDevelopmentRegion</key><string>ja</string>
     <key>CFBundleExecutable</key><string>Uchitsugi</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>0.2.0</string>
+    <key>CFBundleIconFile</key><string>Uchitsugi.icns</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>LSUIElement</key><true/>
+    <key>tsInputMethodIconFileKey</key><string>Uchitsugi.icns</string>
     <key>LSBackgroundOnly</key><true/>
     <key>InputMethodConnectionName</key><string>local.uchitsugi.inputmethod.Uchitsugi_Connection</string>
     <key>InputMethodServerControllerClass</key><string>UchitsugiController</string>
     <key>TISInputSourceID</key><string>local.uchitsugi.inputmethod.Uchitsugi</string>
     <key>TISIntendedLanguage</key><string>ja</string>
     <key>tsInputMethodCharacterRepertoireKey</key>
-    <array><string>Jpan</string><string>Latn</string></array>
+    <array><string>Hira</string><string>Kana</string><string>Hani</string><string>Latn</string></array>
     <key>UchitsugiExcludedApps</key>
     <array>
         <string>com.apple.Terminal</string>
         <string>com.googlecode.iterm2</string>
         <string>com.mitchellh.ghostty</string>
+        <string>org.alacritty</string>
+        <string>com.github.wez.wezterm</string>
+        <string>net.kovidgoyal.kitty</string>
     </array>
 </dict></plist>
