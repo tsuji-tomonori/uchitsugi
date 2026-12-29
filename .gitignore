@@ -1,0 +1,12 @@
+/target/
+__pycache__/
+*.pyc
+.DS_Store
+/private/
+/uchitsugi-ime-phase1-offline.zip
+/uchitsugi-ime-starter.zip
+/uchitsugi-ime-*-offline.zip
+/*:Zone.Identifier
+/dist/
+/vendor/
+*.class
