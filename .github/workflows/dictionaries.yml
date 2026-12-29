@@ -7,6 +7,7 @@ on:
       - data/cs-doc.tsv
       - data/mozc/**
       - examples/mozc_probe.rs
+      - tests/japanese.tsv
       - tools/check_cs_doc.py
       - tools/mozc_lexicon.py
   workflow_dispatch:
@@ -54,5 +55,10 @@ jobs:
       - name: Build the upstream converter with its OSS data
         working-directory: target/upstream/mozc/src
         run: bazelisk build --config release_build --jobs=4 //converter:converter_main
-      - name: Check a synthetic reading through converter_main
-        run: timeout 30s target/debug/examples/mozc_probe "$PWD/target/upstream/mozc/src/bazel-bin/converter/converter_main"
+      - name: Check one synthetic conversion and compare 40 sentences
+        working-directory: target/upstream/mozc/src
+        run: |
+          test -r data/dictionary_oss/id.def
+          test -s bazel-bin/data_manager/oss/mozc.data
+          timeout 120s "$GITHUB_WORKSPACE/target/debug/examples/mozc_probe" --compare \
+            "$PWD/bazel-bin/converter/converter_main" "$PWD/bazel-bin/data_manager/oss/mozc.data"

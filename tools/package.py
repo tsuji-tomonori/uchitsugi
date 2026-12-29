@@ -42,7 +42,7 @@ src/catalog.rs src/compiler.rs src/convert.rs src/dictionary.rs src/japanese.rs 
 src/lexicon.rs src/lib.rs src/main.rs src/protect.rs src/session.rs src/typo.rs src/verbs.rs
 tests/README.md tests/ScreenLatency.java tests/ScreenTest.java tests/additional.tsv
 tests/baseline.mjs tests/cases.json tests/cases.rs tests/cli.rs tests/composition.rs
-tests/editing.rs tests/glossary.rs tests/guards.rs tests/native.cpp tests/offline_hosts.c
+tests/editing.rs tests/glossary.rs tests/guards.rs tests/japanese.tsv tests/native.cpp tests/offline_hosts.c
 tests/starter.sha256 tests/terminal.py tests/validation.tsv tests/workday.rs
 tests/workday.tsv
 tools/Uchitsugi.java tools/check_cs_doc.py tools/live.py tools/mozc_lexicon.py

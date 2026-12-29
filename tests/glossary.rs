@@ -13,6 +13,7 @@ fn convert(input: &str) -> String {
 #[test]
 fn course_vocabulary_in_prose() {
     for (input, expected) in [
+        ("chuumonkakuninai", "注文確認AI"),
         ("handoutainokairo", "半導体の回路"),
         ("2shinsuuto16shinsuu", "2進数と16進数"),
         ("chuushoukoubungiwotsukuru.", "抽象構文木を作る。"),
@@ -27,6 +28,9 @@ fn course_vocabulary_in_prose() {
         ("koubaikoukahou", "勾配降下法"),
         ("domukoushin", "DOM更新"),
         ("kakansokusei", "可観測性"),
+        ("kankyoukouchiku", "環境構築"),
+        ("WindowsdeWSL2wotsukau", "WindowsでWSL 2を使う"),
+        ("hyoujunshiyou", "標準仕様"),
         ("bunsanshisutemunosekkei", "分散システムの設計"),
     ] {
         assert_eq!(convert(input), expected, "{input}");
@@ -57,6 +61,8 @@ fn identifiers_and_case_sensitive_terms_keep_their_spelling() {
         "type",
         "len",
         "AS_PATH",
+        "path",
+        "PATH",
         "trace_id",
         "trace_id_value",
         "x.trace_id",

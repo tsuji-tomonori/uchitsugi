@@ -1,4 +1,4 @@
-//! One fixed, synthetic reading for Mozc's test-only converter_main.
+//! Fixed synthetic readings for Mozc's test-only converter_main.
 //! This example is never invoked by the engine, the CLI or the desktop hosts.
 use std::{
     env, fs,
@@ -34,13 +34,30 @@ fn first_candidates(output: &str, kana: &str) -> Option<String> {
 impl Mozc {
     fn probe(&self, kana: &str) -> io::Result<Option<String>> {
         let mut program = Command::new(&self.executable);
+        if let Some(path) = &self.data {
+            program.arg(format!("--engine_data_path={}", path.display()));
+        } else {
+            // The pinned converter resolves both paths from its working
+            // directory, even if launched by absolute path. Bazel normally
+            // places them under converter_main.runfiles/_main/.
+            let mut runfiles = self.executable.as_os_str().to_owned();
+            runfiles.push(".runfiles");
+            if let Ok(entries) = fs::read_dir(runfiles) {
+                for root in entries.flatten().map(|item| item.path()) {
+                    if root.join("data_manager/oss/mozc.data").is_file()
+                        && root.join("data/dictionary_oss/id.def").is_file()
+                    {
+                        program = Command::new(self.executable.canonicalize()?);
+                        program.current_dir(root);
+                        break;
+                    }
+                }
+            }
+        }
         program
             .arg("--engine_name=oss")
             .arg("--max_candidates_to_show=1")
             .arg(format!("--user_profile_dir={}", self.profile.display()));
-        if let Some(path) = &self.data {
-            program.arg(format!("--engine_data_path={}", path.display()));
-        }
         let mut child = program
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -48,7 +65,10 @@ impl Mozc {
         writeln!(child.stdin.take().unwrap(), "startconversion {kana}")?;
         let result = child.wait_with_output()?;
         if !result.status.success() {
-            return Err(io::Error::other("Mozc が異常終了しました"));
+            return Err(io::Error::other(format!(
+                "Mozc が異常終了しました ({})",
+                result.status
+            )));
         }
         Ok(first_candidates(
             &String::from_utf8_lossy(&result.stdout),
@@ -69,6 +89,63 @@ impl KanaKanji for Mozc {
     }
 }
 
+// Only fixed public test cases ever reach the external debug program. The IME
+// does not link this module. A fresh process prevents cross-sentence history.
+fn compare(mozc: Option<&Mozc>) -> io::Result<()> {
+    let mut groups = std::collections::BTreeMap::<&str, [usize; 3]>::new();
+    let mut ids = std::collections::HashSet::new();
+    for row in include_str!("../tests/japanese.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let columns: Vec<_> = row.split('\t').collect();
+        let [id, keys, kana, expected] = columns[..] else {
+            panic!("比較データは4列で指定してください");
+        };
+        assert!(ids.insert(id));
+        let group = id.split_once('-').unwrap().0;
+        let mut session = Session::default();
+        for k in keys.chars() {
+            let reply = session.key(k);
+            assert!(reply.handled && reply.commit.is_none(), "{id}");
+        }
+        let ours = session.key("Enter").commit.unwrap();
+        let reference = if let Some(converter) = mozc {
+            Some(
+                converter
+                    .probe(kana)?
+                    .ok_or_else(|| io::Error::other(format!("{id} Mozc の応答を検証できません")))?,
+            )
+        } else {
+            None
+        };
+        let hit = ours == expected;
+        let same = reference.as_deref() == Some(expected);
+        if !hit || (reference.is_some() && !same) {
+            println!(
+                "{id} 期待値 {expected} ／ 打継 {ours} ／ Mozc {}",
+                reference.as_deref().unwrap_or("未実施")
+            );
+        }
+        for label in [group, "合計"] {
+            let counts = groups.entry(label).or_default();
+            counts[0] += usize::from(hit);
+            counts[1] += usize::from(same);
+            counts[2] += 1;
+        }
+    }
+    assert_eq!(ids.len(), 40);
+    for (label, [ours, upstream, total]) in groups {
+        let score = if mozc.is_some() {
+            format!("{upstream}/{total}")
+        } else {
+            "未実施".to_string()
+        };
+        println!("{label} 第1候補の完全一致 打継 {ours}/{total} ／ Mozc {score}");
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let mut s = Session::default();
     for c in "kyouhaiitenkidesu.".chars() {
@@ -83,7 +160,12 @@ fn main() -> ExitCode {
         span.kana,
         s.state().preedit
     );
-    let mut args = env::args_os().skip(1);
+    let mut args = env::args_os().skip(1).peekable();
+    let comparing = args.next_if(|s| s == "--compare").is_some();
+    if comparing && args.peek().is_none() {
+        compare(None).unwrap();
+        return ExitCode::SUCCESS;
+    }
     let mozc = Mozc {
         executable: args
             .next()
@@ -97,8 +179,17 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     let result = mozc.convert(&span.kana);
+    let comparison = if comparing && result.is_some() {
+        compare(Some(&mozc))
+    } else {
+        Ok(())
+    };
     if let Err(err) = fs::remove_dir_all(&mozc.profile) {
         eprintln!("合成例用の一時プロファイルを削除できません ({err})");
+        return ExitCode::FAILURE;
+    }
+    if let Err(err) = comparison {
+        eprintln!("比較失敗 {err}");
         return ExitCode::FAILURE;
     }
     if let Some(result) = result {

@@ -135,3 +135,21 @@ pub(crate) fn initial_pair(first: char, second: char) -> usize {
     }
     position(first) * (LONG + 1) + position(second)
 }
+
+#[test]
+fn evaluation_uses_the_same_reading_for_both_engines() {
+    for row in include_str!("../tests/japanese.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        let mut keys = fields[1];
+        let mut kana = String::new();
+        while !keys.is_empty() {
+            let (n, mora) = syllable(keys, true).unwrap_or_else(|| panic!("{} {keys}", fields[0]));
+            kana.push_str(mora);
+            keys = &keys[n..];
+        }
+        assert_eq!(kana, fields[2], "{}", fields[0]);
+    }
+}

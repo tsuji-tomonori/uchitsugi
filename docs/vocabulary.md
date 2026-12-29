@@ -15,22 +15,26 @@
 | oci | 43 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
 | azure | 61 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
 
+- 追加したクラウド・規格の全表記に読みを付けています。`ajyu-rumashinra-ningu` は Azure Machine Learning、`o-shi-aifairusutore-ji` は OCI File Storage です。
 - `ECS`、`EKS`、`ECR` は初期仕様どおり、それぞれに対応する Amazon 表記へ展開します。大文字の `GKE`、`AKS`、`OKE` などはそのままにして正式名を候補に残します。短い略称には誤打での置換を適用しません。
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
 - [改称・関連表記](../data/renames.tsv) は入力した旧名を残し、別の表記も候補に加えます。対応は [Amazon WorkSpaces Applications](https://aws.amazon.com/workspaces/applications/)、[AWS Quick Sight](https://aws.amazon.com/quick/quicksight/)、[AWS Quick の変更履歴](https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html)、[Google の名称変更](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en)、[Cloud Run functions](https://cloud.google.com/functions/docs/concepts/version-comparison)、[Oracle Autonomous AI Database](https://www.oracle.com/autonomous-database/)、[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/new-name) を参照しています。機能・世代・契約が同じという判断は行いません。
 
 ## 情報工学
 
-[cs-doc の固定版](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) から第1〜9章の本文ファイルと用語ファイル、計18ファイルにある用語の見出しを採用しました。重複を除いた [925見出しと章番号・読み](../data/cs-doc.tsv) を収録しています。見出し指定のない本文中の全単語は対象外です。[関連用語607件](../data/related.tsv) は分野別に独自に追加した表記と読みで、章番号は参照分野です。文や説明の転記はありません。
+[cs-doc の固定版](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) から序章・第1〜9章・付録の本文と用語ファイル、計23ファイルにある用語の見出しを採用しました。重複を除いた [958見出しと章番号・読み](../data/cs-doc.tsv) を収録しています。見出し指定のない本文中の全単語は対象外です。[関連用語607件](../data/related.tsv) は分野別に独自に追加した表記と読みで、章番号は参照分野です。文や説明の転記はありません。
 
 | 打鍵 | 候補・表示 |
 |---|---|
+| `chuumonkakuninai` | 注文確認AI |
 | `2shinsuuto16shinsuu` | 2進数と16進数 |
 | `chuushoukoubungiwotsukuru.` | 抽象構文木を作る。 |
 | `habayuusenntannsaku` | 幅優先探索 |
 | `fukusouseigyo` | 輻輳制御 |
 | `koubaikoukahou` | 勾配降下法 |
 | `kakansokusei` | 可観測性 |
+| `kankyoukouchiku` | 環境構築 |
+| `hyoujunshiyou` | 標準仕様 |
 
 ローカルの cs-doc チェックアウトと照合するには `python3 tools/check_cs_doc.py /path/to/cs-doc` を実行します。見出し・章の差分があれば終了コード1と差分を返します。更新で増えた見出しには読みを追加し、消えた用語を関連語として残すかを判断します。読みは打継用に付けたもので、同音語は候補選択が必要なことがあります。単独の `AS`、`as`、`AND`、`and`、`Key`、`value` などは大文字小文字を保ちます。
 
@@ -47,7 +51,7 @@
 | w3c、whatwg、ecma | [W3C](https://www.w3.org/TR/)、[WCAG 2.2](https://www.w3.org/TR/WCAG22/)、[WHATWG](https://spec.whatwg.org/)、[ECMA-262](https://ecma-international.org/publications-and-standards/standards/ecma-262/) |
 | oasis、oidf、openapi | [OASIS](https://www.oasis-open.org/standards/)、[OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)、[OpenAPI Specification](https://spec.openapis.org/oas/) |
 
-`iso27001` → ISO/IEC 27001、`iso27001:2013` → ISO/IEC 27001:2013、`rfc9110woyomu` → RFC 9110を読む、`ieee80211ax` → IEEE 802.11ax。未登録の `iso27001:2099`、`rfc999999`、ファイルパス `HTTP/3/test` は保持します。
+`iso27001` → ISO/IEC 27001、`iso27001:2013` → ISO/IEC 27001:2013、`rfc9110woyomu` → RFC 9110を読む、`ieee80211ax` → IEEE 802.11ax。`aiesuo-aii-shi-27001wotsukau` で「ISO/IEC 27001を使う」、`a-ruefushi-9110woyomu` で「RFC 9110を読む」にも変換できます。未登録の `iso27001:2099`、`rfc999999`、ファイルパス `HTTP/3/test` は保持します。
 
 ## 一般語
 

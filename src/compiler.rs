@@ -236,6 +236,7 @@ fn case_sensitive(name: &str) -> bool {
         "AI" | "OR"
             | "Low"
             | "High"
+            | "PATH"
             | "Key"
             | "Value"
             | "Query"
@@ -673,7 +674,7 @@ mod tests {
 
     #[test]
     fn cs_doc_coverage() {
-        glossary_coverage("cs-doc", include_str!("../data/cs-doc.tsv"), 925);
+        glossary_coverage("cs-doc", include_str!("../data/cs-doc.tsv"), 958);
     }
 
     #[test]

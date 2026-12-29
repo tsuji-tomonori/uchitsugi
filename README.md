@@ -35,7 +35,7 @@ iso27001noninshouwoshutokusuru.  → ISO/IEC 27001の認証を取得する。
 ## 用語の範囲
 
 - AWS、Google Cloud、Oracle Cloud Infrastructure（OCI）、Microsoft Azure の製品名・略称・旧名。例えば `ECS`、`EKS`、`ECR` は別々に扱い、`AWS CloudFront` のブランドの変更は候補選択に委ねます。
-- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の第1〜9章から重複を除いた925見出し、関連用語607件、規格番号やプロトコルなど244表記。未登録の規格番号や版は推測しません。
+- [cs-doc](https://github.com/tsuji-tomonori/cs-doc/tree/29ef1cb879fbea69dbc4bf06d0e786517d7b708a) の序章・第1〜9章・付録から重複を除いた958見出し、関連用語607件、規格番号やプロトコルなど244表記。未登録の規格番号や版は推測しません。
 - 一般語には手作業の読み・活用に加え、[Mozc 公開辞書](https://github.com/google/mozc/tree/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss) から選んだ32,699の読みを収録しました。[出典と更新方法](docs/vocabulary.md) と [辞書の利用条件](data/mozc/LICENSE) を参照してください。
 
 ## OS に登録せずに試す
