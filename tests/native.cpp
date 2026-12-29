@@ -12,9 +12,21 @@ static std::u16string apply(UchiSession *session, uint32_t key, UchiAction actio
     }
     std::u16string text;
     if (frame.length) text.assign(frame.text, frame.text + frame.length);
+    const uint16_t *candidate = nullptr;
+    assert(!uchi_candidate(session, frame.ticket + 1, 0, &candidate) && !candidate);
+    assert(!uchi_candidate(session, frame.ticket, SIZE_MAX, &candidate) && !candidate);
+    if (key == UCHI_NEXT) {
+        size_t length = uchi_candidate(session, frame.ticket, 0, &candidate);
+        assert(length && std::u16string(candidate, candidate + length) == text);
+        length = uchi_candidate(session, frame.ticket, 1, &candidate);
+        assert(length && std::u16string(candidate, candidate + length) != text);
+    } else {
+        assert(!uchi_candidate(session, frame.ticket, 0, &candidate) && !candidate);
+    }
     assert(!uchi_resolve(session, frame.ticket + 1, 1));
     assert(uchi_resolve(session, frame.ticket, accept));
     assert(!uchi_resolve(session, frame.ticket, 1));
+    assert(!uchi_candidate(session, frame.ticket, 0, &candidate) && !candidate);
     return text;
 }
 
@@ -26,6 +38,7 @@ int main() {
     for (auto key : std::string("lambd")) apply(s, key, UCHI_MARK);
     assert(apply(s, 'a', UCHI_MARK, false) == u"AWS Lambda");
     assert(apply(s, 'a', UCHI_MARK) == u"AWS Lambda");
+    assert(apply(s, UCHI_NEXT, UCHI_MARK, false) == u"Lambda");
     assert(apply(s, UCHI_NEXT, UCHI_MARK) == u"Lambda");
     assert(apply(s, UCHI_NEXT, UCHI_MARK) == u"lambda");
     assert(apply(s, UCHI_UNLOCK, UCHI_MARK) == u"AWS Lambda");
@@ -50,5 +63,14 @@ int main() {
     assert(apply(s, UCHI_ENTER, UCHI_COMMIT) == u"Amazon DynamoDB");
     apply(s, 'x', UCHI_MARK);
     apply(s, UCHI_ESCAPE, UCHI_CANCEL);
+    for (auto c : std::string("lambda")) apply(s, c, UCHI_MARK);
+    assert(uchi_prepare(s, UCHI_NEXT, &frame));
+    const uint16_t *choice = nullptr;
+    assert(uchi_candidate(s, frame.ticket, 1, &choice) && choice);
+    uchi_focus(s, 0);
+    assert(!uchi_candidate(s, frame.ticket, 0, &choice) && !choice);
+    assert(!uchi_candidate(nullptr, frame.ticket, 0, &choice));
+    assert(!uchi_candidate(s, frame.ticket, 0, nullptr));
+    assert(!uchi_resolve(s, frame.ticket, 1));
     uchi_destroy(s);
 }

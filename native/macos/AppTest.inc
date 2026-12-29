@@ -1,9 +1,16 @@
 // Uses a real AppKit text view. Send synthetic keys directly, no global key events.
 @interface TestView : NSTextView
 @property(copy) NSString *appID;
+@property BOOL noGeometry;
 @end
 @implementation TestView
 - (NSString *)bundleIdentifier { return self.appID; }
+- (NSDictionary *)attributesForCharacterIndex:(NSUInteger)index lineHeightRectangle:(NSRect *)rect {
+    if (self.noGeometry) [NSException raise:NSInvalidArgumentException format:@"No view"];
+    NSRect screen = NSScreen.screens.firstObject.visibleFrame;
+    *rect = NSMakeRect(NSMaxX(screen) - 30, NSMinY(screen) + 14, 1, 18);
+    return @{};
+}
 // IMKTextInput uses selectionRange: where NSTextInputClient uses selectedRange:.
 // The actual IMK client does this forwarding across the process boundary.
 - (void)setMarkedText:(id)text selectionRange:(NSRange)selection replacementRange:(NSRange)range {
@@ -90,7 +97,18 @@ static int TestComposition(void) {
     VERIFY(Type(engine, view, 27, 0));
     for (const char *key = "lambda"; *key; ++key) VERIFY(Type(engine, view, *key, 0));
     VERIFY(Type(engine, view, NSF6FunctionKey, 0) && [view.string isEqualToString:@"🙂Lambda後"]);
-    VERIFY(Type(engine, view, NSF6FunctionKey, 0) && [view.string isEqualToString:@"🙂lambda後"]);
+    @autoreleasepool {
+        NSPanel *panel = [engine candidatePanel];
+        VERIFY(panel && panel.visible && !panel.keyWindow && panel.ignoresMouseEvents);
+        VERIFY(NSContainsRect(NSScreen.screens.firstObject.visibleFrame, panel.frame));
+        NSTextField *selected = (NSTextField *)panel.contentView.subviews.firstObject;
+        VERIFY([selected.stringValue isEqual:@"Lambda"] && panel.contentView.subviews.count == 4);
+        view.noGeometry = YES;
+        VERIFY(Type(engine, view, NSF6FunctionKey, 0) && [view.string isEqualToString:@"🙂lambda後"]);
+        VERIFY(!panel.visible && ![engine candidatePanel]);
+        view.noGeometry = NO;
+    }
+    puts("AppKit candidate guide, screen bounds and missing caret geometry passed");
     VERIFY(Type(engine, view, 'd', 0) && Type(engine, view, 'e', 0));
     VERIFY([view.string isEqualToString:@"🙂lambdaで後"]);
     VERIFY(Type(engine, view, NSF7FunctionKey, 0));
@@ -104,6 +122,7 @@ static int TestComposition(void) {
     VERIFY([view.string isEqualToString:@"🙂lambdade後"]);
     VERIFY(Type(engine, view, NSF10FunctionKey, 0));
     VERIFY(Type(engine, view, 13, 0));
+    VERIFY(![engine candidatePanel]);
     VERIFY(!view.hasMarkedText && [view.string isEqualToString:@"🙂AWS Lambdaで後"]);
     VERIFY(!Type(engine, view, 13, 0));
     VERIFY(Type(engine, view, 'x', 0));

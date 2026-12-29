@@ -20,7 +20,8 @@ pub struct UchiFrame {
 
 struct Pending {
     next: Session,
-    text: Vec<u16>,
+    _text: Vec<u16>, // owns the UTF-16 buffer borrowed by UchiFrame
+    candidates: Vec<Vec<u16>>,
 }
 
 #[derive(Default)]
@@ -88,6 +89,12 @@ impl UchiSession {
             return None;
         }
         let command = event(&self.live, key)?;
+        // Only an explicit candidate key can request a menu. The key offset
+        // stays stable when pinning a segment changes its neighbours.
+        let selected = match &command {
+            Event::Choose { segment, .. } => Some(self.live.state().segments[*segment].start),
+            _ => None,
+        };
         let mut next = self.live.clone();
         let Reply {
             handled,
@@ -122,7 +129,25 @@ impl UchiSession {
             anchor,
             cursor,
         };
-        self.pending = Some(Pending { next, text });
+        let candidates = selected
+            .and_then(|start| {
+                state
+                    .segments
+                    .iter()
+                    .find(|part| part.start == start && part.locked)
+            })
+            .map(|part| {
+                part.choices
+                    .iter()
+                    .map(|item| item.encode_utf16().collect())
+                    .collect()
+            })
+            .unwrap_or_default();
+        self.pending = Some(Pending {
+            next,
+            _text: text,
+            candidates,
+        });
         Some(frame)
     }
 }
@@ -202,6 +227,39 @@ pub unsafe extern "C" fn uchi_prepare(
 }
 
 /// # Safety
+/// The session is null or live and immutably borrowed. An output pointer
+/// must be writable and independent of the session. The returned UTF-16
+/// view expires with the frame. Only the requested segment is exposed.
+#[no_mangle]
+pub unsafe extern "C" fn uchi_candidate(
+    session: *const UchiSession,
+    ticket: u64,
+    index: usize,
+    out: *mut *const u16,
+) -> usize {
+    if out.is_null() {
+        return 0;
+    }
+    // SAFETY: out is a valid caller-owned pointer. No Rust-owned vector is modified.
+    unsafe { out.write(ptr::null()) };
+    // SAFETY: an active handle is borrowed for this call only.
+    let Some(s) = (unsafe { session.as_ref() }) else {
+        return 0;
+    };
+    let Some(choice) = s
+        .pending
+        .as_ref()
+        .filter(|_| s.enabled && s.ticket == ticket)
+        .and_then(|pending| pending.candidates.get(index))
+    else {
+        return 0;
+    };
+    // SAFETY: the storage is owned by Pending until the current ticket ends.
+    unsafe { out.write(choice.as_ptr()) };
+    choice.len()
+}
+
+/// # Safety
 /// The session must be exclusively borrowed. No frame may be used afterwards.
 #[no_mangle]
 pub unsafe extern "C" fn uchi_resolve(
@@ -216,10 +274,9 @@ pub unsafe extern "C" fn uchi_resolve(
     if ticket != s.ticket {
         return 0;
     }
-    let Some(Pending { next, text }) = s.pending.take() else {
+    let Some(Pending { next, .. }) = s.pending.take() else {
         return 0;
     };
-    drop(text);
     if accepted == 1 {
         s.live = next;
     }

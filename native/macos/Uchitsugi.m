@@ -11,6 +11,59 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
     return mark.location != NSNotFound && mark.length && mark.length != NSNotFound;
 }
 
+// A passive keyboard guide, requested explicitly with F6. Leave selection,
+// keyboard focus, and the insertion point in the client at all times.
+static NSPanel *CandidatePanel(NSArray<NSString *> *choices, NSRect caret) {
+    if (!choices.count || caret.size.height <= 0) return nil;
+    for (NSScreen *screen in NSScreen.screens) {
+        if (!NSPointInRect(caret.origin, screen.frame)) continue;
+        NSRect bounds = NSInsetRect(screen.visibleFrame, 6, 6);
+        NSString *help = @"F6  次の候補     F7  固定を解除";
+        CGFloat row = 23;
+        CGFloat width = 228, height = (choices.count + 1) * row + 12;
+        NSFont *font = [NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
+        for (NSString *choice in choices) {
+            CGFloat text = [choice sizeWithAttributes:@{NSFontAttributeName:font}].width;
+            width = MAX(width, ceil(text) + 36);
+        }
+        width = MIN(width, MIN(520, NSWidth(bounds)));
+        if (height > NSHeight(bounds) || width < 80) return nil;
+        CGFloat left = MAX(NSMinX(bounds), MIN(NSMinX(caret), NSMaxX(bounds) - width));
+        CGFloat bottom = NSMinY(caret) - height - 4;
+        if (bottom < NSMinY(bounds)) bottom = NSMaxY(caret) + 4;
+        if (bottom + height > NSMaxY(bounds)) return nil;
+        NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(left, bottom, width, height)
+            styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
+            backing:NSBackingStoreBuffered defer:NO];
+        panel.releasedWhenClosed = NO;
+        panel.level = NSFloatingWindowLevel;
+        panel.hidesOnDeactivate = NO;
+        panel.ignoresMouseEvents = YES;
+        panel.hasShadow = YES;
+        panel.collectionBehavior = NSWindowCollectionBehaviorTransient |
+            NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
+        panel.backgroundColor = NSColor.windowBackgroundColor;
+        for (NSUInteger i = 0; i <= choices.count; ++i) {
+            BOOL isHelp = i == choices.count;
+            NSString *title = isHelp ? help : choices[i];
+            NSTextField *label = [NSTextField labelWithString:title];
+            label.font = isHelp ? [NSFont systemFontOfSize:12] : font;
+            label.lineBreakMode = NSLineBreakByTruncatingTail;
+            label.frame = NSMakeRect(9, height - (i + 1) * row - 5, width - 18, row - 2);
+            if (!i) {
+                label.drawsBackground = YES;
+                label.backgroundColor = NSColor.selectedTextBackgroundColor;
+                label.textColor = NSColor.selectedTextColor;
+            } else if (isHelp) {
+                label.textColor = NSColor.secondaryLabelColor;
+            }
+            [panel.contentView addSubview:label];
+        }
+        return panel;
+    }
+    return nil;
+}
+
 @interface Composition : NSObject
 - (void)reset;
 - (void)commitComposition:(id<IMKTextInput>)sender;
@@ -22,6 +75,7 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
     BOOL _active;
     BOOL _marked;
     BOOL _editing;
+    NSPanel *_panel;
 }
 
 - (instancetype)init {
@@ -31,10 +85,21 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
 }
 
 - (void)dealloc {
+    [_panel orderOut:nil];
     uchi_destroy(_session);
 }
 
+- (void)hideCandidates {
+    [_panel orderOut:nil];
+    _panel = nil;
+}
+
+#ifdef UCHI_APP_TEST
+- (NSPanel *)candidatePanel { return _panel; }
+#endif
+
 - (void)reset {
+    [self hideCandidates];
     uchi_focus(_session, 0);
     _active = NO;
     _marked = NO;
@@ -56,6 +121,7 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
 
 - (BOOL)sendKey:(uint32_t)key client:(id<IMKTextInput>)client {
     if (_editing) return NO;
+    [self hideCandidates];
     if (!_active) {
         uchi_focus(_session, 1);
         _active = YES;
@@ -63,9 +129,19 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
     UchiFrame frame = {0};
     if (!uchi_prepare(_session, key, &frame)) return NO;
     BOOL applied = NO;
+    NSMutableArray<NSString *> *choices = nil;
     _editing = YES;
     @try {
         NSString *text = frame.length ? [[NSString alloc] initWithCharacters:frame.text length:frame.length] : @"";
+        if (key == UCHI_NEXT) {
+            choices = [NSMutableArray arrayWithCapacity:5];
+            for (size_t i = 0; i < 5; ++i) {
+                const uint16_t *data = NULL;
+                size_t length = uchi_candidate(_session, frame.ticket, i, &data);
+                if (!length) break;
+                [choices addObject:[[NSString alloc] initWithCharacters:data length:length]];
+            }
+        }
         NSRange markedRange = NSMakeRange(NSNotFound, 0);
         switch (frame.action) {
             case UCHI_MARK:
@@ -91,7 +167,21 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
         // The client may disappear while handling an event. Do not log its data.
         [self reset];
     } @finally {
-        uchi_resolve(_session, frame.ticket, applied);
+        BOOL current = uchi_resolve(_session, frame.ticket, applied);
+        // A failed geometry query must never cause the accepted key to be
+        // replayed. IMK uses a UTF-16 index relative to the marked range.
+        @try {
+            if (current && applied && choices.count && _marked && [self canCompose:client]) {
+                NSRect caret = NSZeroRect;
+                [client attributesForCharacterIndex:frame.cursor lineHeightRectangle:&caret];
+                if (_marked && [self canCompose:client]) {
+                    _panel = CandidatePanel(choices, caret);
+                    [_panel orderFrontRegardless];
+                }
+            }
+        } @catch (NSException *exception) {
+            [self hideCandidates];
+        }
         _editing = NO;
     }
     return applied;
@@ -105,6 +195,7 @@ static BOOL ClientHasMark(id<IMKTextInput> client) {
 
 - (BOOL)handleEvent:(NSEvent *)event client:(id<IMKTextInput>)sender {
     if (event.type != NSEventTypeKeyDown || _editing) return NO;
+    [self hideCandidates];
     // Never inspect the characters of an excluded or secure input event.
     if (![self canCompose:sender]) {
         [self reset];

@@ -33,6 +33,10 @@ void uchi_focus(UchiSession *s, uint32_t allow_prose);
    On success, the UTF-16 buffer is borrowed until resolve/focus/destroy.
    Copy it before invoking reentrant OS APIs. */
 uint32_t uchi_prepare(UchiSession *s, uint32_t key, UchiFrame *frame);
+/* Only a pending UCHI_NEXT provides candidates. Index 0 is the selected
+   form. The length is in UTF-16 code units. Zero and NULL mean end of list
+   or invalid ticket. The view has the same lifetime as the prepared frame. */
+size_t uchi_candidate(const UchiSession *s, uint64_t ticket, size_t index, const uint16_t **out);
 /* Resolve even on failure. Zero accepted rolls the engine back.
    A stale ticket or one from before a focus change is ignored. */
 uint32_t uchi_resolve(UchiSession *s, uint64_t ticket, uint32_t accepted);
