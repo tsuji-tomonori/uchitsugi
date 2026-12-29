@@ -66,9 +66,10 @@ static int TestWebView(void) {
         VERIFY([window makeFirstResponder:view]);
         VERIFY(WebCheck(view, @"document.getElementById('editor').focus(); document.activeElement.id === 'editor'"));
         WebClient *client = [WebClient new];
-        client.input = (id<NSTextInputClient>)window.firstResponder;
-        VERIFY([client.input respondsToSelector:@selector(markedRange)]);
-        VERIFY([client.input respondsToSelector:@selector(setMarkedText:selectedRange:replacementRange:)]);
+        NSResponder *responder = window.firstResponder;
+        VERIFY([responder respondsToSelector:@selector(markedRange)]);
+        VERIFY([responder respondsToSelector:@selector(setMarkedText:selectedRange:replacementRange:)]);
+        client.input = (id<NSTextInputClient>)responder;
         for (int i = 0; i < 100 && client.selectedRange.location == NSNotFound; ++i) WebTick();
         VERIFY(client.selectedRange.location == 0 && client.selectedRange.length == 0);
         TestCompositionEngine *engine = [[TestCompositionEngine alloc] init];
