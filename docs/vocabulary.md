@@ -6,15 +6,17 @@
 
 同梱の [76語](../reference/terms.json) と [AWS の追加語](../data/aws.json) のうち AWS 関連の61表示には、[個別の確認先と長い名称](../data/aws-sources.tsv) を付けています。例えば [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) と長い名称 Amazon Simple Storage Service を保持し、`s3:GetObject` や `s3://demo/path` は原文のままにします。追加のカタカナ読みは [readings.tsv](../data/readings.tsv) にあります。
 
-[cloud.tsv](../data/cloud.tsv) には次の261表記を追加しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
+[cloud.tsv](../data/cloud.tsv) には次の292表記を収録しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
 
 | 出典 ID | 表記数 | 主な確認先 | 入力例 |
 |---|---:|---|---|
-| aws | 74 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/) | `sagemakerai` → Amazon SageMaker AI |
-| google | 68 | [Google Cloud 製品](https://cloud.google.com/products)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
+| aws | 104 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)、[AWS Management Console](https://aws.amazon.com/console/) | `sagemakerai` → Amazon SageMaker AI |
+| google | 69 | [Google Cloud 製品](https://cloud.google.com/products)、[Compute Engine](https://cloud.google.com/compute)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
 | oci | 51 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
 | azure | 68 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
 
+- AWS の長い名称17件は、空白なしの英字でも入力できます。`awsidentityandaccessmanagement` は [AWS Identity and Access Management](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) です。`AWS IAM` は長い名称を、旧称 [AWS Single Sign-On](https://aws.amazon.com/blogs/security/introducing-aws-single-sign-on/) や `AWS SSO` は AWS IAM Identity Center を候補に出します。
+- [AWS SDK の言語別名称](https://docs.aws.amazon.com/sdkref/latest/guide/overview.html) は、例えば `awssdkpython` で [AWS SDK for Python](https://aws.amazon.com/sdk-for-python/)、`awssdkjsv3` で [AWS SDK for JavaScript v3](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/welcome.html) と入力できます。`rdspostgres` は [Amazon RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/)、`rdsdb2` は [Amazon RDS for Db2](https://aws.amazon.com/rds/db2/) です。`boto3.client('s3')` や [CDK コマンド](https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd.html) の `cdk diff` は原文を保ちます。
 - 追加したクラウド・規格の全表記に読みを付けています。`ajyu-rumashinra-ningu` は Azure Machine Learning、`o-shi-aifairusutore-ji` は OCI File Storage です。
 - `ECS`、`EKS`、`ECR` は初期仕様どおり、それぞれに対応する Amazon 表記へ展開します。大文字の `GKE`、`AKS`、`OKE` などはそのままにして正式名を候補に残します。短い略称には誤打での置換を適用しません。
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。

@@ -1,4 +1,4 @@
-# 2026-12-30.1 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
+# 2026-12-30.2 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
 # 完全な表示名と空白を詰めた英字は自動登録。公式表示と略称、旧表記を混同しない。
 aws	Amazon Web Services	あまぞんうぇぶさーびす
 aws	Amazon SageMaker	sagemaker|せーじめーかー|せいじめーかー
@@ -70,11 +70,42 @@ aws	Amazon FSx for Windows File Server	fsxforwindowsfileserver|fsxwindows|えふ
 aws	Amazon FSx for NetApp ONTAP	fsxfornetappontap|fsxontap|えふえすえっくすふぉーねっとあっぷおんたっぷ
 aws	Amazon FSx for Lustre	fsxforlustre|fsxlustre|えふえすえっくすふぉーらすたー
 aws	Amazon FSx for OpenZFS	fsxforopenzfs|fsxopenzfs|えふえすえっくすふぉーおーぷんぜっとえふえす
+aws	AWS Management Console	managementconsole|えーだぶりゅーえすまねじめんとこんそーる|まねじめんとこんそーる
+aws	AWS Service Catalog	servicecatalog|さーびすかたろぐ
+aws	AWS CodeArtifact	codeartifact|こーどあーてぃふぁくと
+aws	AWS Health	えーだぶりゅーえすへるす
+aws	AWS IAM	えーだぶりゅーえすあいあむ|えーだぶりゅーえすあいえーえむ
+aws	AWS SSO	えーだぶりゅーえすえすえすおー
+aws	AWS Single Sign-On	awssinglesignon|えーだぶりゅーえすしんぐるさいんおん
+aws	AWS CDK v2	cdkv2|えーだぶりゅーえすしーでぃーけーぶいつー
+aws	AWS CDK CLI	cdkcli|しーでぃーけーしーえるあい
+aws	AWS Toolkit for Visual Studio Code	awstoolkitforvscode|えーだぶりゅーえすつーるきっとふぉーぶいえすこーど
+aws	AWS SDK	えーだぶりゅーえすえすでぃーけー|awsえすでぃーけー
+aws	AWS SDK for Python	awssdkpython|awsえすでぃーけーふぉーぱいそん
+aws	Boto3	ぼとすりー|ぼと3|ぼとーすりー
+aws	AWS SDK for JavaScript	awssdkjavascript|awssdkjs|awsえすでぃーけーふぉーじゃばすくりぷと
+aws	AWS SDK for JavaScript v3	awssdkjsv3|awsえすでぃーけーふぉーじゃばすくりぷとぶいすりー
+aws	AWS SDK for Java	awssdkjava|awsえすでぃーけーふぉーじゃば
+aws	AWS SDK for PHP	awssdkphp|awsえすでぃーけーふぉーぴーえいちぴー
+aws	AWS SDK for Ruby	awssdkruby|awsえすでぃーけーふぉーるびー
+aws	AWS SDK for .NET	awssdkdotnet|awssdkfornet|awsえすでぃーけーふぉーどっとねっと
+aws	AWS SDK for Go	awssdkgo|awsえすでぃーけーふぉーごー
+aws	AWS SDK for Go v2	awssdkgov2|awsえすでぃーけーふぉーごーぶいつー
+aws	AWS SDK for Rust	awssdkrust|awsえすでぃーけーふぉーらすと
+aws	AWS SDK for Kotlin	awssdkkotlin|awsえすでぃーけーふぉーことりん
+aws	AWS SDK for Swift	awssdkswift|awsえすでぃーけーふぉーすうぃふと
+aws	Amazon RDS for PostgreSQL	rdsforpostgresql|rdspostgresql|rdspostgres|あーるでぃーえすふぉーぽすとぐれすきゅーえる
+aws	Amazon RDS for MySQL	rdsformysql|rdsmysql|あーるでぃーえすふぉーまいえすきゅーえる
+aws	Amazon RDS for MariaDB	rdsformariadb|rdsmariadb|あーるでぃーえすふぉーまりあでぃーびー
+aws	Amazon RDS for SQL Server	rdsforsqlserver|rdssqlserver|あーるでぃーえすふぉーえすきゅーえるさーばー
+aws	Amazon RDS for Oracle	rdsfororacle|rdsoracle|あーるでぃーえすふぉーおらくる
+aws	Amazon RDS for Db2	rdsfordb2|rdsdb2|あーるでぃーえすふぉーでぃーびーつー
 google	Google Cloud	ぐーぐるくらうど|じーしーぴー
 google	Google Cloud Platform	ぐーぐるくらうどぷらっとふぉーむ
 google	Google Cloud CLI	gcloudcli|ぐーぐるくらうどしーえるあい
 google	Google Cloud SDK	gcloudsdk|ぐーぐるくらうどえすでぃーけー
 google	Google Kubernetes Engine	gke|ぐーぐるくばねてすえんじん|じーけーいー|ぐーぐるくーばねてすえんじん
+google	Google Compute Engine	ぐーぐるこんぴゅーとえんじん
 google	Compute Engine	gce|こんぴゅーとえんじん|じーしーいー
 google	App Engine	gae|あっぷえんじん
 google	Cloud Run	くらうどらん

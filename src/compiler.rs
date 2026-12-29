@@ -426,7 +426,9 @@ fn collect(organization: Option<&str>) -> Trie {
         nodes: vec![Node::default()],
         products: vec![],
     };
+    let mut base = std::collections::HashSet::new();
     for term in registered_terms() {
+        base.insert(term.display.clone());
         let product = short(&term.display).to_ascii_lowercase();
         let compact = product.replace(' ', "");
         // Only fairly long products are autocorrected. Five-letter title
@@ -461,7 +463,10 @@ fn collect(organization: Option<&str>) -> Trie {
         .filter(|line| !line.starts_with('#'))
         .filter_map(|line| line.split('\t').nth(2))
     {
-        trie.add(&name.to_ascii_lowercase(), Entry::Term(name.into()));
+        let lower = name.to_ascii_lowercase();
+        trie.add(&lower, Entry::Term(name.into()));
+        trie.add(&lower.replace(' ', ""), Entry::Term(name.into()));
+        base.insert(name.to_owned());
     }
     add_terms(&mut trie, include_str!("../data/technical.tsv"));
     let mut names = std::collections::HashSet::new();
@@ -499,9 +504,12 @@ fn collect(organization: Option<&str>) -> Trie {
         "未登録の誤打補正キー {corrections:?}"
     );
     for (&name, &alternative) in crate::catalog::RELATED.iter() {
-        assert!(names.contains(name), "関連表記の入力名が未登録 {name}");
         assert!(
-            names.contains(alternative),
+            names.contains(name) || base.contains(name),
+            "関連表記の入力名が未登録 {name}"
+        );
+        assert!(
+            names.contains(alternative) || base.contains(alternative),
             "関連表記の候補が未登録 {alternative}"
         );
     }

@@ -329,6 +329,8 @@ fn rank_japanese(before: &[Segment], choices: &mut [String], rest: &str) {
     let preferred = match head {
         "誤字" if matches!(previous, "午前" | "午後") => "五時",
         "しよう" if term_noun => "仕様",
+        "不利" if matches!(topic, "雨" | "雪" | "みぞれ" | "あられ") => "降り",
+        "不利" if matches!(topic, "手" | "首" | "旗") && previous == "を" => "振り",
         // A missing n in gennin is plausible in an incident report.
         // Never replace an isolated genin (げにん) automatically.
         "げにん"

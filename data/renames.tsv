@@ -16,3 +16,7 @@ Cloud Bigtable	Bigtable
 Google Cloud Run	Cloud Run
 Google Cloud SQL	Cloud SQL
 Object Storage	OCI Object Storage
+AWS IAM	AWS Identity and Access Management
+AWS SSO	AWS IAM Identity Center
+AWS Single Sign-On	AWS IAM Identity Center
+Google Compute Engine	Compute Engine

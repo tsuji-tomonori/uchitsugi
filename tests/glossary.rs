@@ -40,6 +40,13 @@ fn course_vocabulary_in_prose() {
 #[test]
 fn identifiers_and_case_sensitive_terms_keep_their_spelling() {
     for input in [
+        "aws sso login",
+        "aws sso logout --profile example",
+        "cdk diff",
+        "npx cdk synth",
+        "sam build",
+        "eksctl get cluster",
+        "boto3.client('s3')",
         "AS",
         "as",
         "AND",
@@ -80,6 +87,56 @@ fn identifiers_and_case_sensitive_terms_keep_their_spelling() {
         "Please use HTTP/2 and set the trace_id.",
     ] {
         assert_eq!(convert(input), input, "{input}");
+    }
+}
+
+#[test]
+fn compact_long_names_in_prose() {
+    let names = include_str!("../data/aws-sources.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| line.split('\t').nth(2));
+    for name in names {
+        let keys = name.to_ascii_lowercase().replace(' ', "");
+        assert_eq!(convert(&keys), name, "{keys}");
+        assert_eq!(
+            convert(&format!("{keys}wotsukau")),
+            format!("{name}を使う"),
+            "{keys}"
+        );
+    }
+}
+
+#[test]
+fn developer_terms_and_context() {
+    for (input, expected) in [
+        ("awsiam", "AWS IAM"),
+        (
+            "awsidentityandaccessmanagement",
+            "AWS Identity and Access Management",
+        ),
+        ("awscdkv2", "AWS CDK v2"),
+        ("awssdkforjavascript", "AWS SDK for JavaScript"),
+        ("awssdkforpython", "AWS SDK for Python"),
+        ("rdspostgres", "Amazon RDS for PostgreSQL"),
+        ("googlecomputeengine", "Google Compute Engine"),
+        ("boto3", "Boto3"),
+        (
+            "cloudfrontnodhisutoribyu-shon",
+            "Amazon CloudFrontのディストリビューション",
+        ),
+        ("ashitahaamegafurisoudesu.", "明日は雨が降りそうです。"),
+        ("korehafuridesu.", "これは不利です。"),
+        (
+            "s3nifairuwoappuro-dosuru.",
+            "Amazon S3にファイルをアップロードする。",
+        ),
+        (
+            "tsugini`aws sso login`wojikkousuru.",
+            "次に`aws sso login`を実行する。",
+        ),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
     }
 }
 
@@ -141,6 +198,10 @@ fn cloud_spellings_acronyms_and_typographical_errors() {
 #[test]
 fn precise_short_forms_and_former_names_remain_selectable() {
     for (input, choice) in [
+        ("AWS SSO", "AWS IAM Identity Center"),
+        ("AWS Single Sign-On", "AWS IAM Identity Center"),
+        ("AWS IAM", "AWS Identity and Access Management"),
+        ("Google Compute Engine", "Compute Engine"),
         ("Amazon Connect", "Amazon Connect Customer"),
         ("AWS Bedrock AgentCore", "Amazon Bedrock AgentCore"),
         ("Cloud Bigtable", "Bigtable"),
