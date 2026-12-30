@@ -48,6 +48,7 @@
 ### 文章と識別子の切り分け
 
 - `backup` は単独では AWS Backup です。小文字で `backupwotoru.` と続くと「バックアップを取る。」、`backupkarafukugensuru.` は「バックアップから復元する。」になります。明示した `AWS Backup` はこの規則で一般名詞にしません。
+- `gcpdepub/subwotsukau.` は「Google CloudでPub/Subを使う。」、`pub/subtosnsnochigai` は「Pub/SubとAmazon SNSの違い」です。`githubactionsdeci/cdwokouchikusuru.` は「GitHub ActionsでCI/CDを構築する。」となり、ファイル名の `githubactionsdeci/cd.yml` は原文のままです。
 - `pub/subni` は「Pub/Subに」、`pub/subnode` は英単語が続くため原文を保ちます。パスと製品名を区別できない場合は原文表示や、使い慣れた英数入力への切替を利用してください。
 - 「Gitでmainにプッシュする。」は `gitdemainnipushsuru.` と打ちます。`git push origin main` はそのままです。SQL やシェルの先頭の構文を判別できるときは引数も保護します。例えば `aws dynamodb query --table-name lambda` の `lambda` は製品名に展開しません。
 - [開発・運用の例](../tests/development.tsv) には `CI`、`DB`、`RPO`、`RTO`、`schema`、`column`、`snapshot`、`record` などがあります。プログラミング言語の `Go` は `godeapiwotsukuru.` で「GoでAPIを作る。」になります。同じ音で始まる `gohan` は「ご飯」、`gogono` は「午後の」です。

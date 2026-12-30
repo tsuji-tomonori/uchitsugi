@@ -487,6 +487,65 @@ fn candidate_does_not_swallow_the_following_particle() {
 }
 
 #[test]
+fn punctuation_in_connected_terms_does_not_break_path_protection() {
+    for (keys, display) in [
+        ("gcpdepub/subwotsukau.", "Google CloudでPub/Subを使う。"),
+        ("pub/subtosnsnochigai", "Pub/SubとAmazon SNSの違い"),
+        ("snstopub/subnochigai", "Amazon SNSとPub/Subの違い"),
+        (
+            "pub/subkaras3niikousuru.",
+            "Pub/SubからAmazon S3に移行する。",
+        ),
+        (
+            "githubactionsdeci/cdwokouchikusuru.",
+            "GitHub ActionsでCI/CDを構築する。",
+        ),
+        ("s3toawssdkfor.net", "Amazon S3とAWS SDK for .NET"),
+        (
+            "azurevirtualdesktoptoamazonappstream2.0",
+            "Azure Virtual DesktopとAmazon AppStream 2.0",
+        ),
+        ("pythontonode.js", "PythonとNode.js"),
+        ("utf8toshift_jis", "UTF-8とShift_JIS"),
+        (
+            "shift_jiskarapub/subniikousuru.",
+            "Shift_JISからPub/Subに移行する。",
+        ),
+        ("http/2tohttp/3nochigai", "HTTP/2とHTTP/3の違い"),
+        ("awstoiso/iec27001", "AWSとISO/IEC 27001"),
+    ] {
+        let mut session = typed(keys, Options::default());
+        assert_eq!(session.state().preedit, display, "{keys}");
+        assert_eq!(session.key("Enter").commit.unwrap(), display, "{keys}");
+    }
+    for path in [
+        "pub/subtosns.txt",
+        "src/snstopub/sub",
+        "snstopub/sub/logs",
+        "gcpdepub/sub/notes",
+        "unknownkarapub/sub",
+        "pub/subtofiles",
+        "pub/subnode",
+        "pub/subdevice",
+        "foo/pythontonode.js",
+        "pythontonode.js.map",
+        "node.jskaraawsniikousuru.json",
+        "s3wotsukaimasu.sql",
+        "s3desu.config.json",
+        "shift_jisno/path",
+        "s3toawssdkfor.net/config",
+        "githubactionsdeci/cd.yml",
+        "utf8toshift_jis_test",
+        "https://pythontonode.js",
+        "awstoiso/iec27001:2099",
+        "git show HEAD:snstopub/sub",
+        "`snstopub/sub`",
+    ] {
+        assert_eq!(final_text(path), path, "{path}");
+    }
+}
+
+#[test]
 fn exact_terms_and_japanese_boundaries_beat_shorter_fragments() {
     for (keys, expected) in [
         ("cognitto", "Amazon Cognito"),

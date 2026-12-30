@@ -25,7 +25,20 @@
 
 登録名を含むコードやファイル名について、文章モードで確定した文字列の改変は **0/19,836** でした。内訳は URL・メール0/2,204、パス・ファイル0/4,408、識別子0/4,408、コード・JSON 0/3,306、SQL 0/2,204、コマンド・引数0/3,306です。英数字に絞った1,102通りの表記に18種類のひな型を適用した結果です。入力途中の一時的な表示や、任意のプログラムを壊さないことまで保証する試験ではありません。
 
-また、英字の別読み83語を相互に組み合わせたり、手前に動詞や技術用語を加えたりして、重複を除いた23,489通りを検査しました。登録名に該当した `CodeCommit` など30件は30件とも想定表記に展開し、ほかの23,459件はすべて原文を維持しました。
+### 記号を含む技術名を文の途中に置く試験
+
+[記号を含む10表記とクラウド509表記の組み合わせ](../examples/evaluate.rs) を「AとBの違い」「BからAに移行する。」の2通りで試しました。同じ名前の組み合わせを除き、表記は小文字で空白を詰めています。比較には意味上の関連がない製品同士も含みます。各文のキー列から末尾のピリオドを外し、`.json` を付けたファイル名と `src/…/config` のパスでも原文の維持を試しました。
+
+| 試験 | [改善前](https://github.com/tsuji-tomonori/uchitsugi/commit/596a160be7f99e1ecc38979145731fcad443b422) | 改善後 |
+|---|---:|---:|
+| 記号を含む文の第1候補 | 1,550/10,172 | 10,172/10,172 |
+| ファイル名・パスの改変 | 1,515/20,344 | 0/20,344 |
+
+`gcpdepub/subwotsukau.` は「Google CloudでPub/Subを使う。」に変換します。`node.jskaraawsniikousuru.json` のような拡張子は、独立した次の文と解釈しないようにしました。[入力中の表示、確定、URL、未登録の版やパスの個別試験](../tests/guards.rs) もあります。
+
+### 英字を連結した識別子
+
+英字の別読み83語を相互に組み合わせたり、手前に動詞や技術用語を加えたりして、重複を除いた23,489通りを検査しました。登録名に該当した `CodeCommit` など30件は30件とも想定表記に展開し、ほかの23,459件はすべて原文を維持しました。
 
 英単語の単体と連結した識別子も評価しました。[英単語847語](../data/english.txt) のうち技術名と重ならない840語はすべて維持しました。3文字以上の832語に `API` や `Status` などの11語を2通りの大文字・小文字で続けた18,304件では、FastAPI、OpenAPI、Vision API に対応する6件を正しく展開し、残りは **18,298/18,298** が原文のままでした。コード中の製品名が単独で打たれた場合など、文章モードでは区別がつかない例もあります。
 
@@ -97,31 +110,31 @@
 
 [未確定入力](../tests/composition.rs) と [文中編集](../tests/editing.rs) は K01〜K08 を分けて検査します。各打鍵で元のキー列を保持し、1打削除、固定した候補、原文との往復、選択置換と取消、遅延応答、二重 Enter、保護欄、貼り付けと長文を確認しました。別実装の ASCII バッファと比較する4,000操作の試験も含みます。OS 側で選択範囲を引き継げない場合はキーをアプリに返します。
 
-- [Windows Server 2025 x64 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642020429) ではインストーラーを2回実行しています。TSF でプロファイルを選択し、標準 RichEdit とテスト用ストア、WPF TextBox、RichTextBox に合成キーを送って、入力位置・訂正・候補・確定・取消を確認しました。WPF の PasswordBox、パスワード指定の TextBox に編集はありませんでした。ユーザー単位の有効化と無効化をそれぞれ2回照合し、アンインストール後の COM・プロファイル登録が消えたことを確認しました。使用中の DLL は再起動後の削除予約までを確認し、再起動後の実ファイルは未確認です。
+- [Windows Server 2025 x64 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263/job/162975590412) ではインストーラーを2回実行しています。TSF でプロファイルを選択し、標準 RichEdit とテスト用ストア、WPF TextBox、RichTextBox に合成キーを送って、入力位置・訂正・候補・確定・取消を確認しました。WPF の PasswordBox、パスワード指定の TextBox に編集はありませんでした。ユーザー単位の有効化と無効化をそれぞれ2回照合し、アンインストール後の COM・プロファイル登録が消えたことを確認しました。使用中の DLL は再起動後の削除予約までを確認し、再起動後の実ファイルは未確認です。
 - [Apple Silicon 上の macOS 15 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52554114496/job/162603850950) では、AppKit の NSTextView の編集、候補の表示と位置、TIS 登録、インストールした IMKServer の起動、再導入、無効状態、削除を確認しました。有効化要求の戻り値が成功でも有効状態がオフのままで、入力メニューの自動選択試験は実施できませんでした。
-- [Intel 上の macOS 15 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642021035) では上記に加え、WKWebView の実際の入力欄で未確定表示・候補の固定と解除・変換イベント・確定・取消を確認しました。ローカルの試験ページから選択範囲とイベントの状態を読み取り、入力はネイティブのテキスト API から行いました。Safari アプリへの IMK 配送と実際の保護状態の検出は未確認です。こちらでも入力メニューへの手動追加が必要でした。
-- ひとつの配布用 DMG を macOS 15.8.3 の [Intel Mac](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52571841247/job/162665692435) と [Apple Silicon の Mac](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52571841247/job/162671897753) で照合し、読み取り専用でマウントしました。いずれも DMG 内の IME の登録、起動、更新、無効状態、削除を確認しました。両方とも有効化要求後の状態は無効でした。セットアップのファイル操作は試験プログラムから呼び出しています。ユーザーによるダイアログ操作と起動時のセキュリティ警告は未確認です。
-- [ブラウザ体験版の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975/job/162642020996) は外部インポートのない WebAssembly で元の68例と体験用20例を確認しています。20例とも画面での選択、入力、確定と見本の照合を通しました。Ubuntu 24.04、Chrome 158、幅360と1,120ピクセルでオフラインの入力・候補選択・再生・取消と画面の幅を確認しました。OS 接続確認欄のイベントはこの試験では合成しています。
+- [Intel 上の macOS 15 の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263/job/162975590841) では上記に加え、WKWebView の実際の入力欄で未確定表示・候補の固定と解除・変換イベント・確定・取消を確認しました。ローカルの試験ページから選択範囲とイベントの状態を読み取り、入力はネイティブのテキスト API から行いました。Safari アプリへの IMK 配送と実際の保護状態の検出は未確認です。こちらでも入力メニューへの手動追加が必要でした。
+- ひとつの配布用 DMG を macOS 15.8.3 の [Intel Mac](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263/job/162975590841) と [Apple Silicon の Mac](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263/job/162977767088) で照合し、読み取り専用でマウントしました。いずれも DMG 内の IME の登録、起動、更新、無効状態、削除を確認しました。両方とも有効化要求後の状態は無効でした。セットアップのファイル操作は試験プログラムから呼び出しています。ユーザーによるダイアログ操作と起動時のセキュリティ警告は未確認です。
+- [ブラウザ体験版の試験](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263/job/162975590766) は外部インポートのない WebAssembly で元の68例と体験用20例を確認しています。20例とも画面での選択、入力、確定と見本の照合を通しました。Ubuntu 24.04、Chrome 158、幅360と1,120ピクセルでオフラインの入力・候補選択・再生・取消と画面の幅を確認しました。OS 接続確認欄のイベントはこの試験では合成しています。
 
 ### 表示遅延
 
-[共通エンジン](../examples/evaluate.rs) の release ビルドと [試験画面](../tests/ScreenLatency.java) を WSL2 の Ubuntu 22.04 x86_64、Core i7-12700H、Rust 1.88.0、JDK 21 で測りました。打鍵列は短文 `lambdades3nifairuwohozonsuru` と長文 `lambdadedynamodbkarade-tawoshutokushi,cloudwatchniroguwoshutsuryokusuru.` です。初回1打はエンジンの辞書初期化込みで2.627 ms、起動・初期化後の Swing で7.75 ms でした。
+[共通エンジン](../examples/evaluate.rs) の release ビルドと [試験画面](../tests/ScreenLatency.java) を WSL2 の Ubuntu 22.04 x86_64、Core i7-12700H、Rust 1.88.0、JDK 21 で測りました。打鍵列は短文 `lambdades3nifairuwohozonsuru` と長文 `lambdadedynamodbkarade-tawoshutokushi,cloudwatchniroguwoshutsuryokusuru.` です。初回1打はエンジンの辞書初期化込みで1.968 ms、起動・初期化後の Swing で16.21 ms でした。
 
 | 測定区間 | 反復 | p50 | p95 | p99 |
 |---|---|---:|---:|---:|
-| Rust の1打の処理 | 28打 × 100 | 2.73 µs | 5.25 µs | 13.05 µs |
-| 同上 | 72打 × 100 | 10.20 µs | 28.37 µs | 46.31 µs |
-| 同上、反復した長文 | 600打 × 5 | 51.96 µs | 102.29 µs | 149.52 µs |
-| 同上、反復した長文 | 1,320打 × 2 | 134.41 µs | 293.49 µs | 431.77 µs |
-| Swing の CLI 往復・960×740 全画面描画 | 28打 × 10 | 1.30 ms | 2.38 ms | 3.70 ms |
-| 同上 | 72打 × 5 | 0.98 ms | 1.81 ms | 3.33 ms |
-| 擬似端末 | 28打 × 10 | 0.28 ms | 0.41 ms | 0.49 ms |
-| 同上 | 72打 × 5 | 0.30 ms | 0.46 ms | 0.61 ms |
-| Windows Server 2025 x64 の TSF から RichEdit の更新 | 28打 × 20 | 2.403 ms | 3.393 ms | 7.139 ms |
-| macOS 15 Intel の AppKit からビットマップ描画 | 28打 × 20 | 2.285 ms | 4.723 ms | 9.122 ms |
+| Rust の1打の処理 | 28打 × 100 | 3.86 µs | 7.17 µs | 10.44 µs |
+| 同上 | 72打 × 100 | 11.06 µs | 22.47 µs | 30.97 µs |
+| 同上、反復した長文 | 600打 × 5 | 50.19 µs | 107.75 µs | 143.48 µs |
+| 同上、反復した長文 | 1,320打 × 2 | 134.26 µs | 266.22 µs | 334.30 µs |
+| Swing の CLI 往復・960×740 全画面描画 | 28打 × 10 | 2.33 ms | 4.59 ms | 6.36 ms |
+| 同上 | 72打 × 5 | 1.51 ms | 3.04 ms | 4.77 ms |
+| 擬似端末 | 28打 × 10 | 0.26 ms | 0.44 ms | 0.58 ms |
+| 同上 | 72打 × 5 | 0.29 ms | 0.50 ms | 0.60 ms |
+| Windows Server 2025 x64 の TSF から RichEdit の更新 | 28打 × 20 | 1.958 ms | 2.732 ms | 6.386 ms |
+| macOS 15 Intel の AppKit からビットマップ描画 | 28打 × 20 | 2.607 ms | 3.866 ms | 4.800 ms |
 | macOS 15 Apple Silicon の AppKit からビットマップ描画 | 28打 × 20 | 0.834 ms | 2.822 ms | 5.306 ms |
 
-OS 別の値は上記リンク先の GitHub ホストで測ったものです。Windows、Intel Mac、ブラウザは [3dba714](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52565061975) で測定し、Apple Silicon の AppKit は前の版で測定しました。Mac の計測では IMK のプロセス間通信を通していません。Windows と Mac の双方でディスプレイに表示されるまでの時間は未測定です。実利用時に p95 が20 ms 以内という目標の確認は残っています。
+OS 別の値は上記リンク先の GitHub ホストで測ったものです。Windows、Intel Mac、ブラウザは [596a160](https://github.com/tsuji-tomonori/uchitsugi/actions/runs/52662955263) で測定し、Apple Silicon の AppKit は前の版で測定しました。Mac の計測では IMK のプロセス間通信を通していません。Windows と Mac の双方でディスプレイに表示されるまでの時間は未測定です。実利用時に p95 が20 ms 以内という目標の確認は残っています。
 
 ## オフラインと配布物
 

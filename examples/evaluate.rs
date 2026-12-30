@@ -259,6 +259,69 @@ fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) 
     }
 }
 
+// Every separator in a name must also work when the name occurs in the
+// middle of a sentence. Turn the same keys into a filename and a path to
+// ensure the punctuation exception stays local to the prose case.
+fn punctuated_pairs(verbose: bool, check: bool) {
+    let names: BTreeSet<_> = include_str!("../data/aws-sources.tsv")
+        .lines()
+        .filter(|row| !row.starts_with('#'))
+        .filter_map(|row| row.split_once('\t').map(|(name, _)| name))
+        .chain(
+            include_str!("../data/cloud.tsv")
+                .lines()
+                .filter(|row| !row.starts_with('#'))
+                .filter_map(|row| row.split('\t').nth(1)),
+        )
+        .collect();
+    let compact = |s: &str| s.replace(' ', "").to_ascii_lowercase();
+    let mut prose = Score::default();
+    let mut paths = Score::default();
+    for name in names {
+        let key = compact(name);
+        for other in [
+            "Pub/Sub",
+            "Google Cloud Pub/Sub",
+            "Amazon AppStream 2.0",
+            "AWS SDK for .NET",
+            "Node.js",
+            "CI/CD",
+            "HTTP/3",
+            "Shift_JIS",
+            "ISO/IEC 27001",
+            "TCP/IP",
+        ] {
+            if name == other {
+                continue;
+            }
+            let symbol = compact(other);
+            for (raw, expected) in [
+                (
+                    format!("{key}to{symbol}nochigai"),
+                    format!("{name}と{other}の違い"),
+                ),
+                (
+                    format!("{symbol}kara{key}niikousuru."),
+                    format!("{other}から{name}に移行する。"),
+                ),
+            ] {
+                prose.add(&raw, &expected);
+                let stem = raw.trim_end_matches('.');
+                for path in [format!("{stem}.json"), format!("src/{stem}/config")] {
+                    paths.add(&path, &path);
+                }
+            }
+        }
+    }
+    prose.report("記号を含む技術語とクラウド名をつなぐ文", verbose);
+    paths.report("同じ打鍵を含むファイル・パスの維持", verbose);
+    if check {
+        assert!(prose.total >= 10_172 && paths.total == 2 * prose.total);
+        assert_eq!(prose.exact, prose.total);
+        assert_eq!(paths.exact, paths.total);
+    }
+}
+
 // Exercise the same punctuation and word boundaries from both sides:
 // known Japanese continuations vs. literal English suffixes.
 fn boundary_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) {
@@ -571,6 +634,7 @@ fn main() {
     }
     literal_report(&known, verbose, check);
     boundary_report(&known, verbose, check);
+    punctuated_pairs(verbose, check);
     compound_report(&known, verbose, check);
     // A legitimate English word (e.g. extract) may be one keystroke away
     // from a product. Count it as a preservation case before generating

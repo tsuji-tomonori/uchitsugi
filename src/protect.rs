@@ -54,9 +54,11 @@ static LITERAL: LazyLock<Regex> = LazyLock::new(|| {
         r"|[a-z0-9_.\-]+\.\*",               // dotted wildcard
         r"|(?:::[a-z_][a-z0-9_]*)+",         // global C++ namespace
         r"|[a-z_][a-z0-9_]*(?:::[a-z_][a-z0-9_]*)+", // C++ and CloudFormation names
-        r"|[a-z0-9.\-]*_[a-z0-9_.\-]*",      // snake_case, including dotted/hyphenated prefixes
+        // A pathname containing underscores takes precedence over a
+        // partial snake_case match at the start of the first component.
         r"|[a-z0-9._-]+(?:/[a-z0-9_~.-]+)+",
-        r"|(?:[a-z]:\\|[.~]/|/)[^ `]+",                // paths
+        r"|[a-z0-9.\-]*_[a-z0-9_.\-]*", // snake_case, including dotted/hyphenated prefixes
+        r"|(?:[a-z]:\\|[.~]/|/)[^ `]+", // paths
         r"|[a-z0-9\-]+(?:\.[a-z0-9\-]+)+(?:/[^ `]*)?", // file, domain, version
         r"|--[a-z0-9\-]+(?:=[^ ]+)?",
     ))
@@ -231,10 +233,41 @@ fn english(text: &str) -> bool {
     })
 }
 
+// A file-shaped token may contain two complete terms joined by a
+// particle, e.g. GCP + で + Pub/Sub. Require the entire match to be
+// accounted for, including every separator and any Japanese ending.
+fn connected_terms(matched: &str) -> bool {
+    let text = matched.strip_suffix('.').unwrap_or(matched);
+    if !text.contains(['.', '/', '_']) || text.contains(['@', ':', '`']) {
+        return false;
+    }
+    fn terms(s: &str) -> impl Iterator<Item = usize> + '_ {
+        DICT.matches(s)
+            .filter_map(|(len, node)| matches!(node.entry, Some(Entry::Term(_))).then_some(len))
+    }
+    terms(text).any(|first| {
+        let rest = &text[first..];
+        !english_word(rest)
+            && ["to", "kara", "de", "ni", "no", "wo", "ha", "ga", "mo"]
+                .iter()
+                .filter_map(|p| rest.strip_prefix(p))
+                .any(|right| {
+                    terms(right).any(|second| {
+                        let tail = &right[second..];
+                        tail.is_empty() || technical_suffix(tail)
+                    })
+                })
+    })
+}
+
 // A dotted dictionary spelling can straddle whitespace (OAuth 2.0).
 // Only allow an exact name or a following Japanese word, never a path or URL.
 fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     let matched = &lower[range.clone()];
+    // A partial match before a port, edition or path must stay opaque.
+    if !lower[range.end..].starts_with([':', '/', '\\']) && connected_terms(matched) {
+        return true;
+    }
     // Long vowel marks in an initialism can look like a region when a
     // number follows (eichi-thi-thi-pi-2). Only a fully registered term
     // spanning the entire match can override that particular shape.
@@ -313,9 +346,17 @@ fn sentence_boundary(text: &str) -> bool {
             && ["desu", "masu", "suru", "shita", "kudasai", "shimasu", "tai"]
                 .iter()
                 .any(|ending| left.ends_with(ending))
-            && DICT
-                .matches(right)
-                .any(|(_, node)| matches!(node.entry, Some(Entry::Japanese(_) | Entry::Term(_))))
+            // A file extension may itself be a registered term (JSON,
+            // SQL). Look for a Japanese word in the next sentence.
+            && right.len() >= 4
+            && !english_word(right)
+            && DICT.matches(right).any(|(len, node)| match node.entry {
+                Some(Entry::Japanese(_)) if len == right.len() => true,
+                Some(Entry::Term(_) | Entry::Japanese(_)) => DICT
+                    .matches(&right[len..])
+                    .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))),
+                _ => false,
+            })
     })
 }
 
