@@ -29,6 +29,26 @@ aws	computeoptimizer	AWS Compute Optimizer
 aws	costexplorer	AWS Cost Explorer
 aws	parameterstore	AWS Systems Manager Parameter Store
 aws	workspacespersonal	Amazon WorkSpaces Personal
+aws	amazontranslate	Amazon Translate
+aws	amazontranscribe	Amazon Transcribe
+aws	amazonpolly	Amazon Polly
+aws	amazonrekognition	Amazon Rekognition
+aws	textract	Amazon Textract
+aws	awsiotcore	AWS IoT Core
+aws	iotgreengrass	AWS IoT Greengrass
+aws	globalaccelerator	AWS Global Accelerator
+aws	securitylake	Amazon Security Lake
+aws	verifiedpermissions	Amazon Verified Permissions
+aws	trustedadvisor	AWS Trusted Advisor
+aws	iamaccessanalyzer	IAM Access Analyzer
+aws	cloudwatchsynthetics	Amazon CloudWatch Synthetics
+aws	rdsproxy	Amazon RDS Proxy
+aws	opensearchserverless	Amazon OpenSearch Serverless
+aws	redshiftserverless	Amazon Redshift Serverless
+aws	kinesisvideostreams	Amazon Kinesis Video Streams
+aws	transferfamily	AWS Transfer Family
+aws	migrationhub	AWS Migration Hub
+aws	managedgrafana	Amazon Managed Grafana
 google	computeengine	Compute Engine
 google	appengine	App Engine
 google	cloudrun	Cloud Run
@@ -59,6 +79,14 @@ google	vertexai	Vertex AI
 google	cloudspanner	Cloud Spanner
 google	cloudbigtable	Cloud Bigtable
 google	cloudworkstations	Cloud Workstations
+google	gkeautopilot	GKE Autopilot
+google	alloydbomni	AlloyDB Omni
+google	securitycommandcenter	Security Command Center
+google	vpcservicecontrols	VPC Service Controls
+google	geminicodeassist	Gemini Code Assist
+google	documentai	Document AI
+google	cloudvisionapi	Cloud Vision API
+google	cloudtranslationapi	Cloud Translation API
 oci	ocicompute	OCI Compute
 oci	ocicontainerregistry	OCI Container Registry
 oci	ocifunctions	OCI Functions
@@ -76,6 +104,12 @@ oci	oracledatabase	Oracle Database
 oci	ocigoldengate	OCI GoldenGate
 oci	ocinetworkfirewall	OCI Network Firewall
 oci	ocidatacatalog	OCI Data Catalog
+oci	ocivision	OCI Vision
+oci	ocispeech	OCI Speech
+oci	ocilanguage	OCI Language
+oci	ocidocumentunderstanding	OCI Document Understanding
+oci	ociconnectorhub	OCI Connector Hub
+oci	oracleaidatabase	Oracle AI Database
 azure	azurefunctions	Azure Functions
 azure	azureappservice	Azure App Service
 azure	azurecontainerapps	Azure Container Apps
@@ -102,3 +136,10 @@ azure	azureopenai	Azure OpenAI
 azure	azureaisearch	Azure AI Search
 azure	azuremachinelearning	Azure Machine Learning
 azure	azurevpngateway	Azure VPN Gateway
+azure	azureiothub	Azure IoT Hub
+azure	azureiotedge	Azure IoT Edge
+azure	azurebackup	Azure Backup
+azure	azurecloudshell	Azure Cloud Shell
+azure	azureboards	Azure Boards
+azure	azuremanagedgrafana	Azure Managed Grafana
+azure	azurestaticwebapps	Azure Static Web Apps

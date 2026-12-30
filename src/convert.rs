@@ -92,6 +92,58 @@ fn starts_particle(keys: &str, path: &Path, at: usize) -> bool {
             "wa" | "ga" | "mo" | "kara" | "desu"))
 }
 
+// Prefer an exact pair of technical terms to a correction unless they
+// spell the same product minus its final s. For example, the second half
+// of Kinesis Data Streams is also a distinct service called Datastream.
+// Preserve case boundaries in identifiers and keep both brands intact.
+fn correction_penalty(keys: &str, path: &Path, range: Range<usize>, terms: &[&str]) -> i64 {
+    let end = range.end;
+    let (middle, first) = path[range.start];
+    if keys[range.clone()].bytes().any(|b| b.is_ascii_uppercase()) {
+        return 3;
+    }
+    if let (Edge::Term(a), Some((last, Edge::Term(b)))) = (first, path.get(middle)) {
+        // PostgreSQL + SQL repeats the same suffix and supplies no
+        // independent evidence for the second term.
+        if *last == end && !a.ends_with(b) {
+            if let [name] = terms {
+                let tail = name
+                    .strip_prefix(a)
+                    .and_then(|s| s.strip_prefix(' '))
+                    .and_then(|s| s.strip_suffix('s'));
+                if tail.is_some_and(|s| {
+                    s.bytes()
+                        .filter(|&c| c != b' ')
+                        .map(|c| c.to_ascii_lowercase())
+                        .eq(b.bytes().map(|c| c.to_ascii_lowercase()))
+                }) {
+                    return 1;
+                }
+            }
+            return 3;
+        }
+    }
+    // A particle with more text after it supports a product reading.
+    if range.start == 0 && starts_particle(keys, path, end) && path[end].0 < keys.len() {
+        return 1;
+    }
+    // A complete first word of the target name supplies some context.
+    // Rank its continuation above two incidental fragments (AlloyDB +
+    // も + に), but leave a single complete word or particle ahead on ties.
+    if let (Edge::Term(_), [name]) = (first, terms) {
+        // Only use this tie-break at the end, where the suffix is
+        // complete. A partial correction must not hide a doubled key.
+        if name
+            .split_once(' ')
+            .is_some_and(|(head, _)| keys[range.start..middle].eq_ignore_ascii_case(head))
+            && end == keys.len()
+        {
+            return 2;
+        }
+    }
+    3
+}
+
 const ORDINAL: Word = Word {
     reading: "だい",
     choices: &["第", "台", "大", "だい"],
@@ -153,11 +205,16 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                     continue;
                 };
                 let end = i + brand.len() + len;
-                let score = 12 * (end - i) as i64 - 3 + best[end];
                 let mismatch = !terms.iter().all(|t| {
                     t.get(..brand.len())
                         .is_some_and(|b| b.eq_ignore_ascii_case(brand))
                 });
+                // A product already selected for correction should consume
+                // its matching brand, not render the same brand twice.
+                let same = matches!(path[i + brand.len()], (last, Edge::Fix(names, _))
+                    if last == end && names == *terms);
+                let penalty = if same && !mismatch { 2 } else { 3 };
+                let score = 12 * (end - i) as i64 - penalty + best[end];
                 if score > best[i] {
                     best[i] = score;
                     path[i] = (
@@ -265,21 +322,7 @@ fn search(keys: &str, lower: &str, commit: bool, continuation: bool) -> Path {
                 }
                 Some(Entry::Typo(terms)) => {
                     let pending = node.term_prefix && end == n && !commit;
-                    // A following particle makes a single product more
-                    // plausible than accidental fragments. Keep two valid
-                    // terms ambiguous, unless the suffix is already present
-                    // in the first expansion (PostgreSQL + SQL).
-                    let followed = i == 0
-                        && keys[..end] == lower[..end]
-                        && starts_particle(keys, &path, end)
-                        && path[end].0 < n;
-                    let (middle, first) = path[i];
-                    let compound = matches!(
-                        (first, path.get(middle)),
-                        (Edge::Term(a), Some((last, Edge::Term(b))))
-                            if *last == end && !a.ends_with(b)
-                    );
-                    let penalty = if followed && !compound { 1 } else { 3 };
+                    let penalty = correction_penalty(keys, &path, i..end, terms);
                     (12 * weight - penalty, Edge::Fix(terms, pending))
                 }
                 None if end == n && node.term_prefix && !commit && len > 1 => {
@@ -366,6 +409,11 @@ fn keep_word(keys: &str, lower: &str, path: &Path, range: Range<usize>, commit: 
             && first.0 < range.end
             && matches!(path[first.0].1, Edge::Japanese(_) | Edge::Count(..)))
     {
+        return true;
+    }
+    // A single registered Japanese reading can itself be segmented as
+    // two English words (your + you, 容量). Prefer the full reading.
+    if first.0 != range.end && protect::english_pair(&lower[range.clone()]) {
         return true;
     }
     if protect::english_word(&lower[range.clone()]) {
@@ -743,7 +791,9 @@ fn decode(
             let raw = &keys[start..end];
             let (kind, mut choices) = match edge {
                 Edge::Fix(_, _) if !opts.fix => (Kind::Literal, vec![]),
-                Edge::Fix(terms, pending) if pending || terms.len() != 1 => {
+                Edge::Fix(terms, pending)
+                    if pending || terms.len() != 1 || protect::english_word(&lower[start..end]) =>
+                {
                     let mut choices = vec![raw.to_owned()];
                     choices.extend(terms.iter().copied().map(str::to_owned));
                     (Kind::Suggestion, choices)

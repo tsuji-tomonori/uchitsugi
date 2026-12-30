@@ -217,8 +217,97 @@ fn cloud_spellings_acronyms_and_typographical_errors() {
 }
 
 #[test]
+fn an_explicit_brand_stays_until_the_user_selects_a_change() {
+    use std::collections::BTreeSet;
+    let mut names = BTreeSet::new();
+    for row in include_str!("../data/aws-sources.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
+        let mut fields = row.split('\t');
+        names.insert(fields.next().unwrap());
+        if let Some(long) = fields.nth(1) {
+            names.insert(long);
+        }
+    }
+    for row in include_str!("../data/cloud.tsv").lines() {
+        if let Some(col) = row.strip_prefix("aws\t") {
+            names.insert(col.split('\t').next().unwrap());
+        }
+    }
+    // The compact spellings of Amazon QuickSight and AWS Quick Sight
+    // are each valid products. Exact spellings have their own test.
+    let exact: BTreeSet<_> = names
+        .iter()
+        .flat_map(|name| {
+            let lower = name.to_ascii_lowercase();
+            [lower.replace(' ', ""), lower]
+        })
+        .collect();
+    let mut failures = vec![];
+    let mut tested = 0;
+    let mut overlaps = 0;
+    for name in names {
+        let Some((other, suffix)) = name
+            .strip_prefix("AWS ")
+            .map(|s| ("Amazon", s))
+            .or_else(|| name.strip_prefix("Amazon ").map(|s| ("AWS", s)))
+        else {
+            continue;
+        };
+        let typed = format!("{other} {suffix}");
+        for input in [typed.to_ascii_lowercase().replace(' ', ""), typed] {
+            if exact.contains(&input.to_ascii_lowercase()) {
+                overlaps += 1;
+                continue;
+            }
+            for (keys, expected) in [("", ""), ("wotsukau", "を使う")] {
+                let mut editor = Session::default();
+                for c in input.chars().chain(keys.chars()) {
+                    editor.key(c);
+                }
+                tested += 1;
+                let state = editor.state();
+                let target = format!("{input}{expected}");
+                let choice = state
+                    .segments
+                    .first()
+                    .filter(|s| s.end == input.len())
+                    .and_then(|s| s.choices.iter().take(3).position(|c| c == name));
+                let unchanged = state.preedit == target
+                    && editor.clone().key("Enter").commit.as_deref() == Some(&target);
+                let revision = state.revision;
+                let selected = choice.is_some_and(|choice| {
+                    editor
+                        .apply(Event::Choose {
+                            revision,
+                            segment: 0,
+                            choice,
+                        })
+                        .handled
+                        && editor.key("Enter").commit.unwrap() == format!("{name}{expected}")
+                });
+                if !unchanged || !selected {
+                    failures.push(format!(
+                        "{input}{keys} → {name}（原文維持 {unchanged}、選択 {selected}）"
+                    ));
+                }
+            }
+        }
+    }
+    println!(
+        "明示ブランドの保持と提案 {}/{}、登録表記との重複 {overlaps} 通り",
+        tested - failures.len(),
+        tested
+    );
+    assert!(tested >= 1_000);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
 fn precise_short_forms_and_former_names_remain_selectable() {
     for (input, choice) in [
+        ("AWS Chatbot", "Amazon Q Developer in chat applications"),
         ("AWS SSO", "AWS IAM Identity Center"),
         ("AWS Single Sign-On", "AWS IAM Identity Center"),
         ("AWS IAM", "AWS Identity and Access Management"),
@@ -465,7 +554,60 @@ fn cloud_typo_policy_has_a_live_exact_spelling_and_respects_the_off_switch() {
         assert_eq!(session.key("Enter").commit.unwrap(), typo);
         checked += 1;
     }
-    assert!(checked >= 103);
+    assert!(checked >= 144);
+}
+
+#[test]
+fn a_standalone_product_can_also_be_part_of_a_longer_name() {
+    for (input, expected) in [
+        ("datastream", "Datastream"),
+        ("kinesistodatastream", "Amazon KinesisとDatastream"),
+        ("kinesisdatastreams", "Amazon Kinesis Data Streams"),
+        ("amazonkinesisdatastream", "Amazon Kinesis Data Streams"),
+        (
+            "amazonkinesisdatastreamnosettei",
+            "Amazon Kinesis Data Streamsの設定",
+        ),
+        ("kinesisDataStream", "kinesisDataStream"),
+        ("KinesisDataStream", "KinesisDataStream"),
+        ("alloydbmoni", "AlloyDB Omni"),
+        ("alloydbni", "AlloyDB for PostgreSQLに"),
+        ("alloydbnimo", "AlloyDB for PostgreSQLにも"),
+        ("alloydbmoniwotsukau", "AlloyDB Omniを使う"),
+        ("ocicomputte", "OCI Compute"),
+        ("azurecosmosddb", "Azure Cosmos DB"),
+        ("amazontranslatte", "Amazon Translate"),
+        ("azurecloudshell", "Azure Cloud Shell"),
+        ("googlecloudshell", "Google Cloud Shell"),
+        ("cloudshell", "AWS CloudShell"),
+        ("oci speech", "OCI Speech"),
+        (
+            "oci speech transcription-job list",
+            "oci speech transcription-job list",
+        ),
+        (
+            "oci speech transcription-task list",
+            "oci speech transcription-task list",
+        ),
+    ] {
+        assert_eq!(convert(input), expected, "{input}");
+    }
+    let mut editor = Session::default();
+    for c in "kinesisdatastream".chars() {
+        editor.key(c);
+    }
+    assert_eq!(editor.state().preedit, "kinesisdatastream");
+    assert_eq!(
+        editor.clone().key("Enter").commit.unwrap(),
+        "Amazon Kinesis Data Streams"
+    );
+    editor.apply(Event::Options {
+        options: Options {
+            fix: false,
+            ..Options::default()
+        },
+    });
+    assert_eq!(editor.key("Enter").commit.unwrap(), "kinesisdatastream");
 }
 
 #[test]
@@ -497,7 +639,9 @@ fn english_fragments_do_not_preempt_known_service_names() {
         assert_eq!(convert(input), expected, "{input}");
     }
     for (input, product) in [
+        ("stepfunction", "AWS Step Functions"),
         ("cloudrunfunction", "Cloud Run functions"),
+        ("azurefile", "Azure Files"),
         ("azurefunction", "Azure Functions"),
         ("ocifunction", "OCI Functions"),
         ("azurepipeline", "Azure Pipelines"),
@@ -510,9 +654,11 @@ fn english_fragments_do_not_preempt_known_service_names() {
             editor.key(c);
         }
         assert_eq!(editor.state().preedit, input);
+        assert_eq!(editor.clone().key("Enter").commit.unwrap(), input);
         assert!(editor.state().segments[0]
             .choices
             .iter()
+            .take(3)
             .any(|c| c == product));
         for c in "wotsukau".chars() {
             editor.key(c);
@@ -550,14 +696,85 @@ fn volitional_verbs_and_homophonous_technical_terms() {
 }
 
 #[test]
+fn english_words_with_product_fragments_or_near_matches() {
+    // Deleting the initial "t" or final "s" makes a real English word.
+    // The product is still available as an explicit choice.
+    for (word, product) in [
+        ("extract", "Amazon Textract"),
+        ("organization", "AWS Organizations"),
+    ] {
+        let mut editor = Session::default();
+        for c in word.chars() {
+            editor.key(c);
+        }
+        let state = editor.state();
+        assert_eq!(state.preedit, word);
+        let choice = state.segments[0]
+            .choices
+            .iter()
+            .position(|s| s == product)
+            .unwrap();
+        assert!(
+            editor
+                .apply(Event::Choose {
+                    revision: editor.state().revision,
+                    segment: 0,
+                    choice,
+                })
+                .handled
+        );
+        assert_eq!(editor.key("Enter").commit.unwrap(), product);
+    }
+    for input in [
+        "cognition",
+        "recognition",
+        "extract",
+        "organization",
+        "extraction",
+        "imagerecognition",
+        "imageRecognition",
+        "image recognition",
+        "speech recognition",
+        "session",
+        "arnName",
+        "recognitionAPI",
+        "organizationname",
+        "recognitionService",
+        "recognitionKey",
+        "Please extract the text from this image.",
+        "Voice recognition is enabled.",
+    ] {
+        assert_eq!(convert(input), input, "{input}");
+    }
+    for (keys, text) in [
+        ("amazonrecognition", "amazonrecognition"),
+        ("rekognition", "Amazon Rekognition"),
+        ("textract", "Amazon Textract"),
+        ("organizations", "AWS Organizations"),
+        ("organizationwotsukau.", "organizationを使う。"),
+        ("recognitionwotsukau.", "recognitionを使う。"),
+        ("extractwotsukau.", "extractを使う。"),
+        ("visionapi", "Vision API"),
+        ("fastapi", "FastAPI"),
+        ("openapi", "OpenAPI"),
+        ("site", "して"),
+        ("youryou", "容量"),
+    ] {
+        assert_eq!(convert(keys), text, "{keys}");
+    }
+}
+
+#[test]
 fn english_vocabulary_does_not_activate_cloud_spelling_correction() {
     for word in include_str!("../data/english.txt").split_ascii_whitespace() {
         let expected = match word {
             "amazon" => "Amazon",
             "bash" => "Bash",
             "backup" => "AWS Backup",
+            "batch" => "AWS Batch",
             "config" => "AWS Config",
             "issue" => "Issue",
+            "organizations" => "AWS Organizations",
             other => other,
         };
         assert_eq!(convert(word), expected, "{word}");

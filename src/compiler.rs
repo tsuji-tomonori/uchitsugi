@@ -466,6 +466,7 @@ fn collect(organization: Option<&str>) -> Trie {
         .filter_map(|line| line.split('\t').nth(2))
     {
         let lower = name.to_ascii_lowercase();
+        trie.offer_aws_brand(name);
         trie.add(&lower, Entry::Term(name.into()));
         trie.add(&lower.replace(' ', ""), Entry::Term(name.into()));
         base.insert(name.to_owned());
@@ -568,6 +569,16 @@ fn collect(organization: Option<&str>) -> Trie {
     }
     add_glossary(&mut trie, include_str!("../data/cs-doc.tsv"));
     add_glossary(&mut trie, include_str!("../data/related.tsv"));
+    // A complete English word can precede a Japanese particle. Keep its
+    // spelling without overriding technical names, readings or suggestions.
+    for word in include_str!("../data/english.txt").split_ascii_whitespace() {
+        if word.len() >= 4 {
+            let node = trie.insert_path(word, false);
+            if node.entry.is_none() && !node.verbatim.contains(&word) {
+                node.verbatim.push(word);
+            }
+        }
+    }
     trie
 }
 

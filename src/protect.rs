@@ -24,7 +24,11 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
         r"|sam +(?:--|(?:build|deploy|init|local|logs|package|pipeline|publish|remote|sync|validate)(?: |$))",
         r"|(?:systemctl|journalctl|dotnet|pip3|mvn|cmake|gradle|openssl|shasum|sha(?:224|256|384|512)sum) +",
         r"|(?:powershell|pwsh) +(?:-|[a-z]+-)|go +(?:build|env|fmt|get|install|list|mod|run|test|tool|vet|version)(?: |$)",
-        r"|oci +(?:--|(?:os|iam|ce|bv|compute|network|db|fn|session|artifacts) +[a-z0-9-]+ +(?:--|list|get|put|create|delete|update|start|stop|launch|describe|upload|download|generate|invoke))",
+        // OCI CLI uses service, resource, operation. Match the command
+        // structure, keeping "oci speech" available as a product name.
+        r"|oci +(?:--|(?:setup|session) +(?:config|authenticate|validate|refresh|terminate)(?: |$))",
+        r"|oci +[a-z0-9-]+ +[a-z0-9-]+ +(?:--|(?:list|get|put|create|delete|update|start|stop|launch|",
+        r"describe|upload|download|generate|invoke|submit|cancel|help|[a-z]+-[a-z0-9-]+)(?: |$))",
         r"|aws +(?:--|configure(?: |$)|help(?: |$)|logs +tail(?: |$))",
         r"|aws +(?:(?:sso +)?(?:login|logout)|history|version)(?: |$)",
         r"|aws +[a-z0-9-]+ +(?:[a-z]+-[a-z0-9-]+|ls|cp|mv|rm|sync|mb|rb|help|invoke|query|scan|wait|presign)(?: |$)",
@@ -78,6 +82,31 @@ static REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
 
 pub(crate) fn english_word(word: &str) -> bool {
     ENGLISH.contains(word)
+}
+
+// Filenames and identifiers often concatenate English words. Require
+// both halves in full, so a Japanese particle or a partial dictionary
+// match cannot turn off live conversion. Limit lookups on long text.
+pub(crate) fn english_pair(word: &str) -> bool {
+    static LONGEST: LazyLock<usize> =
+        LazyLock::new(|| ENGLISH.iter().map(|w| w.len()).max().unwrap());
+    if word.len() < 6 || word.len() > 2 * *LONGEST {
+        return false;
+    }
+    (word.len().saturating_sub(*LONGEST).max(3)..=(*LONGEST).min(word.len() - 3)).any(|i| {
+        if !english_word(&word[..i]) {
+            return false;
+        }
+        // A suffix like API can also complete an identifier. It is not
+        // an English function word in a spaced label such as API Gateway.
+        let tail = &word[i..];
+        english_word(tail)
+            || DICT.matches(tail).any(|(len, n)| {
+                len == tail.len()
+                    && matches!(n.entry, Some(Entry::Term(t))
+                if t.eq_ignore_ascii_case(tail) && t.bytes().all(|b| b.is_ascii_uppercase()))
+            })
+    })
 }
 
 // Product acronyms can occur inside method names. In readMessage the
@@ -250,31 +279,43 @@ fn punctuated_term(lower: &str, range: Range<usize>) -> bool {
     if !matched.contains('.') || matched.contains(['/', ':', '@', '_', '`']) {
         return false;
     }
-    // A period between Japanese sentences is not a filename separator.
-    if let Some((left, right)) = matched.split_once('.') {
-        if left.len() > 5
+    if sentence_boundary(matched) {
+        return true;
+    }
+    (range.start.saturating_sub(32)..=range.start).any(|s| {
+        DICT.matches(&lower[s..]).any(|(len, node)| {
+            let end = s + len;
+            if !matches!(node.entry, Some(Entry::Term(_) | Entry::Brand(_)))
+                || end <= range.start
+                || end > range.end
+                || !lower[s..end].contains('.')
+            {
+                return false;
+            }
+            // "node" starts with の and "define" starts with で. A full
+            // English word or another extension is stronger evidence for
+            // an identifier than a particle at the start of that word.
+            let tail = &lower[end..range.end];
+            tail.is_empty()
+                || ((tail.len() <= 2 || !english_word(tail))
+                    && (!tail.contains('.') || sentence_boundary(tail))
+                    && DICT
+                        .matches(tail)
+                        .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))))
+        })
+    })
+}
+
+// A period between Japanese sentences can look like part of a filename.
+fn sentence_boundary(text: &str) -> bool {
+    text.split_once('.').is_some_and(|(left, right)| {
+        left.len() > 5
             && ["desu", "masu", "suru", "shita", "kudasai", "shimasu", "tai"]
                 .iter()
                 .any(|ending| left.ends_with(ending))
             && DICT
                 .matches(right)
                 .any(|(_, node)| matches!(node.entry, Some(Entry::Japanese(_) | Entry::Term(_))))
-        {
-            return true;
-        }
-    }
-    (range.start.saturating_sub(32)..=range.start).any(|s| {
-        DICT.matches(&lower[s..]).any(|(len, node)| {
-            let end = s + len;
-            matches!(node.entry, Some(Entry::Term(_)))
-                && end > range.start
-                && end <= range.end
-                && lower[s..end].contains('.')
-                && (end == range.end
-                    || DICT
-                        .matches(&lower[end..])
-                        .any(|(_, next)| matches!(next.entry, Some(Entry::Japanese(_)))))
-        })
     })
 }
 

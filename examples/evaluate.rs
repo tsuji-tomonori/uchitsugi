@@ -254,7 +254,7 @@ fn literal_report(known: &BTreeMap<String, String>, verbose: bool, check: bool) 
     }
     println!("保護文字列の改変 {changed}/{}（文章モード）", rows.len());
     if check {
-        assert!(rows.len() >= 15_984, "保護対象の評価件数が減少しました");
+        assert!(rows.len() >= 19_836, "保護対象の評価件数が減少しました");
         assert_eq!(changed, 0, "技術名を含む保護対象の文字列が変化しました");
     }
 }
@@ -281,7 +281,7 @@ fn boundary_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
         .split_ascii_whitespace()
         .filter(|word| word.len() >= 3)
         .collect();
-    for prefix in [
+    let mut prefixes: BTreeSet<_> = [
         "pub/sub",
         "shift_jis",
         "HTTP/3",
@@ -293,7 +293,26 @@ fn boundary_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
         "python3.12",
         "s3:",
         "lambda:",
-    ] {
+        "awsappstream2.0",
+        "amazonsdkfor.net",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    // A file-like token such as node.jsnode must not be split at "no".
+    // Cover every compact dotted catalog name, including future additions.
+    prefixes.extend(
+        known
+            .values()
+            .filter(|name| name.contains('.'))
+            .map(|name| name.replace(' ', "").to_ascii_lowercase()),
+    );
+    println!(
+        "記号を含む接頭部 {} 種類 × 英単語 {} 語",
+        prefixes.len(),
+        words.len()
+    );
+    for prefix in prefixes {
         for word in &words {
             let input = format!("{prefix}{word}");
             literals.add(&input, &input);
@@ -302,7 +321,7 @@ fn boundary_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
     prose.report("技術語・別名に続く助詞・文", verbose);
     literals.report("記号に続く英単語の維持", verbose);
     if check {
-        assert!(prose.total >= 13_034 && literals.total >= 5_742);
+        assert!(prose.total >= 15_372 && literals.total >= 36_608);
         assert_eq!(prose.exact, prose.total);
         assert_eq!(literals.exact, literals.total);
     }
@@ -360,6 +379,46 @@ fn compound_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
             keys.insert(format!("{verb}{capitalized}"));
         }
     }
+    check_compounds(keys, known, "英字をつないだ識別子", verbose, check);
+    if check {
+        assert!(nouns.len() >= 83);
+    }
+
+    let mut identifiers = BTreeSet::new();
+    for word in include_str!("../data/english.txt")
+        .split_ascii_whitespace()
+        .filter(|w| w.len() >= 3)
+    {
+        for tail in [
+            "API",
+            "Service",
+            "Client",
+            "Job",
+            "Id",
+            "Status",
+            "Model",
+            "Handler",
+            "Key",
+            "Name",
+            "Recognition",
+        ] {
+            identifiers.insert(format!("{word}{tail}"));
+            identifiers.insert(format!("{word}{}", tail.to_ascii_lowercase()));
+        }
+    }
+    if check {
+        assert!(identifiers.len() >= 18_304);
+    }
+    check_compounds(identifiers, known, "英単語から始まる識別子", verbose, check);
+}
+
+fn check_compounds(
+    keys: BTreeSet<String>,
+    known: &BTreeMap<String, String>,
+    title: &str,
+    verbose: bool,
+    check: bool,
+) {
     let mut literals = Score::default();
     let mut labels = Score::default();
     for key in keys {
@@ -369,10 +428,13 @@ fn compound_report(known: &BTreeMap<String, String>, verbose: bool, check: bool)
             literals.add(&key, &key);
         }
     }
-    literals.report("英字をつないだ識別子の維持", verbose);
-    labels.report("登録済みの技術名に一致する複合語", verbose);
+    literals.report(&format!("{title}の維持"), verbose);
+    labels.report(
+        &format!("{title}のうち登録済みの技術名に一致する複合語"),
+        verbose,
+    );
     if check {
-        assert!(nouns.len() >= 83 && labels.total > 0);
+        assert!(labels.total > 0);
         assert_eq!(literals.exact, literals.total);
         assert_eq!(labels.exact, labels.total);
     }
@@ -422,6 +484,12 @@ fn main() {
         "データベース・CI・運用と英文・SQL・コマンド",
         include_str!("../tests/development.tsv"),
         60,
+        verbose,
+    );
+    validation(
+        "クラウドのサービス名と同じ綴りの英文・コマンド",
+        include_str!("../tests/services.tsv"),
+        70,
         verbose,
     );
     let mut terms: Vec<Term> =
@@ -504,6 +572,20 @@ fn main() {
     literal_report(&known, verbose, check);
     boundary_report(&known, verbose, check);
     compound_report(&known, verbose, check);
+    // A legitimate English word (e.g. extract) may be one keystroke away
+    // from a product. Count it as a preservation case before generating
+    // errors, just as we do for existing aliases of other services.
+    let mut english = Score::default();
+    for word in include_str!("../data/english.txt").split_ascii_whitespace() {
+        if !known.contains_key(word) {
+            english.add(word, word);
+            known.insert(word.to_owned(), word.to_owned());
+        }
+    }
+    english.report("技術名と重ならない英単語の維持", verbose);
+    if check {
+        assert_eq!(english.exact, english.total);
+    }
     mutation_report("元辞書・AWS追加語", targets, &known, verbose, check);
     let mut cloud = Vec::new();
     for line in include_str!("../data/cloud-typos.tsv")
@@ -554,9 +636,10 @@ fn mutation_report(
         for (label, score) in scores {
             score.report(&format!("{mode} {label}"), verbose);
             if check {
-                assert!(
-                    score.total > 0 && score.top3 * 100 >= score.total * 98,
-                    "{title} {mode} {label} の上位3候補が98%未満です"
+                assert!(score.total > 0);
+                assert_eq!(
+                    score.top3, score.total,
+                    "{title} {mode} {label} の回帰試験で上位3候補から消えた正解があります"
                 );
             }
         }

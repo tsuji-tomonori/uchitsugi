@@ -6,14 +6,14 @@
 
 同梱の [76語](../reference/terms.json) と [AWS の追加語](../data/aws.json) のうち AWS 関連の61表示には、[個別の確認先と長い名称](../data/aws-sources.tsv) を付けています。例えば [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) と長い名称 Amazon Simple Storage Service を保持し、`s3:GetObject` や `s3://demo/path` は原文のままにします。追加のカタカナ読みは [readings.tsv](../data/readings.tsv) にあります。
 
-[cloud.tsv](../data/cloud.tsv) には次の306表記を収録しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
+[cloud.tsv](../data/cloud.tsv) には次の448表記を収録しています。内訳にはブランド名、機能名、事業者を添えた表記、略称や旧称も含みます。各社のサービスの総数を表すものではありません。
 
 | 出典 ID | 表記数 | 主な確認先 | 入力例 |
 |---|---:|---|---|
-| aws | 118 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)、[AWS Management Console](https://aws.amazon.com/console/) | `sagemakerai` → Amazon SageMaker AI |
-| google | 69 | [Google Cloud 製品](https://cloud.google.com/products)、[Compute Engine](https://cloud.google.com/compute)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
-| oci | 51 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
-| azure | 68 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
+| aws | 196 | [AWS 製品一覧](https://aws.amazon.com/products/)、[SageMaker](https://aws.amazon.com/sagemaker/)、[AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)、[AWS Management Console](https://aws.amazon.com/console/) | `sagemakerai` → Amazon SageMaker AI |
+| google | 91 | [Google Cloud 製品](https://cloud.google.com/products)、[Compute Engine](https://cloud.google.com/compute)、[Secret Manager](https://cloud.google.com/secret-manager/docs/overview) | `gcp` → Google Cloud、`pubsub` → Pub/Sub |
+| oci | 68 | [Oracle Cloud](https://www.oracle.com/cloud/)、[Kubernetes Engine](https://www.oracle.com/cloud/cloud-native/kubernetes-engine/)、[Object Storage](https://www.oracle.com/cloud/storage/object-storage/)、[Registry](https://docs.oracle.com/en-us/iaas/Content/Registry/Concepts/registryoverview.htm) | `oke` → OCI Kubernetes Engine |
+| azure | 93 | [Azure ドキュメント](https://learn.microsoft.com/en-us/azure/)、[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry) | `aks` → Azure Kubernetes Service |
 
 - AWS の長い名称17件は、空白なしの英字でも入力できます。`awsidentityandaccessmanagement` は [AWS Identity and Access Management](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) です。`AWS IAM` は長い名称を、旧称 [AWS Single Sign-On](https://aws.amazon.com/blogs/security/introducing-aws-single-sign-on/) や `AWS SSO` は AWS IAM Identity Center を候補に出します。
 - [AWS SDK の言語別名称](https://docs.aws.amazon.com/sdkref/latest/guide/overview.html) は、例えば `awssdkpython` で [AWS SDK for Python](https://aws.amazon.com/sdk-for-python/)、`awssdkjsv3` で [AWS SDK for JavaScript v3](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/welcome.html) と入力できます。`rdspostgres` は [Amazon RDS for PostgreSQL](https://aws.amazon.com/rds/postgresql/)、`rdsdb2` は [Amazon RDS for Db2](https://aws.amazon.com/rds/db2/) です。`boto3.client('s3')` や [CDK コマンド](https://docs.aws.amazon.com/cdk/v2/guide/ref-cli-cmd.html) の `cdk diff` は原文を保ちます。
@@ -22,6 +22,28 @@
 - `ECS`、`EKS`、`ECR` は初期仕様どおり、それぞれに対応する Amazon 表記へ展開します。大文字の `GKE`、`AKS`、`OKE` などはそのままにして正式名を候補に残します。短い略称には誤打での置換を適用しません。
 - `secretmanager` は Google Cloud の Secret Manager、`secretsmanager` は AWS Secrets Manager です。片方の綴りをもう片方の脱字・重複と判定しません。事業者が異なるサービスの例として `cloudshell` は AWS CloudShell、`googlecloudshell` は Google Cloud Shell に割り当てています。
 - [改称・関連表記](../data/renames.tsv) は入力した旧名を残し、別の表記も候補に加えます。対応は [Amazon WorkSpaces Applications](https://aws.amazon.com/workspaces/applications/)、[AWS Quick Sight](https://aws.amazon.com/quick/quicksight/)、[AWS Quick の変更履歴](https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html)、[Google の名称変更](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en)、[Cloud Run functions](https://cloud.google.com/functions/docs/concepts/version-comparison)、[Oracle Autonomous AI Database](https://www.oracle.com/autonomous-database/)、[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/new-name) を参照しています。機能・世代・契約が同じという判断は行いません。
+
+### 事業者・サービス名と英単語を区別する
+
+次の例は [4社のサービス名を含む試験](../tests/services.tsv) と [英単語・別名の試験](../tests/glossary.rs) でも確認できます。
+
+| 打鍵 | 確定 |
+|---|---|
+| `awsiotcoredeMQTTwotsukau.` | AWS IoT CoreでMQTTを使う。 |
+| `rekognitiondegazouwokaisekisuru.` | Amazon Rekognitionで画像を解析する。 |
+| `recognition` | recognition |
+| `amazontranslate` | Amazon Translate |
+| `translate` | translate |
+| `cloudvisionapiwotsukau.` | Cloud Vision APIを使う。 |
+| `ocispeechdeonseiwokaisekisuru.` | OCI Speechで音声を解析する。 |
+| `oci speech transcription-job list` | oci speech transcription-job list |
+| `azurecloudshelldejikkousuru.` | Azure Cloud Shellで実行する。 |
+
+- AWS の [機械学習](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/machine-learning.html) や [IoT](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/internet-of-things-services.html) の表記では、`textract` から Amazon Textract に展開します。英単語 `extract` はそのまま確定でき、F6 で Amazon Textract も選べます。`AWS Chatbot` もそのまま残し、[Amazon Q Developer in chat applications](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/management-governance.html) を候補に出します。
+- AWS の [コンピューティング](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/compute-services.html)、[ネットワーク](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/networking-services.html)、[セキュリティ](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/security-services.html)、[分析](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/analytics.html)、[移行](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/migration-services.html)、[アプリケーション統合](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/application-integration.html) に加え、[IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)、[Amazon RDS Proxy](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html)、[AWS Client VPN](https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html) も対象です。
+- Google Cloud の [製品一覧](https://docs.cloud.google.com/docs/product-list) と [AI サービス](https://cloud.google.com/products/ai) から Datastream、Document AI、Vision API などを収録しました。[Cloud Vision API](https://cloud.google.com/vision) と [Cloud Translation API](https://cloud.google.com/translate) は先頭の Cloud も含めて入力できます。
+- OCI の [AI サービス](https://www.oracle.com/artificial-intelligence/ai-services/)、[管理サービス](https://www.oracle.com/manageability/)、[データベース](https://www.oracle.com/database/ai-native-database-26ai/) も対象です。`oci speech` は OCI Speech に変換し、[CLI でジョブを列挙するコマンド](https://docs.oracle.com/en-us/iaas/Content/speech/using/listing-jobs.htm) まで打つと原文を維持します。
+- Azure では [サービス対応表](https://learn.microsoft.com/en-us/azure/architecture/aws-professional/services)、[Azure Managed Grafana](https://azure.microsoft.com/en-us/products/managed-grafana)、[Azure App Configuration](https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview)、[Azure Static Web Apps](https://azure.microsoft.com/en-us/products/app-service/static) などを参照しました。`azurecloudshell`、`googlecloudshell`、`cloudshell` はそれぞれ別の製品名に展開します。
 
 ### 文章と識別子の切り分け
 
@@ -32,7 +54,7 @@
 
 ### 誤字補正を許可する範囲
 
-[追加の英字キー103件](../data/cloud-typos.tsv) は AWS 30件、Google Cloud 30件、OCI 17件、Azure 26件です。サービス数と入力キー数は別に集計します。打ち間違いを自動補正してよい綴りに絞り、事業者・表示名・英字キーが辞書と一致することをビルド時に確認します。追加の読みや規格番号には適用しません。
+[追加の英字キー144件](../data/cloud-typos.tsv) は AWS 50件、Google Cloud 38件、OCI 23件、Azure 33件です。サービス数と入力キー数は別に集計します。打ち間違いを自動補正してよい綴りに絞り、事業者・表示名・英字キーが辞書と一致することをビルド時に確認します。追加の読みや規格番号には適用しません。
 
 - `eksanywhere` は Amazon EKS Anywhere、`ecsanywhere` は Amazon ECS Anywhere です。`esanywhere` は両方の脱字に該当するため入力を残します。F6 で候補を選び、そのまま `wotsukau` と続けられます。
 - `biguqery` を BigQuery、`ocicomptue` を OCI Compute、`azurfeunctions` を Azure Functions に戻せます。未確定中に F8 で補正のオン・オフを切り替えられます。

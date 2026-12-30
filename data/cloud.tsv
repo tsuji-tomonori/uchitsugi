@@ -1,4 +1,4 @@
-# 2026-12-30.3 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
+# 2026-12-30.4 事業者・出典ID	表示名	別名または読み（|区切り、- は省略）
 # 完全な表示名と空白を詰めた英字は自動登録。公式表示と略称、旧表記を混同しない。
 aws	Amazon Web Services	あまぞんうぇぶさーびす
 aws	Amazon SageMaker	sagemaker|せーじめーかー|せいじめーかー
@@ -114,6 +114,87 @@ aws	Amazon RDS for MariaDB	rdsformariadb|rdsmariadb|あーるでぃーえすふ�
 aws	Amazon RDS for SQL Server	rdsforsqlserver|rdssqlserver|あーるでぃーえすふぉーえすきゅーえるさーばー
 aws	Amazon RDS for Oracle	rdsfororacle|rdsoracle|あーるでぃーえすふぉーおらくる
 aws	Amazon RDS for Db2	rdsfordb2|rdsdb2|あーるでぃーえすふぉーでぃーびーつー
+# 機械学習・自然言語処理。一般動詞や人名でもある場合はブランドを省かない。
+aws	Amazon Q	あまぞんきゅー
+aws	Amazon Nova	あまぞんのば|あまぞんのゔぁ
+aws	Amazon Rekognition	rekognition|れこぐにしょん|りこぐにしょん
+aws	Amazon Textract	textract|てきすとらくと
+aws	Amazon Kendra	あまぞんけんどら
+aws	Amazon Polly	あまぞんぽりー
+aws	Amazon Lex	あまぞんれっくす
+aws	Amazon Translate	あまぞんとらんすれーと
+aws	Amazon Transcribe	あまぞんとらんすくらいぶ
+aws	Amazon Comprehend	あまぞんこんぷりへんど
+aws	Amazon Comprehend Medical	comprehendmedical|こんぷりへんどめでぃかる
+aws	Amazon Personalize	あまぞんぱーそならいず
+aws	Amazon Forecast	あまぞんふぉーきゃすと
+aws	Amazon Augmented AI	amazona2i|あまぞんおーぐめんてっどえーあい
+aws	AWS HealthLake	healthlake|へるすれいく
+aws	AWS HealthScribe	healthscribe|へるすすくらいぶ
+# IoT・エッジ・コンピューティング
+aws	AWS IoT Core	iotcore|あいおーてぃーこあ|えーだぶりゅーえすあいおーてぃーこあ
+aws	AWS IoT Greengrass	iotgreengrass|greengrass|あいおーてぃーぐりーんぐらす|ぐりーんぐらす
+aws	AWS IoT Device Management	iotdevicemanagement|あいおーてぃーでばいすまねじめんと
+aws	AWS IoT Device Defender	iotdevicedefender|あいおーてぃーでばいすでぃふぇんだー
+aws	AWS IoT SiteWise	iotsitewise|あいおーてぃーさいとわいず
+aws	AWS IoT TwinMaker	iottwinmaker|あいおーてぃーついんめーかー
+aws	AWS IoT FleetWise	iotfleetwise|あいおーてぃーふりーとわいず
+aws	FreeRTOS	ふりーあーるとす|ふりーあーるてぃーおーえす
+aws	AWS Outposts	えーだぶりゅーえすあうとぽすつ
+aws	AWS Local Zones	えーだぶりゅーえすろーかるぞーん
+aws	AWS Wavelength	えーだぶりゅーえすうぇーぶれんぐす
+aws	Amazon EC2 Auto Scaling	ec2autoscaling|ec2 auto scaling|いーしーつーおーとすけーりんぐ
+aws	Amazon EC2 Image Builder	ec2imagebuilder|いーしーつーいめーじびるだー
+aws	Amazon Linux 2023	al2023|あまぞんりなっくす2023|あまぞんりぬっくす2023
+aws	AWS Auto Scaling	えーだぶりゅーえすおーとすけーりんぐ
+aws	AWS Serverless Application Repository	serverlessapplicationrepository|さーばーれすあぷりけーしょんりぽじとり
+# ネットワーク・権限・管理
+aws	AWS Global Accelerator	globalaccelerator|ぐろーばるあくせられーたー
+aws	AWS Client VPN	えーだぶりゅーえすくらいあんとぶいぴーえぬ
+aws	AWS Site-to-Site VPN	awssitetositevpn|えーだぶりゅーえすさいとつーさいとぶいぴーえぬ
+aws	AWS Cloud WAN	cloudwan|くらうどうぉん|くらうどわん
+aws	AWS Verified Access	verifiedaccess|べりふぁいどあくせす
+aws	Amazon Security Lake	securitylake|せきゅりてぃれいく
+aws	Amazon Verified Permissions	verifiedpermissions|べりふぁいどぱーみっしょんず
+aws	AWS Security Hub CSPM	securityhubcspm|せきゅりてぃはぶしーえすぴーえむ
+aws	AWS Artifact	えーだぶりゅーえすあーてぃふぁくと
+aws	AWS Audit Manager	auditmanager|おーでぃっとまねーじゃー
+aws	AWS Directory Service	えーだぶりゅーえすでぃれくとりさーびす
+aws	AWS Firewall Manager	firewallmanager|ふぁいあうぉーるまねーじゃー
+aws	AWS Resource Access Manager	awsram|りそーすあくせすまねーじゃー
+aws	IAM Access Analyzer	iamあくせすあならいざー|あいあむあくせすあならいざー|あいえーえむあくせすあならいざー
+aws	Service Quotas	servicequotas|さーびすくぉーた|さーびすくおーた
+aws	AWS Trusted Advisor	trustedadvisor|とらすてっどあどばいざー
+aws	AWS Well-Architected Tool	wellarchitectedtool|awswellarchitectedtool|うぇるあーきてくてっどつーる
+aws	AWS Health Dashboard	awshealthdashboard|えーだぶりゅーえすへるすだっしゅぼーど
+aws	AWS Marketplace	えーだぶりゅーえすまーけっとぷれいす
+aws	AWS Billing and Cost Management	えーだぶりゅーえすびりんぐあんどこすとまねじめんと
+aws	AWS License Manager	えーだぶりゅーえすらいせんすまねーじゃー
+aws	AWS Infrastructure Composer	infrastructurecomposer|いんふらすとらくちゃこんぽーざー
+aws	AWS Systems Manager Session Manager	ssmsessionmanager|えすえすえむせっしょんまねーじゃー
+aws	AWS User Notifications	えーだぶりゅーえすゆーざーのーてぃふぃけーしょんず
+aws	Amazon Q Developer in chat applications	qdeveloperinchatapplications|あまぞんきゅーでべろっぱーいんちゃっとあぷりけーしょんず
+# 監視・データ分析・統合
+aws	Amazon CloudWatch Synthetics	cloudwatchsynthetics|くらうどうぉっちしんせてぃくす
+aws	CloudWatch Container Insights	くらうどうぉっちこんてないんさいつ
+aws	CloudWatch Lambda Insights	くらうどうぉっちらむだいんさいつ
+aws	CloudWatch RUM	くらうどうぉっちらむ|くらうどうぉっちあーるゆーえむ
+aws	Amazon Managed Grafana	managedgrafana|あまぞんまねーじどぐらふぁな
+aws	Amazon Managed Service for Prometheus	managedprometheus|あまぞんまねーじどさーびすふぉーぷろめてうす
+aws	Amazon RDS Proxy	rdsproxy|rds proxy|あーるでぃーえすぷろきし
+aws	Amazon OpenSearch Serverless	opensearchserverless|おーぷんさーちさーばーれす
+aws	Amazon Redshift Serverless	redshiftserverless|れっどしふとさーばーれす
+aws	Amazon Kinesis Video Streams	kinesisvideostreams|きねしすびでおすとりーむず
+aws	Amazon Managed Service for Apache Flink	managedflink|あまぞんまねーじどさーびすふぉーあぱっちふりんく
+aws	Amazon DataZone	datazone|でーたぞーん
+aws	AWS Clean Rooms	えーだぶりゅーえすくりーんるーむず
+aws	AWS Data Exchange	えーだぶりゅーえすでーたえくすちぇんじ
+aws	AWS Entity Resolution	えーだぶりゅーえすえんてぃてぃれぞりゅーしょん
+aws	AWS Transfer Family	transferfamily|とらんすふぁーふぁみりー
+aws	AWS Migration Hub	migrationhub|まいぐれーしょんはぶ
+aws	Amazon AppFlow	appflow|あっぷふろー
+aws	Amazon Managed Workflows for Apache Airflow	mwaa|あまぞんまねーじどわーくふろーずふぉーあぱっちえあふろー
+aws	Amazon Simple Workflow Service	amazonswf|しんぷるわーくふろーさーびす
 google	Google Cloud	ぐーぐるくらうど|じーしーぴー
 google	Google Cloud Platform	ぐーぐるくらうどぷらっとふぉーむ
 google	Google Cloud CLI	gcloudcli|ぐーぐるくらうどしーえるあい
@@ -180,6 +261,28 @@ google	Cloud Workstations	くらうどわーくすてーしょん
 google	Cloud Data Fusion	くらうどでーたふゅーじょん
 google	Cloud Service Mesh	くらうどさーびすめっしゅ
 google	Cloud Profiler	くらうどぷろふぁいらー
+google	Apigee	あぴじー
+google	GKE Autopilot	gkeおーとぱいろっと|じーけーいーおーとぱいろっと
+google	AlloyDB Omni	alloydbおむに|あろいでぃーびーおむに
+google	Dataform	でーたふぉーむ
+google	Datastream	ぐーぐるくらうどでーたすとりーむ
+google	BigLake	びっぐれいく
+google	Looker	るっかー
+google	Cloud Billing	くらうどびりんぐ
+google	Cloud Identity	くらうどあいでんてぃてぃ
+google	Cloud IDS	くらうどあいでぃーえす
+google	Security Command Center	せきゅりてぃこまんどせんたー
+google	VPC Service Controls	vpcsc|vpcさーびすこんとろーるず|ぶいぴーしーさーびすこんとろーるず
+google	Gemini Code Assist	じぇみにこーどあしすと
+google	Document AI	どきゅめんとえーあい
+google	Cloud Vision API	くらうどびじょんえーぴーあい
+google	Vision API	びじょんえーぴーあい
+google	Cloud Translation	くらうどとらんすれーしょん
+google	Cloud Translation API	くらうどとらんすれーしょんえーぴーあい
+google	Natural Language API	なちゅらるらんげーじえーぴーあい
+google	Video Intelligence API	びでおいんてりじぇんすえーぴーあい
+google	Speech-to-Text	speechtotext|すぴーちとぅーてきすと
+google	Text-to-Speech	texttospeech|てきすととぅーすぴーち
 oci	OCI	おーしーあい
 oci	Oracle Cloud	おらくるくらうど
 oci	Oracle Cloud Infrastructure	おらくるくらうどいんふらすとらくちゃ
@@ -230,6 +333,23 @@ oci	OCI Certificates	ociさーてぃふぃけーつ|おーしーあいさーて�
 oci	OCI Vulnerability Scanning Service	ocivss|ociぜいじゃくせいすきゃんさーびす|おーしーあいぜいじゃくせいすきゃんさーびす
 oci	OCI Data Catalog	ociでーたかたろぐ|おーしーあいでーたかたろぐ
 oci	OCI Log Analytics	ociろぐあなりてぃくす|おーしーあいろぐあなりてぃくす
+oci	OCI Vision	ociびじょん|おーしーあいびじょん
+oci	OCI Speech	ociすぴーち|おーしーあいすぴーち
+oci	OCI Language	ociらんげーじ|おーしーあいらんげーじ
+oci	OCI Document Understanding	ociどきゅめんとあんだーすたんでぃんぐ|おーしーあいどきゅめんとあんだーすたんでぃんぐ
+oci	OCI Data Flow	ociでーたふろー|おーしーあいでーたふろー
+oci	OCI Connector Hub	ociこねくたはぶ|おーしーあいこねくたーはぶ
+oci	OCI Flexible Load Balancer	ociふれきしぶるろーどばらんさー|おーしーあいふれきしぶるろーどばらんさー
+oci	OCI Full Stack Disaster Recovery	ocifsdr|ociふるすたっくでぃざすたりかばりー
+oci	OCI Database Management	ociでーたべーすまねじめんと|おーしーあいでーたべーすまねじめんと
+oci	OCI Stack Monitoring	ociすたっくもにたりんぐ|おーしーあいすたっくもにたりんぐ
+oci	OCI Application Performance Monitoring	ociapm|ociえーぴーえむ|おーしーあいえーぴーえむ
+oci	Oracle Data Safe	おらくるでーたせーふ
+oci	Oracle Integration	おらくるいんてぐれーしょん
+oci	Oracle Cloud VMware Solution	ocvs|おらくるくらうどぶいえむうぇあそりゅーしょん
+oci	Oracle AI Database	おらくるえーあいでーたべーす
+oci	Oracle AI Database 26ai	oracle26ai|おらくるえーあいでーたべーす26えーあい
+oci	Oracle Database 23ai	oracle23ai|おらくるでーたべーす23えーあい
 azure	Azure	あじゅーる|あずーる
 azure	Microsoft Azure	まいくろそふとあじゅーる
 azure	Azure CLI	あじゅーるしーえるあい|azureしーえるあい
@@ -295,7 +415,33 @@ azure	Azure Virtual Desktop	azurevd|あじゅーるばーちゃるですくと�
 azure	Azure VPN Gateway	あじゅーるぶいぴーえぬげーとうぇい|azureぶいぴーえぬげーとうぇい
 azure	Azure Service Fabric	あじゅーるさーびすふぁぶりっく|azureさーびすふぁぶりっく
 azure	Azure Data Explorer	あじゅーるでーたえくすぷろーらー|azureでーたえくすぷろーらー
+azure	Azure IoT Hub	あじゅーるあいおーてぃーはぶ|azureあいおーてぃーはぶ
+azure	Azure IoT Edge	あじゅーるあいおーてぃーえっじ|azureあいおーてぃーえっじ
+azure	Azure IoT Operations	あじゅーるあいおーてぃーおぺれーしょんず|azureあいおーてぃーおぺれーしょんず
+azure	Azure Digital Twins	あじゅーるでじたるついんず|azureでじたるついんず
+azure	Azure Arc	あじゅーるあーく|azureあーく
+azure	Azure Advisor	あじゅーるあどばいざー|azureあどばいざー
+azure	Azure Automation	あじゅーるおーとめーしょん|azureおーとめーしょん
+azure	Azure Backup	あじゅーるばっくあっぷ|azureばっくあっぷ
+azure	Azure Site Recovery	あじゅーるさいとりかばりー|azureさいとりかばりー
+azure	Azure Cloud Shell	あじゅーるくらうどしぇる|azureくらうどしぇる
+azure	Azure Managed Grafana	あじゅーるまねーじどぐらふぁな|azureまねーじどぐらふぁな
+azure	Azure DDoS Protection	あじゅーるでぃーどすぷろてくしょん|azureでぃーどすぷろてくしょん
+azure	Azure NAT Gateway	あじゅーるなっとげーとうぇい|azureなっとげーとうぇい
+azure	Azure Traffic Manager	あじゅーるとらふぃっくまねーじゃー|azureとらふぃっくまねーじゃー
+azure	Azure Data Share	あじゅーるでーたしぇあ|azureでーたしぇあ
+azure	Azure Stream Analytics	あじゅーるすとりーむあなりてぃくす|azureすとりーむあなりてぃくす
+azure	Azure Cache for Redis	あじゅーるきゃっしゅふぉーれでぃす|azureきゃっしゅふぉーれでぃす
+azure	Azure Batch	あじゅーるばっち|azureばっち
+azure	Azure App Configuration	あじゅーるあっぷこんふぃぎゅれーしょん|azureあっぷこんふぃぎゅれーしょん
+azure	Azure Static Web Apps	あじゅーるすたてぃっくうぇぶあぷす|azureすたてぃっくうぇぶあぷす
+azure	Azure Communication Services	あじゅーるこみゅにけーしょんさーびす|azureこみゅにけーしょんさーびす
+azure	Azure SignalR Service	あじゅーるしぐなるあーるさーびす|azureしぐなるあーるさーびす
+azure	Azure Boards	あじゅーるぼーず|azureぼーず
+azure	Azure Artifacts	あじゅーるあーてぃふぁくつ|azureあーてぃふぁくつ
+azure	Microsoft Cost Management	まいくろそふとこすとまねじめんと
 # 旧表記の明示入力も保持する。候補の関係は data/renames.tsv で管理する。
+aws	AWS Chatbot	えーだぶりゅーえすちゃっとぼっと
 aws	Amazon WorkSpaces Applications	workspacesapplications|あまぞんわーくすぺーしずあぷりけーしょんず
 aws	AWS Quick	えーだぶりゅーえすくいっく
 aws	AWS Quick Sight	えーだぶりゅーえすくいっくさいと

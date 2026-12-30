@@ -114,6 +114,13 @@ fn declarations_and_structured_values_are_opaque_while_typing() {
         ),
         ("aws dynamodb scan ", "--table-name s3"),
         ("aws s3 presign ", "s3://example/lambda"),
+        (
+            "oci speech transcription-job list ",
+            "--compartment-id lambda",
+        ),
+        ("oci os object bulk-upload ", "--bucket-name s3"),
+        ("oci resource-manager stack list ", "--display-name lambda"),
+        ("oci session authenticate ", "--profile-name lambda"),
         ("psql ", "-d lambda"),
         ("EXPLAIN SELECT ", "lambda FROM s3"),
         ("create index ", "lambda on ecr (id)"),
@@ -136,6 +143,43 @@ fn declarations_and_structured_values_are_opaque_while_typing() {
     }
     assert_eq!(final_text("  \"lambda\","), "  \"lambda\",");
     assert_eq!(final_text("// lambdawotsukau."), "// AWS Lambdaを使う。");
+}
+
+#[test]
+fn dotted_labels_need_a_boundary_before_a_japanese_continuation() {
+    for key in [
+        "node.jsnode",
+        "node.jsnode.com",
+        "next.jsdate.json",
+        "node.jsdev.io",
+        "node.jswotsukau.sh",
+        "node.jsindex.ts",
+        "oauth2.0node",
+        "x.509delete",
+        "awssdkfor.netnode",
+        "amazonsdkfor.netnode",
+        "awsappstream2.0node",
+        "awsappstream2.0.json",
+        "https://awsappstream2.0.example/test",
+    ] {
+        assert_eq!(final_text(key), key, "{key}");
+    }
+    for (key, text) in [
+        ("node.jsdeAPIwotsukuru.", "Node.jsでAPIを作る。"),
+        ("node.jstopython", "Node.jsとPython"),
+        (
+            "node.jswojikkousuru.pythondeapiwotsukuru.",
+            "Node.jsを実行する。PythonでAPIを作る。",
+        ),
+        ("x.509noshoumeisho", "X.509の証明書"),
+        ("tls1.3woyuukounisuru.", "TLS 1.3を有効にする。"),
+        (
+            "AWS SDK for .NETdeAPIwotsukuru.",
+            "AWS SDK for .NETでAPIを作る。",
+        ),
+    ] {
+        assert_eq!(final_text(key), text, "{key}");
+    }
 }
 
 #[test]

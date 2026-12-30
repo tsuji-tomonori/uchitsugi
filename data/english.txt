@@ -52,3 +52,34 @@ regions registry reliability repositories repository resource roles routing secr
 subscription tenant visibility workload workloads
 download entry folder login logout pullrequest sourcecode template trigger upload
 backup column domain index merge partition pipeline record schema snapshot transaction
+actions activity adaptation addition advance agent alert alerts algebra algorithm
+analysis analytics anomaly approval array artifact artifacts assistant attribute attributes
+audio audit authenticated authentication authorization authorize automate automated automatic automatically
+automation balance balancer batch boolean buffer byte bytes callback category
+certification channel channels character characters chat checkpoint classification classifier clone
+clusters codepoint cognition cognitive comment communication compilation compile complexity component
+components comprehend comprehension compression computation computing concurrency condition conditions conflict
+constant content context control controller controls convention conversion convert converter
+copy cost costs count credential cross cursor custom dataset datasets
+decision deployment detect detection device devices dictionary digital director discovery
+distributed document documents edge editor editors element elements embedding embeddings
+encoding engine engines enterprise entity evaluation evidence exception execute execution
+exit export expression extract extraction face fallback flow forecast forecasting
+gateway global governance grammar graph hash header headers history hub
+identities identity import inference inheritance insights integer integration integrations interface
+interfaces internet interpreter iteration keyword keywords knowledge label labels latency
+layer lexical lifecycle literal loop managed management manager map mapping
+marker memory method migration model models moderation monitoring natural notation
+number numbers observer operator optimization optimize optimized oracle organization organizations
+owner packet parser parsing pattern payload personalization personalize platform pointer
+pool pools port portal prediction predictions privacy procedure profile profiles
+program programming property protection protocol provision proxy publisher random realtime
+recognising recognition recognize recognized recognizer recommendation recommendations recovery reference references
+render rendering report representation requests research resolution results root route
+rule rules save scale scaling score security semantic sequence session
+sessions sink sites size sorting sound space speak speaker specification
+speech stacks standard standards state statement static streaming strings structure
+structures success sum syntax synthesis synthetic technical technology text tokens
+traffic training transcribe transcription transfer transform transformation translate translated translation
+translations translator transport tree trust validation value variable variables vector
+video virtual vision voice volume window wireless worker workstation zone

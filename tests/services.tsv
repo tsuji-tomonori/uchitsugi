@@ -1,0 +1,71 @@
+# 合成例。クラウドの製品名・機能名と、同じ綴りの英語・識別子を分ける。
+AWS-1001	awsiotcoredeMQTTwotsukau.	AWS IoT CoreでMQTTを使う。
+AWS-1002	rekognitiondegazouwokaisekisuru.	Amazon Rekognitionで画像を解析する。
+AWS-1003	amazontranslatewojikkousuru.	Amazon Translateを実行する。
+AWS-1004	amazonpollydeonseiwosakuseisuru.	Amazon Pollyで音声を作成する。
+AWS-1005	awsbackupkarafukugensuru.	AWS Backupから復元する。
+AWS-1006	rdsproxynisetsuzokusuru.	Amazon RDS Proxyに接続する。
+AWS-1007	cloudwatchsyntheticsdekanshisuru.	Amazon CloudWatch Syntheticsで監視する。
+AWS-1008	iamaccessanalyzerwoyuukounisuru.	IAM Access Analyzerを有効にする。
+AWS-1009	amazonmanagedgrafananosettei	Amazon Managed Grafanaの設定
+AWS-1010	securitylakewodounyuusuru.	Amazon Security Lakeを導入する。
+AWS-1011	ec2autoscalingwotsukau.	Amazon EC2 Auto Scalingを使う。
+AWS-1012	awscloudwanwokouchikusuru.	AWS Cloud WANを構築する。
+AWS-1013	globalacceleratortocloudfrontnochigai	AWS Global AcceleratorとAmazon CloudFrontの違い
+AWS-1014	transferfamilydes3nitensousuru.	AWS Transfer FamilyでAmazon S3に転送する。
+AWS-1015	awsclientvpnnosettei	AWS Client VPNの設定
+AWS-1016	amazonqdeveloperwojikkousuru.	Amazon Q Developerを実行する。
+AWS-1017	awsiotgreengrasswodounyuusuru.	AWS IoT Greengrassを導入する。
+AWS-1018	redshiftserverlessderoguwoatsumeru.	Amazon Redshift Serverlessでログを集める。
+AWS-1019	awschatbotnotouroku	AWS Chatbotの登録
+AWS-1020	amazondatazonewotsukau.	Amazon DataZoneを使う。
+GC-1001	documentaidebunshowoyomikomu.	Document AIで文書を読み込む。
+GC-1002	cloudvisionapiwotsukau.	Cloud Vision APIを使う。
+GC-1003	gkeautopilotdekidousuru.	GKE Autopilotで起動する。
+GC-1004	lookernodasshubo-do	Lookerのダッシュボード
+GC-1005	vpcservicecontrolswosetteisuru.	VPC Service Controlsを設定する。
+GC-1006	cloudtranslationapiwotsukau.	Cloud Translation APIを使う。
+GC-1007	dataformdeSQLwokanrisuru.	DataformでSQLを管理する。
+GC-1008	alloydbomniwodounyuusuru.	AlloyDB Omniを導入する。
+GC-1009	geminicodeassistwotsukau.	Gemini Code Assistを使う。
+GC-1010	apigeedeapiwokanrisuru.	ApigeeでAPIを管理する。
+OCI-1001	ocivisiondegazouwoyomikomu.	OCI Visionで画像を読み込む。
+OCI-1002	ocispeechdeonseiwokaisekisuru.	OCI Speechで音声を解析する。
+OCI-1003	ocidocumentunderstandingwotsukau.	OCI Document Understandingを使う。
+OCI-1004	ocilanguagenosettei	OCI Languageの設定
+OCI-1005	oracleaidatabasenisetsuzokusuru.	Oracle AI Databaseに接続する。
+OCI-1006	oracledatasafewosetteisuru.	Oracle Data Safeを設定する。
+OCI-1007	ociconnectorhubdetsuuchiwotsukau.	OCI Connector Hubで通知を使う。
+OCI-1008	ocidatabasemanagementdekanrisuru.	OCI Database Managementで管理する。
+OCI-1009	ociflexibleloadbalancernokousei	OCI Flexible Load Balancerの構成
+OCI-1010	ocifullstackdisasterrecoverywodounyuusuru.	OCI Full Stack Disaster Recoveryを導入する。
+AZ-1001	azureiothubnisetsuzokusuru.	Azure IoT Hubに接続する。
+AZ-1002	azureiotedgewotsukau.	Azure IoT Edgeを使う。
+AZ-1003	azurebackupkarafukugensuru.	Azure Backupから復元する。
+AZ-1004	azurearcdekanrisuru.	Azure Arcで管理する。
+AZ-1005	azurecloudshelldejikkousuru.	Azure Cloud Shellで実行する。
+AZ-1006	azureboardsdetasukuwokanrisuru.	Azure Boardsでタスクを管理する。
+AZ-1007	azuremanagedgrafanadekanshisuru.	Azure Managed Grafanaで監視する。
+AZ-1008	azurestaticwebappsnikoukaisuru.	Azure Static Web Appsに公開する。
+AZ-1009	azuresiterecoverywodounyuusuru.	Azure Site Recoveryを導入する。
+AZ-1010	azurecacheforredisnisetsuzokusuru.	Azure Cache for Redisに接続する。
+EN-1001	translate	=
+EN-1002	comprehend	=
+EN-1003	forecast	=
+EN-1004	personalize	=
+EN-1005	transcribe	=
+EN-1006	lex	=
+EN-1007	Please translate the text.	=
+EN-1008	The client reads the next message.	=
+EN-1009	Save the document as plain text.	=
+EN-1010	We use a proxy for the database.	=
+RAW-1001	aws translate translate-text --text hello	=
+RAW-1002	aws rekognition list-collections	=
+RAW-1003	aws iot list-things	=
+RAW-1004	aws polly describe-voices	=
+RAW-1005	aws rds describe-db-proxies	=
+RAW-1006	gcloud services list --enabled	=
+RAW-1007	oci speech transcription-job list	=
+RAW-1008	az iot hub list	=
+RAW-1009	TranslateDocumentRequest	=
+RAW-1010	client.rekognition.detectLabels()	=

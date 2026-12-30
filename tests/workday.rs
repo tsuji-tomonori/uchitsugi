@@ -69,6 +69,11 @@ fn database_delivery_and_operations_samples() {
 }
 
 #[test]
+fn cloud_service_names_and_overlapping_commands() {
+    verify(include_str!("services.tsv"), 70, &[]);
+}
+
+#[test]
 fn counter_selection_and_raw_input_can_be_undone() {
     let mut editor = Session::default();
     for key in "12kai".chars() {
